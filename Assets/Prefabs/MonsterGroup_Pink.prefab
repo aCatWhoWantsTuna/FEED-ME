@@ -681,7 +681,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 44d088ff2609c9d4ab52732d68eaf616, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 813b8bc4b759cd046a5c2605a339a9d2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -755,10 +755,10 @@ MonoBehaviour:
   isSatisfied: 0
   speechBubble: {fileID: 406884085}
   numberText: {fileID: 2076333180}
-  normalSprite: {fileID: 21300000, guid: 44d088ff2609c9d4ab52732d68eaf616, type: 3}
-  eat1Sprite: {fileID: 21300000, guid: 46038e3801c178140b29c3827d702a1e, type: 3}
-  eat2Sprite: {fileID: 21300000, guid: 38d9a0f88bf183b4f920b1b5a8e23acb, type: 3}
-  restSprite: {fileID: 21300000, guid: 7cc8931accb6feb45be9062a69943895, type: 3}
+  normalSprite: {fileID: 21300000, guid: 813b8bc4b759cd046a5c2605a339a9d2, type: 3}
+  eat1Sprite: {fileID: 21300000, guid: f113c95dde233994499318f2540075b7, type: 3}
+  eat2Sprite: {fileID: 21300000, guid: da03942b2cfd0fe4abf8033e6f5cb94a, type: 3}
+  restSprite: {fileID: 21300000, guid: cdbce699a96943c4f8c5d69029b50bb9, type: 3}
   crushEffectPrefab: {fileID: 556989978608160572, guid: 00e3888e72feb7442b6b6ab862551ab2, type: 3}
   detectRadius: 2.5
   pedestal: {fileID: 179268292}
