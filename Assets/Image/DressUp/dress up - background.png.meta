@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 42ec885256fc00a4eb740733c7238785
+guid: 03581d14e12d8ae40b56d2e36be9354a
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -5502175269137622849
-    second: pic_cover_start_0
+      213: 9184902070966708956
+    second: dress up - background_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,13 +113,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: pic_cover_start_0
+      name: dress up - background_0
       rect:
         serializedVersion: 2
-        x: 270
-        y: 407
-        width: 569
-        height: 254
+        x: 0
+        y: 0
+        width: 2560
+        height: 1440
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -128,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: fb8dc179eb854a3b0800000000000000
-      internalID: -5502175269137622849
+      spriteID: cda68b415c3577f70800000000000000
+      internalID: 9184902070966708956
       vertices: []
       indices: 
       edges: []
@@ -148,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      pic_cover_start_0: -5502175269137622849
+      dress up - background_0: 9184902070966708956
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

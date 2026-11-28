@@ -27,35 +27,13 @@ MonoBehaviour:
   - monsterType: 0
     targetColorTag: RedCandy
     targetAmount: 3
-    groupPosition: {x: -0.2, y: -4.1, z: 0}
+    groupPosition: {x: -0.19999981, y: -4.1, z: 0}
     monsterWorldPosition: {x: -4.47756, y: -3.77634, z: 0}
     speechBubbleDirection: 0
     speechBubbleOffsetFromMonster: {x: 2.08, y: 0.74, z: 0}
     numberTextAnchoredPosition: {x: -1.2, y: -1.67}
     candyIconLocalPosition: {x: 0.7, y: -0.8, z: 0}
   obstacles:
-  - objectName: 2.Pipe
-    obstaclePrefab: {fileID: 0}
-    obstacleId: 2.Pipe
-    sprite: {fileID: 21300000, guid: 6029c90d68c39a0458b58bf4345806c1, type: 3}
-    sortingOrder: 0
-    hasBoxCollider: 0
-    colliderOffset: {x: 0, y: 0}
-    colliderSize: {x: 1, y: 1}
-    position: {x: -0.03, y: 3.39, z: 0}
-    eulerAngles: {x: 0, y: 0, z: 0}
-    scale: {x: 0.86, y: 0.8182, z: 1}
-  - objectName: 4.draw
-    obstaclePrefab: {fileID: 0}
-    obstacleId: 4.draw
-    sprite: {fileID: 21300000, guid: 6a9b614c220701e4cb694642ba1bd88d, type: 3}
-    sortingOrder: 0
-    hasBoxCollider: 0
-    colliderOffset: {x: 0, y: 0}
-    colliderSize: {x: 1, y: 1}
-    position: {x: -3.21, y: -0.14, z: 0}
-    eulerAngles: {x: 0, y: 0, z: 0}
-    scale: {x: 1, y: 1, z: 1}
   - objectName: 4.line
     obstaclePrefab: {fileID: 0}
     obstacleId: 4.line
@@ -65,7 +43,18 @@ MonoBehaviour:
     colliderOffset: {x: 0, y: 0}
     colliderSize: {x: 1, y: 1}
     position: {x: -2.97, y: 0.19, z: 0}
-    eulerAngles: {x: 0, y: 0, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+  - objectName: 4.draw
+    obstaclePrefab: {fileID: 0}
+    obstacleId: 4.draw
+    sprite: {fileID: 21300000, guid: 6a9b614c220701e4cb694642ba1bd88d, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 0
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 1, y: 1}
+    position: {x: -3.21, y: -0.14, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
     scale: {x: 1, y: 1, z: 1}
   - objectName: 6.Pause
     obstaclePrefab: {fileID: 0}
@@ -76,5 +65,16 @@ MonoBehaviour:
     colliderOffset: {x: 0, y: 0}
     colliderSize: {x: 1, y: 1}
     position: {x: 4.56226, y: 1.01852, z: 0}
-    eulerAngles: {x: 0, y: 0, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
     scale: {x: 1, y: 1, z: 1}
+  - objectName: 2.Pipe
+    obstaclePrefab: {fileID: 0}
+    obstacleId: 2.Pipe
+    sprite: {fileID: 21300000, guid: 6029c90d68c39a0458b58bf4345806c1, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 0
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 1, y: 1}
+    position: {x: -0.03, y: 3.39, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
+    scale: {x: 0.86, y: 0.8182, z: 1}

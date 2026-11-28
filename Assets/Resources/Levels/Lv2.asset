@@ -30,33 +30,22 @@ MonoBehaviour:
   - monsterType: 1
     targetColorTag: BlueCandy
     targetAmount: 3
-    groupPosition: {x: -2.49, y: -0.82, z: 0}
-    monsterWorldPosition: {x: -0.03756, y: -3.63634, z: 0}
+    groupPosition: {x: -2.49, y: -0.81999993, z: 0}
+    monsterWorldPosition: {x: -0.037559986, y: -3.63634, z: 0}
     speechBubbleDirection: 1
-    speechBubbleOffsetFromMonster: {x: -2.06, y: 1.18, z: 0}
+    speechBubbleOffsetFromMonster: {x: -2.06, y: 1.1800001, z: 0}
     numberTextAnchoredPosition: {x: -1.7, y: -2.1}
     candyIconLocalPosition: {x: -0.000001, y: -1.1, z: 0}
   - monsterType: 0
     targetColorTag: RedCandy
     targetAmount: 3
-    groupPosition: {x: 7.2, y: -0.44, z: 0}
-    monsterWorldPosition: {x: 2.92244, y: -0.11634, z: 0}
+    groupPosition: {x: 7.2000003, y: -0.44, z: 0}
+    monsterWorldPosition: {x: 2.92244, y: -0.11633998, z: 0}
     speechBubbleDirection: 0
     speechBubbleOffsetFromMonster: {x: 2.08, y: 0.74, z: 0}
     numberTextAnchoredPosition: {x: -1.2, y: -1.67}
     candyIconLocalPosition: {x: 0.7, y: -0.8, z: 0}
   obstacles:
-  - objectName: 3.CandyQ
-    obstaclePrefab: {fileID: 0}
-    obstacleId: 3.CandyQ
-    sprite: {fileID: 21300000, guid: fda7ea597ebfe8d45a874edd1c9d7747, type: 3}
-    sortingOrder: 0
-    hasBoxCollider: 0
-    colliderOffset: {x: 0, y: 0}
-    colliderSize: {x: 1, y: 1}
-    position: {x: -3.88774, y: 1.91, z: 0}
-    eulerAngles: {x: 0, y: 0, z: 0}
-    scale: {x: 1, y: 1, z: 1}
   - objectName: 1.OverallTarget
     obstaclePrefab: {fileID: 0}
     obstacleId: 1.OverallTarget
@@ -65,6 +54,17 @@ MonoBehaviour:
     hasBoxCollider: 0
     colliderOffset: {x: 0, y: 0}
     colliderSize: {x: 1, y: 1}
-    position: {x: 0.09226, y: -0.39, z: 0}
-    eulerAngles: {x: 0, y: 0, z: 0}
+    position: {x: 3.31, y: -2.24, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+  - objectName: 3.CandyQ
+    obstaclePrefab: {fileID: 0}
+    obstacleId: 3.CandyQ
+    sprite: {fileID: 21300000, guid: fda7ea597ebfe8d45a874edd1c9d7747, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 0
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 1, y: 1}
+    position: {x: -4.68, y: 1.66, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
     scale: {x: 1, y: 1, z: 1}
