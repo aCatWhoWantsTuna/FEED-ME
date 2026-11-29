@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1111111111111111111111111111103, type: 3}
+  m_Name: Lv10
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  levelName: Lv10
+  prerequisiteLevel: {fileID: 0}
+  maxPens: 2
+  spawnPointPosition: {x: 0, y: 4.68, z: 0}
+  pipePosition: {x: 0, y: 6.94, z: 0}
+  spawnInterval: 0.8
+  spawnRandomOffset: 0.05
+  candyWaves:
+  - candyPrefab: {fileID: 866460342496990989, guid: 57ed0d9f3ec6e9047a6449074b466c6f, type: 3}
+    amount: 2
+    candyIcon: {fileID: 21300000, guid: 6dcdad2bb2895594199e13b6b64c725c, type: 3}
+  - candyPrefab: {fileID: 866460342496990989, guid: 36d6a6f423022da42ac7a8cedf2c4b66, type: 3}
+    amount: 4
+    candyIcon: {fileID: 21300000, guid: dbb8b4d98ca93034da122a2bd7c06ab9, type: 3}
+  monsters:
+  - monsterType: 0
+    targetColorTag: RedCandy
+    targetAmount: 2
+    groupPosition: {x: 0.5999999, y: -3.4099998, z: 0}
+    monsterWorldPosition: {x: -3.6775603, y: -3.08634, z: 0}
+    speechBubbleDirection: 0
+    speechBubbleOffsetFromMonster: {x: 2.08, y: 0.78633976, z: 0}
+    numberTextAnchoredPosition: {x: -1.2, y: -1.67}
+    candyIconLocalPosition: {x: 0.7, y: -0.8, z: 0}
+  - monsterType: 1
+    targetColorTag: BlueCandy
+    targetAmount: 4
+    groupPosition: {x: -2.48, y: 1.5536602, z: 0}
+    monsterWorldPosition: {x: -0.027559996, y: -1.2863398, z: 0}
+    speechBubbleDirection: 1
+    speechBubbleOffsetFromMonster: {x: -2.06, y: 0.85634017, z: 0}
+    numberTextAnchoredPosition: {x: -1.7, y: -1.8}
+    candyIconLocalPosition: {x: 0.13, y: -1.1, z: 0}
+  obstacles:
+  - objectName: text_cookie_fragile
+    obstaclePrefab: {fileID: 0}
+    obstacleId: 
+    sprite: {fileID: 21300000, guid: 086ab1e2b481ed34b866fccb35aa96e7, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 0
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 1, y: 1}
+    position: {x: 2.72, y: 1.74, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+  - objectName: Cookie
+    obstaclePrefab: {fileID: 0}
+    obstacleId: cookie_test
+    sprite: {fileID: 21300000, guid: 74674dac5da19684cb3f7b646c31e413, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.048687935, y: 0.073031425}
+    colliderSize: {x: 8.780367, y: 2.0127878}
+    position: {x: -0.06, y: 2.85, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 39.8712}
+    scale: {x: 0.25, y: 0.25, z: 0.25}

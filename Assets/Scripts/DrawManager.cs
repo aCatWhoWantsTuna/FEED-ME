@@ -167,7 +167,17 @@ public class DrawManager : MonoBehaviour
         // Mouse button pressed: start drawing a new line only inside the framed play area
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
+
+            // protection: when clicking buttons
             if (isPointerOverUI || !isInsidePlayArea) return;
+            Collider2D[] hits = Physics2D.OverlapPointAll(mouseWorldPos);
+            foreach (var hit in hits)
+            {
+                if (hit.GetComponentInParent<SliderCarriage>() != null)
+                {
+                    return; 
+                }
+            }
 
             hasStartedDrawingThisStroke = true;
             CreateLine(clampedWorldPos);

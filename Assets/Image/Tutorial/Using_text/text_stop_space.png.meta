@@ -1,0 +1,936 @@
+fileFormatVersion: 2
+guid: aa807d9ef1b6553449a96cf4a5133d04
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1899768464747721269
+    second: text_stop_space_0
+  - first:
+      213: 5600858544891643102
+    second: text_stop_space_1
+  - first:
+      213: 4717438478156179214
+    second: text_stop_space_2
+  - first:
+      213: 8335781798810136592
+    second: text_stop_space_3
+  - first:
+      213: 4136025149798337197
+    second: text_stop_space_4
+  - first:
+      213: 8339590941051237520
+    second: text_stop_space_5
+  - first:
+      213: 7035943181434777901
+    second: text_stop_space_6
+  - first:
+      213: 3460222028452522340
+    second: text_stop_space_7
+  - first:
+      213: 3901689924920889720
+    second: text_stop_space_8
+  - first:
+      213: -9158724752255807123
+    second: text_stop_space_9
+  - first:
+      213: 8689886527575255376
+    second: text_stop_space_10
+  - first:
+      213: 6528331239999257134
+    second: text_stop_space_11
+  - first:
+      213: 1586245074328118093
+    second: text_stop_space_12
+  - first:
+      213: 8174550414939464963
+    second: text_stop_space_13
+  - first:
+      213: -4954859298539155237
+    second: text_stop_space_14
+  - first:
+      213: 3317137950072134673
+    second: text_stop_space_15
+  - first:
+      213: 1532775153680799992
+    second: text_stop_space_16
+  - first:
+      213: 6992066840706251966
+    second: text_stop_space_17
+  - first:
+      213: -8570119308236215037
+    second: text_stop_space_18
+  - first:
+      213: -3455731798157191455
+    second: text_stop_space_19
+  - first:
+      213: 7403623398793566471
+    second: text_stop_space_20
+  - first:
+      213: 5056083644631463437
+    second: text_stop_space_21
+  - first:
+      213: 6670390877524513433
+    second: text_stop_space_22
+  - first:
+      213: -116753208626912251
+    second: text_stop_space_23
+  - first:
+      213: 5059261341386497655
+    second: text_stop_space_24
+  - first:
+      213: 7272023393622441314
+    second: text_stop_space_25
+  - first:
+      213: -4288674890718165817
+    second: text_stop_space_26
+  - first:
+      213: 3865234699342751268
+    second: text_stop_space_27
+  - first:
+      213: -8242274075787043793
+    second: text_stop_space_28
+  - first:
+      213: 8184542149783894471
+    second: text_stop_space_29
+  - first:
+      213: -4723665855879475112
+    second: text_stop_space_30
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: text_stop_space_0
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 227
+        width: 74
+        height: 88
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 532f6c07a555d5a10800000000000000
+      internalID: 1899768464747721269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_1
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 156
+        width: 24
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed44a750c2f3abd40800000000000000
+      internalID: 5600858544891643102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_2
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 152
+        width: 9
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0722444d45b77140800000000000000
+      internalID: 4717438478156179214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_3
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 169
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 010be339165aea370800000000000000
+      internalID: 8335781798810136592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_4
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 154
+        width: 8
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: daacfcbc5fc166930800000000000000
+      internalID: 4136025149798337197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_5
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 154
+        width: 35
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 094bc6d96cd2cb370800000000000000
+      internalID: 8339590941051237520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_6
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 151
+        width: 38
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d217045ab01b4a160800000000000000
+      internalID: 7035943181434777901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_7
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 155
+        width: 14
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 469e4e11a9d250030800000000000000
+      internalID: 3460222028452522340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_8
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 153
+        width: 13
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87151ae8056952630800000000000000
+      internalID: 3901689924920889720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_9
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 151
+        width: 38
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d611732ec5ca5e080800000000000000
+      internalID: -9158724752255807123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_10
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 141
+        width: 20
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 059639e71cda89870800000000000000
+      internalID: 8689886527575255376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_11
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 156
+        width: 42
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2abd389caa499a50800000000000000
+      internalID: 6528331239999257134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_12
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 156
+        width: 16
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d436a06ad79730610800000000000000
+      internalID: 1586245074328118093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_13
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 143
+        width: 179
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3052df0ba46d17170800000000000000
+      internalID: 8174550414939464963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_14
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 143
+        width: 26
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd0588e48bdcc3bb0800000000000000
+      internalID: -4954859298539155237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_15
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 143
+        width: 25
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11c54010467d80e20800000000000000
+      internalID: 3317137950072134673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_16
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 144
+        width: 24
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f850bb91e2854510800000000000000
+      internalID: 1532775153680799992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_17
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 147
+        width: 19
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebc751efebfc80160800000000000000
+      internalID: 6992066840706251966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_18
+      rect:
+        serializedVersion: 2
+        x: 606
+        y: 149
+        width: 35
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30d2dd545e1d01980800000000000000
+      internalID: -8570119308236215037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_19
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 98
+        width: 33
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e691d32d36ca00d0800000000000000
+      internalID: -3455731798157191455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_20
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 97
+        width: 34
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7095cdf4144feb660800000000000000
+      internalID: 7403623398793566471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_21
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 100
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d06bbe85941da2640800000000000000
+      internalID: 5056083644631463437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_22
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 88
+        width: 16
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 992dadf692df19c50800000000000000
+      internalID: 6670390877524513433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_23
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 94
+        width: 63
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 504e7694395316ef0800000000000000
+      internalID: -116753208626912251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_24
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 91
+        width: 74
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77e5537826b163640800000000000000
+      internalID: 5059261341386497655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_25
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 75
+        width: 21
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26d32376fba6be460800000000000000
+      internalID: 7272023393622441314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_26
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 92
+        width: 48
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c44b95c8e09b74c0800000000000000
+      internalID: -4288674890718165817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_27
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 77
+        width: 18
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 426a6dbea7214a530800000000000000
+      internalID: 3865234699342751268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_28
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 80
+        width: 19
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2c5d43c56f8d9d80800000000000000
+      internalID: -8242274075787043793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_29
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 68
+        width: 51
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c9b41fb8b5559170800000000000000
+      internalID: 8184542149783894471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_stop_space_30
+      rect:
+        serializedVersion: 2
+        x: 467
+        y: 93
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85099ae5eea227eb0800000000000000
+      internalID: -4723665855879475112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      text_stop_space_0: 1899768464747721269
+      text_stop_space_1: 5600858544891643102
+      text_stop_space_10: 8689886527575255376
+      text_stop_space_11: 6528331239999257134
+      text_stop_space_12: 1586245074328118093
+      text_stop_space_13: 8174550414939464963
+      text_stop_space_14: -4954859298539155237
+      text_stop_space_15: 3317137950072134673
+      text_stop_space_16: 1532775153680799992
+      text_stop_space_17: 6992066840706251966
+      text_stop_space_18: -8570119308236215037
+      text_stop_space_19: -3455731798157191455
+      text_stop_space_2: 4717438478156179214
+      text_stop_space_20: 7403623398793566471
+      text_stop_space_21: 5056083644631463437
+      text_stop_space_22: 6670390877524513433
+      text_stop_space_23: -116753208626912251
+      text_stop_space_24: 5059261341386497655
+      text_stop_space_25: 7272023393622441314
+      text_stop_space_26: -4288674890718165817
+      text_stop_space_27: 3865234699342751268
+      text_stop_space_28: -8242274075787043793
+      text_stop_space_29: 8184542149783894471
+      text_stop_space_3: 8335781798810136592
+      text_stop_space_30: -4723665855879475112
+      text_stop_space_4: 4136025149798337197
+      text_stop_space_5: 8339590941051237520
+      text_stop_space_6: 7035943181434777901
+      text_stop_space_7: 3460222028452522340
+      text_stop_space_8: 3901689924920889720
+      text_stop_space_9: -9158724752255807123
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

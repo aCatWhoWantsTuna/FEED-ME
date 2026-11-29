@@ -58,10 +58,19 @@ public class BreakableCookie : MonoBehaviour
             {
                 sr.sprite = crackedSprite;
             }
-            // sound：AudioManager.instance?.PlaySFX("crack");
+            if (AudioManager.instance != null)
+            {
+                AudioManager.instance.PlaySFX("cookie_crack"); 
+                // Debug.Log($"Cookie Hit {hitCount} at {Time.time:F3}");
+            }
         }
         else if (hitCount >= 2)
         {
+            if (AudioManager.instance != null)
+            {
+                AudioManager.instance.PlaySFX("cookie_crack"); 
+                // Debug.Log($"Cookie Hit {hitCount} at {Time.time:F3}");
+            }
             BreakAndFall();
         }
     }
@@ -80,6 +89,7 @@ public class BreakableCookie : MonoBehaviour
 
     private void BreakAndFall()
     {
+        transform.SetParent(null); // if cookie is on the slider
         isBroken = true;
 
         if (brokenSprite != null)

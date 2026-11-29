@@ -1,0 +1,520 @@
+fileFormatVersion: 2
+guid: 006bdd1c2f98339419d7c76a84c051f1
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3086094218108497856
+    second: slider_trackline 1_0
+  - first:
+      213: -7792068013698233702
+    second: slider_trackline 1_1
+  - first:
+      213: 6050650844554696352
+    second: slider_trackline 1_2
+  - first:
+      213: -5717745362257049796
+    second: slider_trackline 1_3
+  - first:
+      213: -4399884069712126230
+    second: slider_trackline 1_4
+  - first:
+      213: -6379279655156774630
+    second: slider_trackline 1_5
+  - first:
+      213: -2201778175010024228
+    second: slider_trackline 1_6
+  - first:
+      213: 283321160200227695
+    second: slider_trackline 1_7
+  - first:
+      213: 463688707018691353
+    second: slider_trackline 1_8
+  - first:
+      213: -2618447620831535390
+    second: slider_trackline 1_9
+  - first:
+      213: -520716824009817899
+    second: slider_trackline 1_10
+  - first:
+      213: 6359081277450293227
+    second: slider_trackline 1_11
+  - first:
+      213: -4577576502760549085
+    second: slider_trackline 1_12
+  - first:
+      213: -6361837189745293844
+    second: slider_trackline 1_13
+  - first:
+      213: 4410111695185485760
+    second: slider_trackline 1_14
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 300
+  spriteBorder: {x: 0, y: 522, z: 0, w: 507}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: slider_trackline 1_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 551
+        width: 68
+        height: 53
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cf6ebd275204da20800000000000000
+      internalID: 3086094218108497856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slider_trackline 1_1
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 549
+        width: 59
+        height: 19
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9a45d9fc630dd390800000000000000
+      internalID: -7792068013698233702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slider_trackline 1_2
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 549
+        width: 46
+        height: 18
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a69999a2ea38f350800000000000000
+      internalID: 6050650844554696352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slider_trackline 1_3
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 550
+        width: 51
+        height: 18
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c37088e03ec76a0b0800000000000000
+      internalID: -5717745362257049796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slider_trackline 1_4
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 551
+        width: 52
+        height: 18
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aee98eb00c870f2c0800000000000000
+      internalID: -4399884069712126230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slider_trackline 1_5
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 552
+        width: 48
+        height: 18
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a190187d3fe3877a0800000000000000
+      internalID: -6379279655156774630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slider_trackline 1_6
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 551
+        width: 59
+        height: 20
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd4d1545a66b171e0800000000000000
+      internalID: -2201778175010024228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slider_trackline 1_7
+      rect:
+        serializedVersion: 2
+        x: 521
+        y: 551
+        width: 50
+        height: 18
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6b0617181f8ee300800000000000000
+      internalID: 283321160200227695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slider_trackline 1_8
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 551
+        width: 58
+        height: 20
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 913953c1c6a5f6600800000000000000
+      internalID: 463688707018691353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slider_trackline 1_9
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 551
+        width: 48
+        height: 17
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ee9e5113c769abd0800000000000000
+      internalID: -2618447620831535390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slider_trackline 1_10
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 550
+        width: 47
+        height: 20
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d04354beca06c8f0800000000000000
+      internalID: -520716824009817899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slider_trackline 1_11
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 550
+        width: 49
+        height: 18
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bef0340eabeff3850800000000000000
+      internalID: 6359081277450293227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slider_trackline 1_12
+      rect:
+        serializedVersion: 2
+        x: 849
+        y: 549
+        width: 48
+        height: 18
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32558cc7c6e2970c0800000000000000
+      internalID: -4577576502760549085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slider_trackline 1_13
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 550
+        width: 47
+        height: 18
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce5cc5a48c636b7a0800000000000000
+      internalID: -6361837189745293844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slider_trackline 1_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 516
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cf9353983dd33d30800000000000000
+      internalID: 4410111695185485760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 1537655665
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      slider_trackline 1_0: 3086094218108497856
+      slider_trackline 1_1: -7792068013698233702
+      slider_trackline 1_10: -520716824009817899
+      slider_trackline 1_11: 6359081277450293227
+      slider_trackline 1_12: -4577576502760549085
+      slider_trackline 1_13: -6361837189745293844
+      slider_trackline 1_14: 4410111695185485760
+      slider_trackline 1_2: 6050650844554696352
+      slider_trackline 1_3: -5717745362257049796
+      slider_trackline 1_4: -4399884069712126230
+      slider_trackline 1_5: -6379279655156774630
+      slider_trackline 1_6: -2201778175010024228
+      slider_trackline 1_7: 283321160200227695
+      slider_trackline 1_8: 463688707018691353
+      slider_trackline 1_9: -2618447620831535390
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
