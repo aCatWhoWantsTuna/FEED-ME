@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Lv2
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelName: Lv2
-  prerequisiteLevel: {fileID: 11400000, guid: a1111111111111111111111111111301, type: 2}
+  prerequisiteLevel: {fileID: 11400000, guid: d4b095e89753fe84ab093193dcc8456b, type: 2}
   maxPens: 2
   spawnPointPosition: {x: 0, y: 4.68, z: 0}
   pipePosition: {x: 0, y: 6.94, z: 0}
@@ -23,48 +23,53 @@ MonoBehaviour:
   - candyPrefab: {fileID: 866460342496990989, guid: 57ed0d9f3ec6e9047a6449074b466c6f, type: 3}
     amount: 3
     candyIcon: {fileID: 21300000, guid: 6dcdad2bb2895594199e13b6b64c725c, type: 3}
-  - candyPrefab: {fileID: 866460342496990989, guid: 36d6a6f423022da42ac7a8cedf2c4b66, type: 3}
-    amount: 3
-    candyIcon: {fileID: 21300000, guid: dbb8b4d98ca93034da122a2bd7c06ab9, type: 3}
   monsters:
-  - monsterType: 1
-    targetColorTag: BlueCandy
-    targetAmount: 3
-    groupPosition: {x: -2.49, y: -0.81999993, z: 0}
-    monsterWorldPosition: {x: -0.037559986, y: -3.63634, z: 0}
-    speechBubbleDirection: 1
-    speechBubbleOffsetFromMonster: {x: -2.06, y: 1.1800001, z: 0}
-    numberTextAnchoredPosition: {x: -1.7, y: -2.1}
-    candyIconLocalPosition: {x: -0.000001, y: -1.1, z: 0}
   - monsterType: 0
     targetColorTag: RedCandy
     targetAmount: 3
-    groupPosition: {x: 7.2000003, y: -0.44, z: 0}
-    monsterWorldPosition: {x: 2.92244, y: -0.11633998, z: 0}
+    groupPosition: {x: 0.69000006, y: -3.67, z: 0}
+    monsterWorldPosition: {x: -3.5875602, y: -3.3463402, z: 0}
     speechBubbleDirection: 0
-    speechBubbleOffsetFromMonster: {x: 2.08, y: 0.74, z: 0}
+    speechBubbleOffsetFromMonster: {x: 2.08, y: 0.74000025, z: 0}
     numberTextAnchoredPosition: {x: -1.2, y: -1.67}
     candyIconLocalPosition: {x: 0.7, y: -0.8, z: 0}
   obstacles:
-  - objectName: 1.OverallTarget
+  - objectName: reset
     obstaclePrefab: {fileID: 0}
-    obstacleId: 1.OverallTarget
-    sprite: {fileID: 21300000, guid: 346501b8bfdb3c349bc49f4e2e58baf0, type: 3}
-    sortingOrder: -100
-    hasBoxCollider: 0
-    colliderOffset: {x: 0, y: 0}
-    colliderSize: {x: 1, y: 1}
-    position: {x: 3.31, y: -2.24, z: 0}
-    eulerAngles: {x: -0, y: 0, z: 0}
-    scale: {x: 1, y: 1, z: 1}
-  - objectName: 3.CandyQ
-    obstaclePrefab: {fileID: 0}
-    obstacleId: 3.CandyQ
-    sprite: {fileID: 21300000, guid: fda7ea597ebfe8d45a874edd1c9d7747, type: 3}
+    obstacleId: 2.reset
+    sprite: {fileID: 21300000, guid: 08eba842d04f77245b3a2d2c3ef88d13, type: 3}
     sortingOrder: 0
     hasBoxCollider: 0
     colliderOffset: {x: 0, y: 0}
     colliderSize: {x: 1, y: 1}
-    position: {x: -4.68, y: 1.66, z: 0}
+    position: {x: 4.35, y: 1.98, z: 0}
     eulerAngles: {x: -0, y: 0, z: 0}
     scale: {x: 1, y: 1, z: 1}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: draw
+    obstaclePrefab: {fileID: 0}
+    obstacleId: 2.draw
+    sprite: {fileID: 21300000, guid: 6a9b614c220701e4cb694642ba1bd88d, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 0
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 1, y: 1}
+    position: {x: -2.89, y: -0.06, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: line
+    obstaclePrefab: {fileID: 0}
+    obstacleId: 2.line
+    sprite: {fileID: 21300000, guid: 0c70b30ff9b6d3243b542504417dce7f, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 0
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 1, y: 1}
+    position: {x: -2.13, y: 0.22, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    paramOverrides: []
+    customComponentData: []

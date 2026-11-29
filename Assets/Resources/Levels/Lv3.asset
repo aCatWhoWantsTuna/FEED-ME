@@ -23,29 +23,28 @@ MonoBehaviour:
   - candyPrefab: {fileID: 866460342496990989, guid: 57ed0d9f3ec6e9047a6449074b466c6f, type: 3}
     amount: 3
     candyIcon: {fileID: 21300000, guid: 6dcdad2bb2895594199e13b6b64c725c, type: 3}
-  - candyPrefab: {fileID: 866460342496990989, guid: 36d6a6f423022da42ac7a8cedf2c4b66, type: 3}
-    amount: 3
-    candyIcon: {fileID: 21300000, guid: dbb8b4d98ca93034da122a2bd7c06ab9, type: 3}
   monsters:
-  - monsterType: 1
-    targetColorTag: BlueCandy
-    targetAmount: 3
-    groupPosition: {x: -1.1, y: -1.26, z: 0}
-    monsterWorldPosition: {x: 1.35244, y: -4.07634, z: 0}
-    speechBubbleDirection: 1
-    speechBubbleOffsetFromMonster: {x: -2.06, y: 1.18, z: 0}
-    numberTextAnchoredPosition: {x: -1.7, y: -2.1}
-    candyIconLocalPosition: {x: -0.000001, y: -1.1, z: 0}
   - monsterType: 0
     targetColorTag: RedCandy
     targetAmount: 3
-    groupPosition: {x: 0.09, y: -2.65, z: 0}
-    monsterWorldPosition: {x: -4.18756, y: -2.32634, z: 0}
+    groupPosition: {x: 4.33, y: -3.6599998, z: 0}
+    monsterWorldPosition: {x: 0.05243969, y: -3.33634, z: 0}
     speechBubbleDirection: 0
-    speechBubbleOffsetFromMonster: {x: 2.08, y: 0.74, z: 0}
+    speechBubbleOffsetFromMonster: {x: 2.08, y: 0.7399998, z: 0}
     numberTextAnchoredPosition: {x: -1.2, y: -1.67}
     candyIconLocalPosition: {x: 0.7, y: -0.8, z: 0}
   obstacles:
+  - objectName: platform_no_shadow (1)
+    obstaclePrefab: {fileID: 0}
+    obstacleId: platform_no_shadow
+    sprite: {fileID: 21300000, guid: 6dfcdcd6a5915af4d847b2bbce68eadf, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.219795, y: 0.309258}
+    colliderSize: {x: 6.454297, y: 1.263928}
+    position: {x: 3.68, y: 0.64, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 51.004852}
+    scale: {x: 0.30587804, y: 0.24373904, z: 0.2}
   - objectName: platform_no_shadow
     obstaclePrefab: {fileID: 0}
     obstacleId: platform_no_shadow
@@ -54,17 +53,6 @@ MonoBehaviour:
     hasBoxCollider: 1
     colliderOffset: {x: -0.219795, y: 0.309258}
     colliderSize: {x: 6.454297, y: 1.263928}
-    position: {x: 0.33, y: 1.97, z: 0}
-    eulerAngles: {x: 0, y: 0, z: 37.145}
-    scale: {x: 0.305878, y: 0.243739, z: 0.2}
-  - objectName: 6.Pause
-    obstaclePrefab: {fileID: 0}
-    obstacleId: 6.Pause
-    sprite: {fileID: 21300000, guid: 0075077e94f5fc146be7f632e1b5077b, type: 3}
-    sortingOrder: -100
-    hasBoxCollider: 0
-    colliderOffset: {x: 0, y: 0}
-    colliderSize: {x: 1, y: 1}
-    position: {x: 4.97, y: 2.03, z: 0}
-    eulerAngles: {x: 0, y: 0, z: 0}
-    scale: {x: 0.811, y: 0.7745, z: 1}
+    position: {x: -0.14, y: 2.35, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 321.36966}
+    scale: {x: 0.30587804, y: 0.24373901, z: 0.2}
