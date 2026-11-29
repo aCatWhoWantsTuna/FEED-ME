@@ -154,11 +154,32 @@ public class LevelEditorManager : MonoBehaviour
         HashSet<GameObject> exportedObjects = new HashSet<GameObject>();
 
         LevelObstacle[] obstaclesInScene = FindObjectsByType<LevelObstacle>(FindObjectsInactive.Exclude);
+        System.Array.Sort(obstaclesInScene, (a, b) => a.transform.GetSiblingIndex().CompareTo(b.transform.GetSiblingIndex()));
+
         foreach (LevelObstacle obs in obstaclesInScene)
         {
             if (obs == null) continue;
             exportedObjects.Add(obs.gameObject);
-            data.obstacles.Add(CreateObstacleSpawnDataFromObject(obs.gameObject, obs.sourcePrefab, obs.obstacleId));
+
+            GameObject resolvedPrefab = obs.ResolveSourcePrefab(Database);
+            if (resolvedPrefab == null && obs.HasCustomLogicOrChildren())
+            {
+                Debug.LogWarning(
+                    $"[LevelEditorManager] Obstacle '{obs.gameObject.name}' has custom scripts, child objects, or extra components, " +
+                    "but is not linked to a Prefab! Select it and click 'Save as Obstacle Prefab & Register in Palette' on LevelObstacle so its logic is preserved.");
+            }
+
+            string resolvedId = !string.IsNullOrEmpty(obs.obstacleId)
+                ? obs.obstacleId
+                : (resolvedPrefab != null ? resolvedPrefab.name : obs.gameObject.name);
+
+            ObstacleSpawnData spawnData = CreateObstacleSpawnDataFromObject(obs.gameObject, resolvedPrefab, resolvedId);
+            if (resolvedPrefab != null)
+            {
+                spawnData.paramOverrides = obs.CaptureParamOverrides(resolvedPrefab);
+            }
+            spawnData.customComponentData = obs.CaptureCustomComponentData();
+            data.obstacles.Add(spawnData);
         }
 
         // Also capture legacy root "Obstacle" and "Tutorial" child SpriteRenderers from prototype scenes
@@ -172,6 +193,8 @@ public class LevelEditorManager : MonoBehaviour
             foreach (SpriteRenderer sr in childSprites)
             {
                 if (sr == null || exportedObjects.Contains(sr.gameObject)) continue;
+                if (sr.GetComponentInParent<LevelObstacle>() != null) continue;
+
                 exportedObjects.Add(sr.gameObject);
                 data.obstacles.Add(CreateObstacleSpawnDataFromObject(sr.gameObject, null, sr.gameObject.name));
             }
@@ -303,10 +326,20 @@ public class LevelEditorManager : MonoBehaviour
             {
                 if (obsData == null) continue;
 
-                GameObject obsObj = null;
-                if (obsData.obstaclePrefab != null)
+                GameObject prefabToSpawn = obsData.obstaclePrefab;
+                if (prefabToSpawn == null && db != null && !string.IsNullOrEmpty(obsData.obstacleId))
                 {
-                    obsObj = InstantiateObject(obsData.obstaclePrefab);
+                    prefabToSpawn = db.GetObstaclePrefabById(obsData.obstacleId);
+                }
+
+                GameObject obsObj = null;
+                if (prefabToSpawn != null)
+                {
+                    obsObj = InstantiateObject(prefabToSpawn);
+                    if (obsObj != null && !string.IsNullOrEmpty(obsData.objectName))
+                    {
+                        obsObj.name = obsData.objectName;
+                    }
                 }
                 else if (obsData.sprite != null || obsData.hasBoxCollider)
                 {
@@ -341,8 +374,14 @@ public class LevelEditorManager : MonoBehaviour
 
                     LevelObstacle marker = obsObj.GetComponent<LevelObstacle>();
                     if (marker == null) marker = obsObj.AddComponent<LevelObstacle>();
-                    marker.sourcePrefab = obsData.obstaclePrefab;
-                    marker.obstacleId = obsData.obstacleId;
+                    marker.sourcePrefab = prefabToSpawn;
+                    marker.obstacleId = !string.IsNullOrEmpty(obsData.obstacleId)
+                        ? obsData.obstacleId
+                        : (prefabToSpawn != null ? prefabToSpawn.name : obsObj.name);
+
+                    // Apply any per-level script parameter overrides and custom serialized payloads
+                    marker.ApplyParamOverrides(obsData.paramOverrides);
+                    marker.ApplyCustomComponentData(obsData.customComponentData);
                 }
             }
         }
@@ -463,6 +502,44 @@ public class LevelEditorManager : MonoBehaviour
         }
 #endif
         return monster;
+    }
+
+    /// <summary>
+    /// Spawns an obstacle prefab from the palette at the center of the framed play area in the LevelEditor scene.
+    /// </summary>
+    public GameObject SpawnNewObstacleInEditor(GameObject obstaclePrefab)
+    {
+        if (obstaclePrefab == null)
+        {
+            Debug.LogError("[LevelEditorManager] Cannot spawn a null obstacle prefab.");
+            return null;
+        }
+
+        GameObject obsObj = InstantiateObject(obstaclePrefab);
+        if (obsObj == null) return null;
+
+        Rect playArea = GetPlayAreaWorldRect();
+        obsObj.transform.position = new Vector3(playArea.center.x, playArea.center.y, 0f);
+
+        LevelObstacle marker = obsObj.GetComponent<LevelObstacle>();
+        if (marker == null)
+        {
+            marker = obsObj.AddComponent<LevelObstacle>();
+        }
+        marker.sourcePrefab = obstaclePrefab;
+        if (string.IsNullOrEmpty(marker.obstacleId))
+        {
+            marker.obstacleId = obstaclePrefab.name;
+        }
+
+#if UNITY_EDITOR
+        if (!Application.isPlaying)
+        {
+            Selection.activeGameObject = obsObj;
+            EditorSceneManager.MarkSceneDirty(gameObject.scene);
+        }
+#endif
+        return obsObj;
     }
 
     /// <summary>

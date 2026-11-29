@@ -120,6 +120,48 @@ public class LevelEditorManagerInspector : Editor
         }
 
         EditorGUILayout.Space(8);
+        EditorGUILayout.LabelField("Obstacle Palette (Spawn in Scene)", EditorStyles.boldLabel);
+        LevelDatabase db = manager.Database;
+        if (db != null && db.obstaclePrefabs != null && db.obstaclePrefabs.Count > 0)
+        {
+            int colCount = 0;
+            EditorGUILayout.BeginHorizontal();
+            for (int i = 0; i < db.obstaclePrefabs.Count; i++)
+            {
+                GameObject obsPrefab = db.obstaclePrefabs[i];
+                if (obsPrefab == null) continue;
+
+                GUI.backgroundColor = new Color(0.85f, 0.93f, 1f);
+                if (GUILayout.Button($"+ {obsPrefab.name}", GUILayout.Height(26)))
+                {
+                    manager.SpawnNewObstacleInEditor(obsPrefab);
+                }
+                colCount++;
+
+                if (colCount % 2 == 0)
+                {
+                    EditorGUILayout.EndHorizontal();
+                    EditorGUILayout.BeginHorizontal();
+                }
+            }
+            EditorGUILayout.EndHorizontal();
+            GUI.backgroundColor = Color.white;
+        }
+        else
+        {
+            EditorGUILayout.HelpBox(
+                "No obstacle prefabs registered yet. Create an obstacle in the scene, attach LevelObstacle, " +
+                "and click 'Save as Obstacle Prefab & Register in Palette'.",
+                MessageType.Info);
+        }
+
+        if (db != null && GUILayout.Button("Select LevelDatabase (Manage Palette)", GUILayout.Height(22)))
+        {
+            Selection.activeObject = db;
+            EditorGUIUtility.PingObject(db);
+        }
+
+        EditorGUILayout.Space(8);
         EditorGUILayout.LabelField("Framed Play Area Tools", EditorStyles.boldLabel);
         Rect playArea = manager.GetPlayAreaWorldRect();
         EditorGUILayout.HelpBox(
@@ -227,6 +269,165 @@ public class MonsterInspector : Editor
             EditorUtility.SetDirty(monster);
         }
         EditorGUILayout.EndHorizontal();
+    }
+}
+
+/// <summary>
+/// Custom Inspector for LevelObstacle providing one-click prefab creation, palette registration,
+/// and live visibility of per-level custom script parameter overrides.
+/// </summary>
+[CustomEditor(typeof(LevelObstacle))]
+public class LevelObstacleInspector : Editor
+{
+    public override void OnInspectorGUI()
+    {
+        DrawDefaultInspector();
+
+        LevelObstacle obstacle = (LevelObstacle)target;
+        if (obstacle == null) return;
+
+        bool isPrefabAsset = PrefabUtility.IsPartOfPrefabAsset(obstacle.gameObject);
+        GameObject resolvedPrefab = isPrefabAsset ? obstacle.gameObject : obstacle.ResolveSourcePrefab();
+
+        EditorGUILayout.Space(8);
+        EditorGUILayout.LabelField("Obstacle Prefab & Override Status", EditorStyles.boldLabel);
+
+        if (isPrefabAsset)
+        {
+            EditorGUILayout.HelpBox(
+                "Editing Obstacle Prefab Asset. Changes here apply as defaults to all levels using this prefab.",
+                MessageType.Info);
+
+            DrawPaletteRegistrationButton(obstacle.gameObject);
+            return;
+        }
+
+        if (resolvedPrefab != null)
+        {
+            if (obstacle.sourcePrefab == null)
+            {
+                EditorGUILayout.HelpBox(
+                    $"Auto-linked to Prefab '{resolvedPrefab.name}'. Custom scripts, child objects, and per-level Inspector overrides will be saved on Export.",
+                    MessageType.Info);
+            }
+            else
+            {
+                EditorGUILayout.HelpBox(
+                    $"Linked to Prefab '{resolvedPrefab.name}'. Any modified fields on custom scripts will be saved per-level on Export.",
+                    MessageType.Info);
+            }
+
+            // Preview detected per-level script overrides
+            List<ObstacleParamOverride> overrides = obstacle.CaptureParamOverrides(resolvedPrefab);
+            if (overrides.Count > 0)
+            {
+                System.Text.StringBuilder sb = new System.Text.StringBuilder();
+                sb.AppendLine($"Detected {overrides.Count} per-level script override(s):");
+                for (int i = 0; i < overrides.Count; i++)
+                {
+                    ObstacleParamOverride ov = overrides[i];
+                    string shortType = ov.componentType;
+                    int dotIdx = shortType.LastIndexOf('.');
+                    if (dotIdx >= 0) shortType = shortType.Substring(dotIdx + 1);
+                    sb.AppendLine($"  - {shortType}.{ov.fieldName} = {FormatOverrideValue(ov)}");
+                }
+                EditorGUILayout.HelpBox(sb.ToString().TrimEnd(), MessageType.None);
+            }
+
+            EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button("Ping Prefab Asset", GUILayout.Height(24)))
+            {
+                EditorGUIUtility.PingObject(resolvedPrefab);
+            }
+            if (PrefabUtility.IsPartOfPrefabInstance(obstacle.gameObject))
+            {
+                if (GUILayout.Button("Apply Changes to Prefab", GUILayout.Height(24)))
+                {
+                    if (EditorUtility.DisplayDialog(
+                        "Apply Obstacle Changes to Prefab",
+                        $"Apply this instance's changes back to '{resolvedPrefab.name}'? This updates default values for all levels using this prefab.",
+                        "Apply",
+                        "Cancel"))
+                    {
+                        PrefabUtility.ApplyPrefabInstance(obstacle.gameObject, InteractionMode.UserAction);
+                    }
+                }
+            }
+            EditorGUILayout.EndHorizontal();
+
+            DrawPaletteRegistrationButton(resolvedPrefab);
+        }
+        else
+        {
+            if (obstacle.HasCustomLogicOrChildren())
+            {
+                EditorGUILayout.HelpBox(
+                    "This obstacle has custom scripts, child objects, or extra components, but is NOT saved as a Prefab yet! " +
+                    "Click the button below to save it as a Prefab so all scripts and child objects are preserved when exporting levels.",
+                    MessageType.Warning);
+            }
+            else
+            {
+                EditorGUILayout.HelpBox(
+                    "Simple Sprite + BoxCollider2D obstacle (not yet a Prefab). You can export it as-is, or save it as a reusable Obstacle Prefab below.",
+                    MessageType.Info);
+            }
+
+            GUI.backgroundColor = new Color(0.6f, 0.95f, 0.6f);
+            if (GUILayout.Button("Save as Obstacle Prefab & Register in Palette", GUILayout.Height(30)))
+            {
+                LevelEditorMenuTools.SaveGameObjectAsObstaclePrefab(obstacle.gameObject);
+            }
+            GUI.backgroundColor = Color.white;
+        }
+    }
+
+    private static void DrawPaletteRegistrationButton(GameObject prefabAsset)
+    {
+        LevelDatabase db = LevelDatabase.Instance;
+        if (db == null || prefabAsset == null) return;
+
+        bool isRegistered = db.obstaclePrefabs != null && db.obstaclePrefabs.Contains(prefabAsset);
+        if (!isRegistered)
+        {
+            GUI.backgroundColor = new Color(0.75f, 0.9f, 1f);
+            if (GUILayout.Button("Register in LevelDatabase Obstacle Palette", GUILayout.Height(24)))
+            {
+                Undo.RecordObject(db, "Register Obstacle Prefab");
+                if (db.obstaclePrefabs == null) db.obstaclePrefabs = new List<GameObject>();
+                db.obstaclePrefabs.Add(prefabAsset);
+                EditorUtility.SetDirty(db);
+                AssetDatabase.SaveAssets();
+                Debug.Log($"[LevelObstacle] Registered '{prefabAsset.name}' in LevelDatabase Obstacle Palette.");
+            }
+            GUI.backgroundColor = Color.white;
+        }
+    }
+
+    private static string FormatOverrideValue(ObstacleParamOverride ov)
+    {
+        switch (ov.valueType)
+        {
+            case ObstacleParamValueType.Int:
+            case ObstacleParamValueType.Enum:
+                return ov.intValue.ToString();
+            case ObstacleParamValueType.Float:
+                return ov.floatValue.ToString("0.###");
+            case ObstacleParamValueType.Bool:
+                return ov.boolValue.ToString();
+            case ObstacleParamValueType.String:
+                return $"\"{ov.stringValue}\"";
+            case ObstacleParamValueType.Vector2:
+                return $"({ov.vectorValue.x:0.##}, {ov.vectorValue.y:0.##})";
+            case ObstacleParamValueType.Vector3:
+                return $"({ov.vectorValue.x:0.##}, {ov.vectorValue.y:0.##}, {ov.vectorValue.z:0.##})";
+            case ObstacleParamValueType.Color:
+                return ov.colorValue.ToString();
+            case ObstacleParamValueType.ObjectRef:
+                return ov.objectValue != null ? ov.objectValue.name : "None";
+            default:
+                return "?";
+        }
     }
 }
 
@@ -462,5 +663,117 @@ public static class LevelEditorMenuTools
         }
 
         Debug.Log("[LevelEditorMenuTools] Successfully exported scenes 1~7 to Assets/Resources/Levels/Lv1~Lv7 with sequential unlock prerequisites!");
+    }
+
+    [MenuItem("Tools/Level Editor/Save Selected as Obstacle Prefab")]
+    public static void SaveSelectedAsObstaclePrefabMenu()
+    {
+        GameObject selected = Selection.activeGameObject;
+        if (selected == null)
+        {
+            EditorUtility.DisplayDialog(
+                "No Object Selected",
+                "Please select an obstacle GameObject in the Hierarchy first.",
+                "OK");
+            return;
+        }
+
+        if (PrefabUtility.IsPartOfPrefabAsset(selected))
+        {
+            EditorUtility.DisplayDialog(
+                "Already a Prefab Asset",
+                "The selected object is already a Prefab asset in the Project window.",
+                "OK");
+            return;
+        }
+
+        SaveGameObjectAsObstaclePrefab(selected);
+    }
+
+    /// <summary>
+    /// Converts a scene GameObject into a connected Prefab under Assets/Prefabs/Obstacles/,
+    /// attaches and links LevelObstacle, and registers it in LevelDatabase.obstaclePrefabs.
+    /// </summary>
+    public static GameObject SaveGameObjectAsObstaclePrefab(GameObject sceneObj)
+    {
+        if (sceneObj == null) return null;
+
+        if (!AssetDatabase.IsValidFolder("Assets/Prefabs"))
+        {
+            AssetDatabase.CreateFolder("Assets", "Prefabs");
+        }
+        string obstaclesFolder = "Assets/Prefabs/Obstacles";
+        if (!AssetDatabase.IsValidFolder(obstaclesFolder))
+        {
+            AssetDatabase.CreateFolder("Assets/Prefabs", "Obstacles");
+        }
+
+        LevelObstacle marker = sceneObj.GetComponent<LevelObstacle>();
+        if (marker == null)
+        {
+            marker = Undo.AddComponent<LevelObstacle>(sceneObj);
+        }
+
+        string safeName = string.IsNullOrWhiteSpace(sceneObj.name) ? "Obstacle_New" : sceneObj.name.Trim();
+        foreach (char invalid in Path.GetInvalidFileNameChars())
+        {
+            safeName = safeName.Replace(invalid, '_');
+        }
+
+        if (string.IsNullOrEmpty(marker.obstacleId))
+        {
+            marker.obstacleId = safeName;
+        }
+
+        string prefabPath = AssetDatabase.GenerateUniqueAssetPath($"{obstaclesFolder}/{safeName}.prefab");
+        GameObject prefabAsset = PrefabUtility.SaveAsPrefabAssetAndConnect(
+            sceneObj,
+            prefabPath,
+            InteractionMode.UserAction);
+
+        if (prefabAsset == null)
+        {
+            Debug.LogError($"[LevelEditorMenuTools] Failed to save obstacle prefab at {prefabPath}.");
+            return null;
+        }
+
+        // Link sourcePrefab on the saved prefab asset so all instances inherit it cleanly
+        LevelObstacle prefabMarker = prefabAsset.GetComponent<LevelObstacle>();
+        if (prefabMarker != null)
+        {
+            prefabMarker.sourcePrefab = prefabAsset;
+            if (string.IsNullOrEmpty(prefabMarker.obstacleId))
+            {
+                prefabMarker.obstacleId = prefabAsset.name;
+            }
+            PrefabUtility.SavePrefabAsset(prefabAsset);
+        }
+
+        if (marker.sourcePrefab != prefabAsset)
+        {
+            marker.sourcePrefab = prefabAsset;
+            EditorUtility.SetDirty(marker);
+        }
+
+        LevelDatabase db = LevelDatabase.Instance;
+        if (db != null)
+        {
+            Undo.RecordObject(db, "Register Obstacle Prefab in Palette");
+            if (db.obstaclePrefabs == null)
+            {
+                db.obstaclePrefabs = new List<GameObject>();
+            }
+            if (!db.obstaclePrefabs.Contains(prefabAsset))
+            {
+                db.obstaclePrefabs.Add(prefabAsset);
+                EditorUtility.SetDirty(db);
+            }
+        }
+
+        AssetDatabase.SaveAssets();
+        EditorSceneManager.MarkSceneDirty(sceneObj.scene);
+        EditorGUIUtility.PingObject(prefabAsset);
+        Debug.Log($"[LevelEditorMenuTools] Saved obstacle prefab '{prefabAsset.name}' to {prefabPath} and registered it in LevelDatabase.");
+        return prefabAsset;
     }
 }

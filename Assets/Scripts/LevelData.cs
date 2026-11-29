@@ -56,6 +56,62 @@ public class MonsterSpawnData
 }
 
 /// <summary>
+/// Supported value types for per-instance custom script parameter overrides on obstacle prefabs.
+/// </summary>
+public enum ObstacleParamValueType
+{
+    Int = 0,
+    Float = 1,
+    Bool = 2,
+    String = 3,
+    Vector2 = 4,
+    Vector3 = 5,
+    Color = 6,
+    Enum = 7,
+    ObjectRef = 8
+}
+
+/// <summary>
+/// Stores a single Inspector field override on a custom MonoBehaviour script attached to an obstacle prefab instance.
+/// </summary>
+[Serializable]
+public class ObstacleParamOverride
+{
+    [Tooltip("Relative hierarchy path from the obstacle root (empty string for root).")]
+    public string childPath = "";
+
+    [Tooltip("Full type name of the MonoBehaviour component.")]
+    public string componentType;
+
+    [Tooltip("Zero-based index among components of the same type on the target GameObject.")]
+    public int componentIndex = 0;
+
+    [Tooltip("Serialized field name on the component.")]
+    public string fieldName;
+
+    public ObstacleParamValueType valueType;
+    public int intValue;
+    public float floatValue;
+    public bool boolValue;
+    public string stringValue;
+    public Vector3 vectorValue;
+    public Color colorValue = Color.white;
+    public UnityEngine.Object objectValue;
+}
+
+/// <summary>
+/// Stores custom JSON payload exported by components implementing ILevelObstacleConfigurable.
+/// </summary>
+[Serializable]
+public class ObstacleCustomComponentData
+{
+    public string childPath = "";
+    public string componentType;
+    public int componentIndex = 0;
+    public string jsonData;
+}
+
+/// <summary>
 /// Serializable data representing an extra obstacle, platform, or tutorial visual prop in a level.
 /// </summary>
 [Serializable]
@@ -88,6 +144,12 @@ public class ObstacleSpawnData
     public Vector3 position;
     public Vector3 eulerAngles;
     public Vector3 scale = Vector3.one;
+
+    [Tooltip("Per-level serialized field overrides for custom scripts on the obstacle prefab.")]
+    public List<ObstacleParamOverride> paramOverrides = new List<ObstacleParamOverride>();
+
+    [Tooltip("Optional custom JSON data for obstacle scripts implementing ILevelObstacleConfigurable.")]
+    public List<ObstacleCustomComponentData> customComponentData = new List<ObstacleCustomComponentData>();
 }
 
 /// <summary>

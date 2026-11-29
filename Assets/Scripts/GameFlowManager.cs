@@ -52,6 +52,11 @@ public class GameFlowManager : MonoBehaviour
     private bool isPlaying = false;
     private int spawnedCount = 0;
 
+    /// <summary>
+    /// Returns true while the pipe is actively spawning candies (useful for custom obstacle scripts).
+    /// </summary>
+    public bool IsSpawning => isPlaying;
+
     private List<GameObject> spawnQueue = new List<GameObject>();
     private int[] remainingWaveAmounts;
     private int totalCandies = 0;

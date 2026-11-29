@@ -60,6 +60,10 @@ public class LevelDatabase : ScriptableObject
     [Tooltip("Optional custom PauseMenuPanel prefab to instantiate if a scene does not already have one under Canvas.")]
     public GameObject pauseMenuPrefab;
 
+    [Header("-- Obstacle Prefab Palette --")]
+    [Tooltip("Reusable obstacle/gimmick prefabs that level designers can spawn directly in LevelEditor.")]
+    public List<GameObject> obstaclePrefabs = new List<GameObject>();
+
     /// <summary>
     /// Returns the LevelData at the specified index, or null if out of bounds.
     /// </summary>
@@ -110,5 +114,36 @@ public class LevelDatabase : ScriptableObject
         return direction == SpeechBubbleDirection.LeftOfMonster
             ? bubbleLeftOfMonsterSprite
             : bubbleRightOfMonsterSprite;
+    }
+
+    /// <summary>
+    /// Finds a registered obstacle prefab by its prefab name or LevelObstacle.obstacleId (case-insensitive).
+    /// </summary>
+    public GameObject GetObstaclePrefabById(string obstacleId)
+    {
+        if (obstaclePrefabs == null || string.IsNullOrEmpty(obstacleId))
+        {
+            return null;
+        }
+
+        for (int i = 0; i < obstaclePrefabs.Count; i++)
+        {
+            GameObject prefab = obstaclePrefabs[i];
+            if (prefab == null) continue;
+
+            if (string.Equals(prefab.name, obstacleId, System.StringComparison.OrdinalIgnoreCase))
+            {
+                return prefab;
+            }
+
+            LevelObstacle marker = prefab.GetComponent<LevelObstacle>();
+            if (marker != null &&
+                !string.IsNullOrEmpty(marker.obstacleId) &&
+                string.Equals(marker.obstacleId, obstacleId, System.StringComparison.OrdinalIgnoreCase))
+            {
+                return prefab;
+            }
+        }
+        return null;
     }
 }
