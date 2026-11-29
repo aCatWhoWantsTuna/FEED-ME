@@ -50,12 +50,13 @@ public class CoverUIManager : MonoBehaviour
     public Color availableSlotColor = Color.white;
     public Color lockedSlotColor = new Color(0.75f, 0.75f, 0.75f, 0.55f);
 
-    [Header("-- Dress-Up UI References (Placeholder) --")]
+    [Header("-- Dress-Up UI References --")]
     public Button dressUpBackButton;
     public Image dressUpCurrencyIcon;
     public TextMeshProUGUI dressUpCurrencyText;
     public Button dressUpResetButton;
     public Button dressUpSaveButton;
+    public DressUpShopUI dressUpShopUI;
 
     private Vector2 titleStartPos;
     private bool isTitleFloating = true;
@@ -239,12 +240,27 @@ public class CoverUIManager : MonoBehaviour
     /// </summary>
     public void ShowDressUpPanel()
     {
+        bool wasActive = dressUpPanel != null && dressUpPanel.activeSelf;
+
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
         if (dressUpPanel != null) dressUpPanel.SetActive(true);
         isTitleFloating = false;
 
-        if (dressUpCurrencyText != null)
+        if (dressUpShopUI == null && dressUpPanel != null)
+        {
+            dressUpShopUI = dressUpPanel.GetComponent<DressUpShopUI>();
+        }
+
+        if (dressUpShopUI != null)
+        {
+            // OnEnable already triggers RefreshUI when transitioning from inactive -> active
+            if (wasActive)
+            {
+                dressUpShopUI.RefreshUI();
+            }
+        }
+        else if (dressUpCurrencyText != null)
         {
             dressUpCurrencyText.text = PlayerProgressManager.GetTotalCurrency().ToString();
         }

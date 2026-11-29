@@ -9,6 +9,8 @@ public static class PlayerProgressManager
     private const string TotalCurrencyKey = "FeedMe_TotalCurrency";
     private const string LevelRewardPrefix = "FeedMe_LevelReward_";
     private const string LevelClearedPrefix = "FeedMe_LevelCleared_";
+    private const string EquippedOutfitKey = "FeedMe_EquippedOutfit";
+    private const string OwnedOutfitPrefix = "FeedMe_OwnedOutfit_";
 
     /// <summary>
     /// Returns the persistent storage key used for a given LevelData asset.
@@ -35,6 +37,85 @@ public static class PlayerProgressManager
         int next = Mathf.Max(0, GetTotalCurrency() + amount);
         PlayerPrefs.SetInt(TotalCurrencyKey, next);
         PlayerPrefs.Save();
+    }
+
+    /// <summary>
+    /// Attempts to spend the specified amount of currency. Returns true if successful.
+    /// </summary>
+    public static bool SpendCurrency(int amount)
+    {
+        if (amount <= 0) return true;
+        int current = GetTotalCurrency();
+        if (current < amount) return false;
+
+        PlayerPrefs.SetInt(TotalCurrencyKey, current - amount);
+        PlayerPrefs.Save();
+        return true;
+    }
+
+    /// <summary>
+    /// Returns the ID of the currently equipped outfit (defaults to OutfitDatabase.DefaultOutfitId).
+    /// </summary>
+    public static string GetEquippedOutfitId()
+    {
+        string id = PlayerPrefs.GetString(EquippedOutfitKey, OutfitDatabase.DefaultOutfitId);
+        return string.IsNullOrEmpty(id) ? OutfitDatabase.DefaultOutfitId : id;
+    }
+
+    /// <summary>
+    /// Sets the currently equipped outfit ID and persists it to PlayerPrefs.
+    /// </summary>
+    public static void SetEquippedOutfitId(string outfitId)
+    {
+        if (string.IsNullOrEmpty(outfitId))
+        {
+            outfitId = OutfitDatabase.DefaultOutfitId;
+        }
+        PlayerPrefs.SetString(EquippedOutfitKey, outfitId);
+        PlayerPrefs.Save();
+    }
+
+    /// <summary>
+    /// Returns true if the player owns the specified outfit (the default outfit is always owned).
+    /// </summary>
+    public static bool IsOutfitOwned(string outfitId)
+    {
+        if (string.IsNullOrEmpty(outfitId)) return false;
+        if (string.Equals(outfitId, OutfitDatabase.DefaultOutfitId, System.StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+        return PlayerPrefs.GetInt(OwnedOutfitPrefix + outfitId.ToLowerInvariant(), 0) == 1;
+    }
+
+    /// <summary>
+    /// Marks the specified outfit as owned in PlayerPrefs.
+    /// </summary>
+    public static void UnlockOutfit(string outfitId)
+    {
+        if (string.IsNullOrEmpty(outfitId)) return;
+        PlayerPrefs.SetInt(OwnedOutfitPrefix + outfitId.ToLowerInvariant(), 1);
+        PlayerPrefs.Save();
+    }
+
+    /// <summary>
+    /// Attempts to purchase the given outfit using the player's currency.
+    /// Returns true if the outfit was purchased (or was already owned).
+    /// </summary>
+    public static bool TryPurchaseOutfit(string outfitId, int price)
+    {
+        if (string.IsNullOrEmpty(outfitId)) return false;
+        if (IsOutfitOwned(outfitId)) return true;
+
+        int safePrice = Mathf.Max(0, price);
+        if (!SpendCurrency(safePrice))
+        {
+            return false;
+        }
+
+        UnlockOutfit(outfitId);
+        Debug.Log($"[PlayerProgressManager] Purchased outfit '{outfitId}' for {safePrice} candy (Remaining: {GetTotalCurrency()}).");
+        return true;
     }
 
     /// <summary>

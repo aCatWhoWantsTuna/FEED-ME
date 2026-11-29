@@ -336,7 +336,7 @@ Transform:
   m_GameObject: {fileID: 692177848}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.45244, y: -2.81634, z: 0}
+  m_LocalPosition: {x: 2.45244, y: -2.84, z: 0}
   m_LocalScale: {x: 0.2, y: 0.2, z: 0.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -465,9 +465,9 @@ MonoBehaviour:
   isSatisfied: 0
   speechBubble: {fileID: 1234511827}
   numberText: {fileID: 95992073}
-  normalSprite: {fileID: 21300000, guid: 2b034e4898fcb83468fd9ffb722aa0b5, type: 3}
-  eat1Sprite: {fileID: 21300000, guid: fbb4ecee176fed547a066e46397481de, type: 3}
-  eat2Sprite: {fileID: 21300000, guid: aab967d3b7f3b89418050b4c8d964447, type: 3}
+  normalSprite: {fileID: 21300000, guid: b996ccccff0fb054cbd559f73cf55a48, type: 3}
+  eat1Sprite: {fileID: 21300000, guid: ffed0988f15edf54eaa2cfa3cd45a936, type: 3}
+  eat2Sprite: {fileID: 21300000, guid: 628252ab6b233e842bc6c5f32b6cb85c, type: 3}
   restSprite: {fileID: 21300000, guid: 4caa3b81f1e96e84680c1743da98a8ca, type: 3}
   crushEffectPrefab: {fileID: 556989978608160572, guid: 00e3888e72feb7442b6b6ab862551ab2, type: 3}
   detectRadius: 2.5

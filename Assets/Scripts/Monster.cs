@@ -38,6 +38,8 @@ public class Monster : MonoBehaviour
         mySpriteRenderer = GetComponent<SpriteRenderer>();
         originalScale = transform.localScale;
 
+        ApplyEquippedOutfit();
+
         if (noCandyAlert != null)
         {
             noCandyAlert.SetActive(false);
@@ -45,6 +47,57 @@ public class Monster : MonoBehaviour
 
         ChangeAnimState(0);
         UpdateBubbleText();
+    }
+
+    /// <summary>
+    /// Replaces this monster's Visual References (normal, eat1, eat2, rest) with the currently equipped outfit
+    /// from OutfitDatabase, matching this monster's color (BlueCandy vs RedCandy/Pink).
+    /// </summary>
+    public void ApplyEquippedOutfit(string outfitIdOverride = null)
+    {
+        OutfitDatabase db = OutfitDatabase.Instance;
+        if (db == null) return;
+
+        string targetId = string.IsNullOrEmpty(outfitIdOverride)
+            ? PlayerProgressManager.GetEquippedOutfitId()
+            : outfitIdOverride;
+
+        OutfitData outfit = db.GetOutfitById(targetId) ?? db.GetDefaultOutfit();
+        if (outfit == null) return;
+
+        bool isBlue = targetColorTag == "BlueCandy";
+        MonsterOutfitSprites sprites = outfit.GetSpritesForColor(isBlue);
+        if (sprites == null) return;
+
+        if (sprites.normalSprite != null) normalSprite = sprites.normalSprite;
+        if (sprites.eat1Sprite != null) eat1Sprite = sprites.eat1Sprite;
+        if (sprites.eat2Sprite != null) eat2Sprite = sprites.eat2Sprite;
+        if (sprites.restSprite != null) restSprite = sprites.restSprite;
+
+        if (mySpriteRenderer == null)
+        {
+            mySpriteRenderer = GetComponent<SpriteRenderer>();
+        }
+
+        if (mySpriteRenderer != null)
+        {
+            if (isSatisfied)
+            {
+                if (restSprite != null) mySpriteRenderer.sprite = restSprite;
+            }
+            else if (animState == 1)
+            {
+                if (eat1Sprite != null) mySpriteRenderer.sprite = eat1Sprite;
+            }
+            else if (animState == 2)
+            {
+                if (eat2Sprite != null) mySpriteRenderer.sprite = eat2Sprite;
+            }
+            else
+            {
+                if (normalSprite != null) mySpriteRenderer.sprite = normalSprite;
+            }
+        }
     }
 
     void Update()
@@ -385,6 +438,11 @@ public class Monster : MonoBehaviour
         }
 
         UpdateBubbleText();
+
+        if (Application.isPlaying)
+        {
+            ApplyEquippedOutfit();
+        }
     }
 
     /// <summary>
