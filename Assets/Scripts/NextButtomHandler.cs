@@ -79,6 +79,22 @@ public class NextButtonHandler : MonoBehaviour
         Canvas uiCanvas = animator != null ? animator.GetComponentInParent<Canvas>() : null;
         if (uiCanvas != null)
         {
+            // Hide all other Canvas children (e.g., FrameOverlay and in-game HUD) so only the Victory UI persists during the exit animation
+            Transform victoryRoot = animator.transform;
+            while (victoryRoot.parent != null && victoryRoot.parent != uiCanvas.transform)
+            {
+                victoryRoot = victoryRoot.parent;
+            }
+
+            for (int i = 0; i < uiCanvas.transform.childCount; i++)
+            {
+                Transform child = uiCanvas.transform.GetChild(i);
+                if (child != victoryRoot)
+                {
+                    child.gameObject.SetActive(false);
+                }
+            }
+
             // Detach canvas and keep it alive during scene switch
             uiCanvas.transform.SetParent(null);
             DontDestroyOnLoad(uiCanvas.gameObject);

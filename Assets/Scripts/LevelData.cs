@@ -162,6 +162,9 @@ public class LevelData : ScriptableObject
     [Tooltip("Display or identifier name for this level (e.g., Lv1).")]
     public string levelName = "Level_1";
 
+    [Tooltip("Optional preview thumbnail displayed in the upper half of the Level Select info card.")]
+    public Sprite levelThumbnail;
+
     [Tooltip("Prerequisite level that must be cleared before this level is unlocked. Leave empty (None) if unlocked by default.")]
     public LevelData prerequisiteLevel;
 

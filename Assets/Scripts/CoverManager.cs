@@ -33,6 +33,7 @@ public class CoverUIManager : MonoBehaviour
 
     [Header("-- Level Select UI References --")]
     public Button levelSelectBackButton;
+    public LevelSelectUI levelSelectUI;
     public Button[] levelSlotButtons = new Button[9];
     public Image[] levelSlotBackgrounds = new Image[9];
     public TextMeshProUGUI[] levelSlotLabels = new TextMeshProUGUI[9];
@@ -181,6 +182,17 @@ public class CoverUIManager : MonoBehaviour
             dressUpBackButton.onClick.AddListener(ShowMainMenuPanel);
         }
 
+        if (levelSelectUI == null && levelSelectPanel != null)
+        {
+            levelSelectUI = levelSelectPanel.GetComponent<LevelSelectUI>();
+        }
+
+        if (levelSelectUI != null)
+        {
+            levelSelectUI.BindListeners();
+            return;
+        }
+
         if (confirmPlayButton != null)
         {
             confirmPlayButton.onClick.RemoveAllListeners();
@@ -227,12 +239,29 @@ public class CoverUIManager : MonoBehaviour
     /// </summary>
     public void ShowLevelSelectPanel()
     {
+        bool wasActive = levelSelectPanel != null && levelSelectPanel.activeSelf;
+
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         if (levelSelectPanel != null) levelSelectPanel.SetActive(true);
         if (dressUpPanel != null) dressUpPanel.SetActive(false);
         isTitleFloating = false;
 
-        SelectLevelSlot(selectedLevelIndex);
+        if (levelSelectUI == null && levelSelectPanel != null)
+        {
+            levelSelectUI = levelSelectPanel.GetComponent<LevelSelectUI>();
+        }
+
+        if (levelSelectUI != null)
+        {
+            if (wasActive || !Application.isPlaying)
+            {
+                levelSelectUI.RefreshUI();
+            }
+        }
+        else
+        {
+            SelectLevelSlot(selectedLevelIndex);
+        }
     }
 
     /// <summary>
