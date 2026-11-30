@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
+
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -34,6 +35,18 @@ public class LevelObstacle : MonoBehaviour
 
     [Tooltip("Optional obstacle identifier used for fallback lookup in LevelDatabase.")]
     public string obstacleId;
+    void Start()
+    {
+        SpriteRenderer sr = GetComponent<SpriteRenderer>();
+        if (sr != null && sr.sprite != null &&
+            sr.sprite.name.StartsWith("text_", System.StringComparison.OrdinalIgnoreCase))
+        {
+            if (GetComponent<PopInEffect>() == null)
+            {
+                gameObject.AddComponent<PopInEffect>(); // sprite: adding pop in.
+            }
+        }
+    }
 
     /// <summary>
     /// Resolves the prefab asset backing this obstacle (explicit sourcePrefab, Editor prefab link, or LevelDatabase lookup).
