@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Lv8
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelName: Lv8
+  levelThumbnail: {fileID: 0}
   prerequisiteLevel: {fileID: 11400000, guid: a1111111111111111111111111111307, type: 2}
   maxPens: 2
   spawnPointPosition: {x: 0, y: 4.68, z: 0}
   pipePosition: {x: 0, y: 6.94, z: 0}
-  spawnInterval: 0.8
+  spawnInterval: 0.9
   spawnRandomOffset: 0.05
   candyWaves:
   - candyPrefab: {fileID: 866460342496990989, guid: 57ed0d9f3ec6e9047a6449074b466c6f, type: 3}

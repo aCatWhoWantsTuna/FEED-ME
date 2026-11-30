@@ -19,7 +19,7 @@ public class GameFlowManager : MonoBehaviour
     [Header("-- Make Candy Settings --")]
     public CandyWave[] candyWaves;
     public Transform spawnPoint;
-    public float spawnInterval = 0.5f;
+    public float spawnInterval = 0.9f;
     public float spawnRandomOffset = 0.05f;
 
     [Header("-- Preview UI Setting --")]

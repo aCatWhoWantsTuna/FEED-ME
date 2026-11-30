@@ -18,7 +18,7 @@ MonoBehaviour:
   maxPens: 2
   spawnPointPosition: {x: 0, y: 4.68, z: 0}
   pipePosition: {x: 0, y: 6.94, z: 0}
-  spawnInterval: 0.8
+  spawnInterval: 0.9
   spawnRandomOffset: 0.05
   candyWaves:
   - candyPrefab: {fileID: 866460342496990989, guid: 36d6a6f423022da42ac7a8cedf2c4b66, type: 3}

@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Lv5
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelName: Lv5
+  levelThumbnail: {fileID: 0}
   prerequisiteLevel: {fileID: 11400000, guid: a1111111111111111111111111111304, type: 2}
   maxPens: 2
   spawnPointPosition: {x: 0, y: 4.68, z: 0}
   pipePosition: {x: 0, y: 6.94, z: 0}
-  spawnInterval: 0.8
+  spawnInterval: 0.9
   spawnRandomOffset: 0.05
   candyWaves:
   - candyPrefab: {fileID: 866460342496990989, guid: 57ed0d9f3ec6e9047a6449074b466c6f, type: 3}
@@ -30,7 +31,7 @@ MonoBehaviour:
   - monsterType: 1
     targetColorTag: BlueCandy
     targetAmount: 3
-    groupPosition: {x: -4.86, y: -0.63999987, z: 0}
+    groupPosition: {x: -4.86, y: -0.6163399, z: 0}
     monsterWorldPosition: {x: -2.40756, y: -3.4563398, z: 0}
     speechBubbleDirection: 1
     speechBubbleOffsetFromMonster: {x: -2.0599997, y: 1.1799998, z: 0}
@@ -57,3 +58,5 @@ MonoBehaviour:
     position: {x: -4.62002, y: 0.67, z: 0}
     eulerAngles: {x: -0, y: 0, z: 0}
     scale: {x: 1, y: 1, z: 1}
+    paramOverrides: []
+    customComponentData: []

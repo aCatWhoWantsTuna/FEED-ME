@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Lv3
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelName: Lv3
+  levelThumbnail: {fileID: 0}
   prerequisiteLevel: {fileID: 11400000, guid: a1111111111111111111111111111302, type: 2}
   maxPens: 2
   spawnPointPosition: {x: 0, y: 4.68, z: 0}
   pipePosition: {x: 0, y: 6.94, z: 0}
-  spawnInterval: 0.8
+  spawnInterval: 0.9
   spawnRandomOffset: 0.05
   candyWaves:
   - candyPrefab: {fileID: 866460342496990989, guid: 57ed0d9f3ec6e9047a6449074b466c6f, type: 3}
@@ -45,6 +46,8 @@ MonoBehaviour:
     position: {x: 3.68, y: 0.64, z: 0}
     eulerAngles: {x: -0, y: 0, z: 51.004852}
     scale: {x: 0.30587804, y: 0.24373904, z: 0.2}
+    paramOverrides: []
+    customComponentData: []
   - objectName: platform_no_shadow
     obstaclePrefab: {fileID: 0}
     obstacleId: platform_no_shadow
@@ -56,3 +59,5 @@ MonoBehaviour:
     position: {x: -0.14, y: 2.35, z: 0}
     eulerAngles: {x: -0, y: 0, z: 321.36966}
     scale: {x: 0.30587804, y: 0.24373901, z: 0.2}
+    paramOverrides: []
+    customComponentData: []
