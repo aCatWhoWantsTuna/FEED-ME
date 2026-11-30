@@ -92,7 +92,6 @@ public class PopInEffect : MonoBehaviour
         transform.localScale = cachedTargetScale;
         popRoutine = null;
     }
-
     private void SetRenderersVisible(bool visible)
     {
         if (renderers == null) return;
