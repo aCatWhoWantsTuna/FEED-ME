@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Lv11
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelName: Lv11
-  prerequisiteLevel: {fileID: 0}
+  levelThumbnail: {fileID: 0}
+  prerequisiteLevel: {fileID: 11400000, guid: b2e0d4f5b43db384cb83b4d485919ec0, type: 2}
   maxPens: 2
   spawnPointPosition: {x: 0, y: 4.68, z: 0}
   pipePosition: {x: 0, y: 6.94, z: 0}
@@ -66,6 +67,8 @@ MonoBehaviour:
     position: {x: -2.12, y: 1.61, z: 0}
     eulerAngles: {x: -0, y: 0, z: 308.28375}
     scale: {x: 0.25000003, y: 0.25000003, z: 0.25}
+    paramOverrides: []
+    customComponentData: []
   - objectName: Cookie (1)
     obstaclePrefab: {fileID: 0}
     obstacleId: cookie_test
@@ -77,6 +80,8 @@ MonoBehaviour:
     position: {x: 2.15, y: 0.09, z: 0}
     eulerAngles: {x: -0, y: 0, z: 48.68128}
     scale: {x: 0.25000003, y: 0.25000003, z: 0.25}
+    paramOverrides: []
+    customComponentData: []
   - objectName: Cookie
     obstaclePrefab: {fileID: 0}
     obstacleId: cookie_test
@@ -88,6 +93,8 @@ MonoBehaviour:
     position: {x: 0.68, y: 3.78, z: 0}
     eulerAngles: {x: -0, y: 0, z: 48.68128}
     scale: {x: 0.25000003, y: 0.25000003, z: 0.25}
+    paramOverrides: []
+    customComponentData: []
   - objectName: Cookie (2)
     obstaclePrefab: {fileID: 0}
     obstacleId: cookie_test
@@ -99,6 +106,8 @@ MonoBehaviour:
     position: {x: -2.04, y: -1.18, z: 0}
     eulerAngles: {x: -0, y: 0, z: 308.28375}
     scale: {x: 0.25000003, y: 0.25000003, z: 0.25}
+    paramOverrides: []
+    customComponentData: []
   - objectName: Cookie (4)
     obstaclePrefab: {fileID: 0}
     obstacleId: cookie_test
@@ -110,3 +119,5 @@ MonoBehaviour:
     position: {x: 1.96, y: -2.97, z: 0}
     eulerAngles: {x: -0, y: 0, z: 48.68128}
     scale: {x: 0.25000003, y: 0.25000003, z: 0.25}
+    paramOverrides: []
+    customComponentData: []

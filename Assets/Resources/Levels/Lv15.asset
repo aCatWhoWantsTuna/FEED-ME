@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Lv15
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelName: Lv15
-  prerequisiteLevel: {fileID: 0}
+  levelThumbnail: {fileID: 0}
+  prerequisiteLevel: {fileID: 11400000, guid: 3dbded0b3989b1b44a3c4d8aabdcf09e, type: 2}
   maxPens: 2
   spawnPointPosition: {x: 0, y: 4.68, z: 0}
   pipePosition: {x: 0, y: 6.94, z: 0}

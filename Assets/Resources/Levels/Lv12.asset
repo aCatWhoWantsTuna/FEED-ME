@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Lv12
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelName: Lv12
-  prerequisiteLevel: {fileID: 0}
+  levelThumbnail: {fileID: 0}
+  prerequisiteLevel: {fileID: 11400000, guid: fda6e991b9b26e6428b002606ab93e7c, type: 2}
   maxPens: 2
   spawnPointPosition: {x: 0, y: 4.68, z: 0}
   pipePosition: {x: 0, y: 6.94, z: 0}
@@ -66,6 +67,8 @@ MonoBehaviour:
     position: {x: 0.05, y: 3.13, z: 0}
     eulerAngles: {x: -0, y: 0, z: 34.06142}
     scale: {x: 0.25, y: 0.25, z: 0.25}
+    paramOverrides: []
+    customComponentData: []
   - objectName: Cookie (1)
     obstaclePrefab: {fileID: 0}
     obstacleId: cookie_test
@@ -77,3 +80,5 @@ MonoBehaviour:
     position: {x: 0.39, y: -2.32, z: 0}
     eulerAngles: {x: -0, y: 0, z: 238.34158}
     scale: {x: 0.31922498, y: 0.24999999, z: 0.25}
+    paramOverrides: []
+    customComponentData: []

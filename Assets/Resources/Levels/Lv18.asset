@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Lv18
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelName: Lv18
-  prerequisiteLevel: {fileID: 0}
+  levelThumbnail: {fileID: 0}
+  prerequisiteLevel: {fileID: 11400000, guid: 2be093e1879a8ab4e8515b856a3bea36, type: 2}
   maxPens: 2
   spawnPointPosition: {x: 0, y: 4.68, z: 0}
   pipePosition: {x: 0, y: 6.94, z: 0}
@@ -46,47 +47,8 @@ MonoBehaviour:
     numberTextAnchoredPosition: {x: -1.7, y: -1.8}
     candyIconLocalPosition: {x: 0.13, y: -1.1, z: 0}
   obstacles:
-  - objectName: board
-    obstaclePrefab: {fileID: 0}
-    obstacleId: platform_no_shadow
-    sprite: {fileID: 21300000, guid: 6dfcdcd6a5915af4d847b2bbce68eadf, type: 3}
-    sortingOrder: 0
-    hasBoxCollider: 1
-    colliderOffset: {x: -0.219795, y: 0.309258}
-    colliderSize: {x: 6.454297, y: 1.263928}
-    position: {x: -0.04949987, y: 2.43, z: 0}
-    eulerAngles: {x: -0, y: -0, z: 37.145}
-    scale: {x: 0.305878, y: 0.24373901, z: 0.2}
-    paramOverrides: []
-    customComponentData: []
-  - objectName: board
-    obstaclePrefab: {fileID: 0}
-    obstacleId: platform_no_shadow
-    sprite: {fileID: 21300000, guid: 6dfcdcd6a5915af4d847b2bbce68eadf, type: 3}
-    sortingOrder: 0
-    hasBoxCollider: 1
-    colliderOffset: {x: -0.219795, y: 0.309258}
-    colliderSize: {x: 6.454297, y: 1.263928}
-    position: {x: -0.04949987, y: 2.43, z: 0}
-    eulerAngles: {x: -0, y: 0, z: 37.145}
-    scale: {x: 0.305878, y: 0.24373901, z: 0.2}
-    paramOverrides: []
-    customComponentData: []
-  - objectName: board
-    obstaclePrefab: {fileID: 0}
-    obstacleId: platform_no_shadow
-    sprite: {fileID: 21300000, guid: 6dfcdcd6a5915af4d847b2bbce68eadf, type: 3}
-    sortingOrder: 0
-    hasBoxCollider: 1
-    colliderOffset: {x: -0.219795, y: 0.309258}
-    colliderSize: {x: 6.454297, y: 1.263928}
-    position: {x: -0.04949987, y: 2.43, z: 0}
-    eulerAngles: {x: -0, y: 0, z: 37.145}
-    scale: {x: 0.305878, y: 0.24373901, z: 0.2}
-    paramOverrides: []
-    customComponentData: []
   - objectName: SliderSystem_Board
-    obstaclePrefab: {fileID: 0}
+    obstaclePrefab: {fileID: 4102745963692793428, guid: 583c6f0f775ae0a4ea78c7dafafcee89, type: 3}
     obstacleId: SliderSystem_Board
     sprite: {fileID: 0}
     sortingOrder: 0

@@ -88,7 +88,7 @@ public class OutfitShopSlotUI : MonoBehaviour
 
             if (priceText != null)
             {
-                priceText.text = $"x {outfit.price}";
+                priceText.text = outfit.price.ToString();
             }
         }
 
