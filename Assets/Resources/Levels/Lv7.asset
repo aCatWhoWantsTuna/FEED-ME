@@ -27,32 +27,55 @@ MonoBehaviour:
   - candyPrefab: {fileID: 866460342496990989, guid: 36d6a6f423022da42ac7a8cedf2c4b66, type: 3}
     amount: 3
     candyIcon: {fileID: 21300000, guid: dbb8b4d98ca93034da122a2bd7c06ab9, type: 3}
-  - candyPrefab: {fileID: 866460342496990989, guid: 57ed0d9f3ec6e9047a6449074b466c6f, type: 3}
-    amount: 3
-    candyIcon: {fileID: 21300000, guid: 6dcdad2bb2895594199e13b6b64c725c, type: 3}
   monsters:
+  - monsterType: 0
+    targetColorTag: RedCandy
+    targetAmount: 3
+    groupPosition: {x: 4.79, y: -3.6599998, z: 0}
+    monsterWorldPosition: {x: 0.5124397, y: -3.33634, z: 0}
+    speechBubbleDirection: 0
+    speechBubbleOffsetFromMonster: {x: 2.08, y: 0.78634024, z: 0}
+    numberTextAnchoredPosition: {x: -1.2, y: -1.67}
+    candyIconLocalPosition: {x: 0.7, y: -0.8, z: 0}
   - monsterType: 1
     targetColorTag: BlueCandy
     targetAmount: 3
-    groupPosition: {x: -4.12, y: 3.08, z: 0}
-    monsterWorldPosition: {x: -1.6675599, y: 0.26365995, z: 0}
+    groupPosition: {x: -4, y: -0.46634007, z: 0}
+    monsterWorldPosition: {x: -1.54756, y: -3.30634, z: 0}
     speechBubbleDirection: 1
-    speechBubbleOffsetFromMonster: {x: -2.0599997, y: 1.1799998, z: 0}
-    numberTextAnchoredPosition: {x: -1.7, y: -2.1}
-    candyIconLocalPosition: {x: -0.000001, y: -1.1, z: 0}
-  - monsterType: 0
-    targetColorTag: RedCandy
-    targetAmount: 6
-    groupPosition: {x: 5.83, y: -3.9099998, z: 0}
-    monsterWorldPosition: {x: 1.5524397, y: -3.58634, z: 0}
-    speechBubbleDirection: 0
-    speechBubbleOffsetFromMonster: {x: 2.08, y: 0.7399998, z: 0}
-    numberTextAnchoredPosition: {x: -1.2, y: -1.67}
-    candyIconLocalPosition: {x: 0.7, y: -0.8, z: 0}
+    speechBubbleOffsetFromMonster: {x: -2.06, y: 0.85633993, z: 0}
+    numberTextAnchoredPosition: {x: -1.7, y: -1.8}
+    candyIconLocalPosition: {x: 0.13, y: -1.1, z: 0}
   obstacles:
+  - objectName: platform_no_shadow (1)
+    obstaclePrefab: {fileID: 8118201520570603358, guid: 3fd28000eca4c294aa44dc9bfc5c773c, type: 3}
+    obstacleId: platform_no_shadow
+    sprite: {fileID: 21300000, guid: 6dfcdcd6a5915af4d847b2bbce68eadf, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.219795, y: 0.309258}
+    colliderSize: {x: 6.454297, y: 1.263928}
+    position: {x: -0.45, y: 1.73, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 305.49353}
+    scale: {x: 0.30587798, y: 0.24373904, z: 0.2}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: platform_no_shadow
+    obstaclePrefab: {fileID: 8118201520570603358, guid: 3fd28000eca4c294aa44dc9bfc5c773c, type: 3}
+    obstacleId: platform_no_shadow
+    sprite: {fileID: 21300000, guid: 6dfcdcd6a5915af4d847b2bbce68eadf, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.219795, y: 0.309258}
+    colliderSize: {x: 6.454297, y: 1.263928}
+    position: {x: 3.49, y: -0.56, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 43.292286}
+    scale: {x: 0.30587804, y: 0.24373901, z: 0.2}
+    paramOverrides: []
+    customComponentData: []
   - objectName: 7.stop
     obstaclePrefab: {fileID: 0}
-    obstacleId: 
+    obstacleId: 7.stop
     sprite: {fileID: 21300000, guid: aa807d9ef1b6553449a96cf4a5133d04, type: 3}
     sortingOrder: 0
     hasBoxCollider: 0

@@ -56,6 +56,12 @@ public class SliderCarriage : MonoBehaviour
         if (track == null || track.pointA == null || track.pointB == null) return;
         if (mainCam == null) mainCam = Camera.main;
 
+        targetWorldPos = transform.position;
+        if (rb != null)
+        {
+            rb.position = transform.position;
+        }
+        
         isDragging = true;
         UpdateCursor();
 
