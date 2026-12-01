@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Lv17
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelName: Lv17
-  levelThumbnail: {fileID: 0}
+  levelThumbnail: {fileID: 21300000, guid: 97378a8f976591d4284ad7350ec6b190, type: 3}
   prerequisiteLevel: {fileID: 11400000, guid: 476bb32b9c125874aace13b8004519ef, type: 2}
   maxPens: 2
   spawnPointPosition: {x: 0, y: 4.68, z: 0}

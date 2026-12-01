@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Lv14
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelName: Lv14
-  levelThumbnail: {fileID: 0}
+  levelThumbnail: {fileID: 21300000, guid: dc36f58b16fcbf1459ea6259f26122d2, type: 3}
   prerequisiteLevel: {fileID: 11400000, guid: ef4f6476e7ad01540b226d9328fba012, type: 2}
   maxPens: 2
   spawnPointPosition: {x: 0, y: 4.68, z: 0}
@@ -54,10 +54,10 @@ MonoBehaviour:
     targetAmount: 3
     groupPosition: {x: -6.07, y: 3.37, z: 0}
     monsterWorldPosition: {x: -3.6175601, y: 0.53, z: 0}
-    speechBubbleDirection: 0
-    speechBubbleOffsetFromMonster: {x: 2.0800002, y: 0.74, z: 0}
-    numberTextAnchoredPosition: {x: -1.2, y: -1.67}
-    candyIconLocalPosition: {x: 0.7, y: -1, z: 0}
+    speechBubbleDirection: 1
+    speechBubbleOffsetFromMonster: {x: -2.0599997, y: 1.18, z: 0}
+    numberTextAnchoredPosition: {x: -1.7, y: -1.8}
+    candyIconLocalPosition: {x: 0.13, y: -1.1, z: 0}
   - monsterType: 0
     targetColorTag: RedCandy
     targetAmount: 1
@@ -69,7 +69,7 @@ MonoBehaviour:
     candyIconLocalPosition: {x: 0.7, y: -1.61, z: 0}
   obstacles:
   - objectName: platform_no_shadow
-    obstaclePrefab: {fileID: 0}
+    obstaclePrefab: {fileID: 8118201520570603358, guid: 3fd28000eca4c294aa44dc9bfc5c773c, type: 3}
     obstacleId: platform_no_shadow
     sprite: {fileID: 21300000, guid: 6dfcdcd6a5915af4d847b2bbce68eadf, type: 3}
     sortingOrder: 0
@@ -77,12 +77,12 @@ MonoBehaviour:
     colliderOffset: {x: -0.219795, y: 0.309258}
     colliderSize: {x: 6.454297, y: 1.263928}
     position: {x: 0.06, y: 1.79, z: 0}
-    eulerAngles: {x: 0, y: 0, z: 319.94208}
+    eulerAngles: {x: -0, y: 0, z: 319.94208}
     scale: {x: 0.30587798, y: 0.24373901, z: 0.2}
     paramOverrides: []
     customComponentData: []
   - objectName: Cookie (1)
-    obstaclePrefab: {fileID: 0}
+    obstaclePrefab: {fileID: 2021080648473953450, guid: 9cfc2aa79528c9c4e92d45555c181467, type: 3}
     obstacleId: cookie_test
     sprite: {fileID: 21300000, guid: 74674dac5da19684cb3f7b646c31e413, type: 3}
     sortingOrder: 0
@@ -95,7 +95,7 @@ MonoBehaviour:
     paramOverrides: []
     customComponentData: []
   - objectName: Cookie
-    obstaclePrefab: {fileID: 0}
+    obstaclePrefab: {fileID: 2021080648473953450, guid: 9cfc2aa79528c9c4e92d45555c181467, type: 3}
     obstacleId: cookie_test
     sprite: {fileID: 21300000, guid: 74674dac5da19684cb3f7b646c31e413, type: 3}
     sortingOrder: 0
@@ -104,6 +104,6 @@ MonoBehaviour:
     colliderSize: {x: 8.780367, y: 2.0127878}
     position: {x: -2.05, y: -2.29, z: 0}
     eulerAngles: {x: -0, y: 0, z: 228.68333}
-    scale: {x: 0.25000012, y: 0.25000012, z: 0.25}
+    scale: {x: 0.2500001, y: 0.2500001, z: 0.25}
     paramOverrides: []
     customComponentData: []

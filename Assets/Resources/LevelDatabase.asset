@@ -31,7 +31,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 476bb32b9c125874aace13b8004519ef, type: 2}
   - {fileID: 11400000, guid: 2be093e1879a8ab4e8515b856a3bea36, type: 2}
   - {fileID: 11400000, guid: 56d84df2c6c14054c8e89dfeb64dfee4, type: 2}
-  - {fileID: 11400000, guid: 58ea55190858cab47a05468c686ee5f3, type: 2}
   pinkMonsterGroupPrefab: {fileID: 2138337706, guid: a1111111111111111111111111111101, type: 3}
   blueMonsterGroupPrefab: {fileID: 455610364, guid: a1111111111111111111111111111102, type: 3}
   pinkCandyPrefab: {fileID: 866460342496990989, guid: 57ed0d9f3ec6e9047a6449074b466c6f, type: 3}
