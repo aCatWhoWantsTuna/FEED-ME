@@ -39,11 +39,19 @@ public class OutfitData
 
     public Sprite GetShopPreviewSprite()
     {
-        if (pinkSprites != null && pinkSprites.normalSprite != null)
+        return GetShopPreviewSprite(false);
+    }
+
+    public Sprite GetShopPreviewSprite(bool isBlue)
+    {
+        MonsterOutfitSprites primary = isBlue ? blueSprites : pinkSprites;
+        MonsterOutfitSprites fallback = isBlue ? pinkSprites : blueSprites;
+
+        if (primary != null && primary.normalSprite != null)
         {
-            return pinkSprites.normalSprite;
+            return primary.normalSprite;
         }
-        return blueSprites != null ? blueSprites.normalSprite : null;
+        return fallback != null ? fallback.normalSprite : null;
     }
 }
 

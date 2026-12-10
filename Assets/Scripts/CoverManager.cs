@@ -68,6 +68,15 @@ public class CoverUIManager : MonoBehaviour
         Time.timeScale = 1f;
         Cursor.visible = true;
 
+        // Ensure saved player progress is hydrated (including WebGL localStorage restore on itch.io)
+        PlayerProgressManager.EnsureInitialized();
+
+        // Ensure Ctrl+D developer tools panel is available in the Menu scene
+        if (GetComponent<MenuDevToolsPanel>() == null && FindAnyObjectByType<MenuDevToolsPanel>() == null)
+        {
+            gameObject.AddComponent<MenuDevToolsPanel>();
+        }
+
         DisableGameplayObjectsInMainMenuScene();
 
         if (coverUIRoot != null)

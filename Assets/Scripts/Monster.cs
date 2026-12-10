@@ -58,14 +58,14 @@ public class Monster : MonoBehaviour
         OutfitDatabase db = OutfitDatabase.Instance;
         if (db == null) return;
 
+        bool isBlue = targetColorTag == "BlueCandy";
         string targetId = string.IsNullOrEmpty(outfitIdOverride)
-            ? PlayerProgressManager.GetEquippedOutfitId()
+            ? PlayerProgressManager.GetEquippedOutfitId(isBlue)
             : outfitIdOverride;
 
         OutfitData outfit = db.GetOutfitById(targetId) ?? db.GetDefaultOutfit();
         if (outfit == null) return;
 
-        bool isBlue = targetColorTag == "BlueCandy";
         MonsterOutfitSprites sprites = outfit.GetSpritesForColor(isBlue);
         if (sprites == null) return;
 

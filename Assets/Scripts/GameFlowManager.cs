@@ -234,6 +234,11 @@ public class GameFlowManager : MonoBehaviour
             TogglePlayPause();
         }
 
+        if (Keyboard.current.rKey.wasPressedThisFrame)
+        {
+            ResetGame();
+        }
+
         CheckWinCondition();
     }
 

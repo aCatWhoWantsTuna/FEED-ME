@@ -28,6 +28,47 @@ public static class OutfitDatabaseBuilder
         { "angel", 40 }
     };
 
+    [MenuItem("Tools/Dress Up/Enable Alpha Hit Test on Normal Sprites (Read-Write)")]
+    public static void EnableReadWriteOnNormalOutfitSprites()
+    {
+        if (!AssetDatabase.IsValidFolder(ClothesRootFolder))
+        {
+            Debug.LogError($"[OutfitDatabaseBuilder] Folder not found: {ClothesRootFolder}");
+            return;
+        }
+
+        string[] textureGuids = AssetDatabase.FindAssets("t:Texture2D", new[] { ClothesRootFolder });
+        int updatedCount = 0;
+
+        AssetDatabase.StartAssetEditing();
+        try
+        {
+            foreach (string guid in textureGuids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                string fileName = Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
+                if (!fileName.Contains("normal")) continue;
+
+                TextureImporter importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (importer == null) continue;
+
+                if (!importer.isReadable)
+                {
+                    importer.isReadable = true;
+                    importer.SaveAndReimport();
+                    updatedCount++;
+                }
+            }
+        }
+        finally
+        {
+            AssetDatabase.StopAssetEditing();
+        }
+
+        AssetDatabase.Refresh();
+        Debug.Log($"[OutfitDatabaseBuilder] Enabled Read/Write on {updatedCount} normal outfit textures for shape-accurate UI clicking.");
+    }
+
     [MenuItem("Tools/Dress Up/Fix All Outfit Sprite Pivots (BottomCenter)")]
     public static void FixAllOutfitSpritePivots()
     {

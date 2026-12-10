@@ -29,6 +29,13 @@ public class DressUpShopUI : MonoBehaviour
     public Image leftPinkMonsterPreview;
     public Image leftBlueMonsterPreview;
 
+    [Header("-- Left Monster Selection Visuals --")]
+    [Tooltip("Color/opacity applied to the unselected monster on the left preview panel.")]
+    public Color unselectedMonsterColor = new Color(0.85f, 0.85f, 0.85f, 0.45f);
+    [Tooltip("Alpha threshold for shape-accurate clicking on monster preview sprites (requires Read/Write Enabled on normal textures).")]
+    [Range(0f, 1f)]
+    public float monsterClickAlphaThreshold = 0.1f;
+
     [Header("-- Right Shop Grid --")]
     public Transform shopGridContent;
     public OutfitShopSlotUI slotTemplate;
@@ -46,6 +53,8 @@ public class DressUpShopUI : MonoBehaviour
     private readonly List<OutfitShopSlotUI> spawnedSlots = new List<OutfitShopSlotUI>();
     private OutfitData pendingPurchaseOutfit;
     private bool popupListenersBound = false;
+    private bool previewButtonsBound = false;
+    private bool isEditingBlueMonster = false;
 
     private OutfitDatabase ActiveDatabase
     {
@@ -72,6 +81,7 @@ public class DressUpShopUI : MonoBehaviour
     private void Awake()
     {
         BindPopupListeners();
+        EnsurePreviewClickButtons();
         if (slotTemplate != null)
         {
             slotTemplate.gameObject.SetActive(false);
@@ -84,8 +94,60 @@ public class DressUpShopUI : MonoBehaviour
 
     private void OnEnable()
     {
+        isEditingBlueMonster = PlayerProgressManager.GetLastSelectedDressUpMonsterIsBlue();
         BindPopupListeners();
+        EnsurePreviewClickButtons();
         CloseBuyingWindow();
+        RefreshUI();
+    }
+
+    private void OnDisable()
+    {
+        PlayerProgressManager.SetLastSelectedDressUpMonsterIsBlue(isEditingBlueMonster);
+    }
+
+    private void EnsurePreviewClickButtons()
+    {
+        if (previewButtonsBound) return;
+        previewButtonsBound = true;
+
+        SetupPreviewMonsterButton(leftPinkMonsterPreview, isBlue: false);
+        SetupPreviewMonsterButton(leftBlueMonsterPreview, isBlue: true);
+    }
+
+    private void SetupPreviewMonsterButton(Image previewImage, bool isBlue)
+    {
+        if (previewImage == null) return;
+
+        previewImage.raycastTarget = true;
+
+        Button btn = previewImage.GetComponent<Button>();
+        if (btn == null)
+        {
+            btn = previewImage.gameObject.AddComponent<Button>();
+        }
+        btn.transition = Selectable.Transition.None;
+        Navigation nav = btn.navigation;
+        nav.mode = Navigation.Mode.None;
+        btn.navigation = nav;
+
+        if (previewImage.GetComponent<UIButtonSound>() == null)
+        {
+            previewImage.gameObject.AddComponent<UIButtonSound>();
+        }
+
+        btn.onClick.RemoveAllListeners();
+        btn.onClick.AddListener(() => SelectEditingMonster(isBlue));
+    }
+
+    /// <summary>
+    /// Switches the active monster being dressed (false = Red/Pink, true = Blue),
+    /// brings it to the top layer, dims the other monster, and refreshes the right shop icons.
+    /// </summary>
+    public void SelectEditingMonster(bool isBlue)
+    {
+        isEditingBlueMonster = isBlue;
+        PlayerProgressManager.SetLastSelectedDressUpMonsterIsBlue(isBlue);
         RefreshUI();
     }
 
@@ -128,16 +190,23 @@ public class DressUpShopUI : MonoBehaviour
             return;
         }
 
-        string equippedId = ResolveValidEquippedOutfitId(db);
-        OutfitData equippedOutfit = db.GetOutfitById(equippedId) ?? db.GetDefaultOutfit();
+        string pinkEquippedId = ResolveValidEquippedOutfitId(db, isBlue: false);
+        string blueEquippedId = ResolveValidEquippedOutfitId(db, isBlue: true);
 
-        UpdateMonsterPreviewPair(equippedOutfit, leftPinkMonsterPreview, leftBlueMonsterPreview);
-        RebuildOrRefreshSlots(db, equippedId);
+        OutfitData pinkOutfit = db.GetOutfitById(pinkEquippedId) ?? db.GetDefaultOutfit();
+        OutfitData blueOutfit = db.GetOutfitById(blueEquippedId) ?? db.GetDefaultOutfit();
+
+        ApplySingleMonsterPreview(leftPinkMonsterPreview, pinkOutfit, isBlue: false, enableAlphaHitTest: true);
+        ApplySingleMonsterPreview(leftBlueMonsterPreview, blueOutfit, isBlue: true, enableAlphaHitTest: true);
+        ApplyLeftSelectionVisuals();
+
+        string activeEquippedId = isEditingBlueMonster ? blueEquippedId : pinkEquippedId;
+        RebuildOrRefreshSlots(db, activeEquippedId);
     }
 
-    private string ResolveValidEquippedOutfitId(OutfitDatabase db)
+    private string ResolveValidEquippedOutfitId(OutfitDatabase db, bool isBlue)
     {
-        string savedId = PlayerProgressManager.GetEquippedOutfitId();
+        string savedId = PlayerProgressManager.GetEquippedOutfitId(isBlue);
         OutfitData found = db.GetOutfitById(savedId);
         if (found != null && (found.isDefault || PlayerProgressManager.IsOutfitOwned(found.id)))
         {
@@ -146,8 +215,60 @@ public class DressUpShopUI : MonoBehaviour
 
         OutfitData fallback = db.GetDefaultOutfit();
         string fallbackId = fallback != null ? fallback.id : OutfitDatabase.DefaultOutfitId;
-        PlayerProgressManager.SetEquippedOutfitId(fallbackId);
+        PlayerProgressManager.SetEquippedOutfitId(isBlue, fallbackId);
         return fallbackId;
+    }
+
+    private void ApplySingleMonsterPreview(Image target, OutfitData outfit, bool isBlue, bool enableAlphaHitTest)
+    {
+        if (target == null || outfit == null) return;
+
+        MonsterOutfitSprites sprites = outfit.GetSpritesForColor(isBlue);
+        Sprite sprite = sprites != null ? sprites.normalSprite : null;
+        target.sprite = sprite;
+        target.preserveAspect = true;
+        target.enabled = sprite != null;
+
+        if (enableAlphaHitTest)
+        {
+            ApplyAlphaHitThreshold(target);
+        }
+    }
+
+    private void ApplyAlphaHitThreshold(Image target)
+    {
+        if (target == null) return;
+
+        if (monsterClickAlphaThreshold > 0f &&
+            target.sprite != null &&
+            target.sprite.texture != null &&
+            target.sprite.texture.isReadable)
+        {
+            target.alphaHitTestMinimumThreshold = monsterClickAlphaThreshold;
+        }
+        else
+        {
+            target.alphaHitTestMinimumThreshold = 0f;
+        }
+    }
+
+    private void ApplyLeftSelectionVisuals()
+    {
+        if (leftPinkMonsterPreview != null)
+        {
+            leftPinkMonsterPreview.color = isEditingBlueMonster ? unselectedMonsterColor : Color.white;
+        }
+
+        if (leftBlueMonsterPreview != null)
+        {
+            leftBlueMonsterPreview.color = isEditingBlueMonster ? Color.white : unselectedMonsterColor;
+        }
+
+        Image activePreview = isEditingBlueMonster ? leftBlueMonsterPreview : leftPinkMonsterPreview;
+        if (activePreview != null)
+        {
+            activePreview.transform.SetAsLastSibling();
+        }
     }
 
     private void RefreshCurrencyUI()
@@ -259,7 +380,8 @@ public class DressUpShopUI : MonoBehaviour
                 clothGetSprite,
                 clothUsingSprite,
                 candySprite,
-                OnSlotClicked);
+                OnSlotClicked,
+                previewIsBlue: isEditingBlueMonster);
         }
     }
 
@@ -270,7 +392,7 @@ public class DressUpShopUI : MonoBehaviour
         bool isOwned = outfit.isDefault || PlayerProgressManager.IsOutfitOwned(outfit.id);
         if (isOwned)
         {
-            PlayerProgressManager.SetEquippedOutfitId(outfit.id);
+            PlayerProgressManager.SetEquippedOutfitId(isEditingBlueMonster, outfit.id);
             RefreshUI();
         }
         else
@@ -322,7 +444,7 @@ public class DressUpShopUI : MonoBehaviour
 
         if (PlayerProgressManager.TryPurchaseOutfit(pendingPurchaseOutfit.id, pendingPurchaseOutfit.price))
         {
-            PlayerProgressManager.SetEquippedOutfitId(pendingPurchaseOutfit.id);
+            PlayerProgressManager.SetEquippedOutfitId(isEditingBlueMonster, pendingPurchaseOutfit.id);
             CloseBuyingWindow();
             RefreshUI();
         }

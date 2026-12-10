@@ -143,7 +143,7 @@ public static class DressUpLayoutSetup
         paRt.anchoredPosition = new Vector2(-508f, -10f);
         paRt.sizeDelta = new Vector2(740f, 920f);
 
-        // Blue monster slightly behind on the right
+        // Blue monster slightly behind on the right (clickable by sprite shape)
         GameObject bluePreviewObj = CreateUIObject("BlueMonsterPreview", previewAreaObj.transform);
         RectTransform bpRt = bluePreviewObj.GetComponent<RectTransform>();
         bpRt.anchoredPosition = new Vector2(140f, 25f);
@@ -151,9 +151,13 @@ public static class DressUpLayoutSetup
         Image bluePreviewImg = bluePreviewObj.AddComponent<Image>();
         bluePreviewImg.sprite = defaultBlueSprite;
         bluePreviewImg.preserveAspect = true;
-        bluePreviewImg.raycastTarget = false;
+        bluePreviewImg.raycastTarget = true;
+        Button bluePreviewBtn = bluePreviewObj.AddComponent<Button>();
+        bluePreviewBtn.transition = Selectable.Transition.None;
+        ConfigureNoNavButton(bluePreviewBtn);
+        bluePreviewObj.AddComponent<UIButtonSound>();
 
-        // Pink monster in front on the left
+        // Pink monster in front on the left (clickable by sprite shape)
         GameObject pinkPreviewObj = CreateUIObject("PinkMonsterPreview", previewAreaObj.transform);
         RectTransform ppRt = pinkPreviewObj.GetComponent<RectTransform>();
         ppRt.anchoredPosition = new Vector2(-125f, 5f);
@@ -161,7 +165,11 @@ public static class DressUpLayoutSetup
         Image pinkPreviewImg = pinkPreviewObj.AddComponent<Image>();
         pinkPreviewImg.sprite = defaultPinkSprite;
         pinkPreviewImg.preserveAspect = true;
-        pinkPreviewImg.raycastTarget = false;
+        pinkPreviewImg.raycastTarget = true;
+        Button pinkPreviewBtn = pinkPreviewObj.AddComponent<Button>();
+        pinkPreviewBtn.transition = Selectable.Transition.None;
+        ConfigureNoNavButton(pinkPreviewBtn);
+        pinkPreviewObj.AddComponent<UIButtonSound>();
 
         shopUI.leftPinkMonsterPreview = pinkPreviewImg;
         shopUI.leftBlueMonsterPreview = bluePreviewImg;

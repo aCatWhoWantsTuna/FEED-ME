@@ -40,14 +40,15 @@ public class OutfitShopSlotUI : MonoBehaviour
         Sprite clothGetSprite,
         Sprite clothUsingSprite,
         Sprite candyIconSprite,
-        Action<OutfitData> onClicked)
+        Action<OutfitData> onClicked,
+        bool previewIsBlue = false)
     {
         boundOutfit = outfit;
         clickCallback = onClicked;
 
         if (previewImage != null)
         {
-            previewImage.sprite = outfit != null ? outfit.GetShopPreviewSprite() : null;
+            previewImage.sprite = outfit != null ? outfit.GetShopPreviewSprite(previewIsBlue) : null;
             previewImage.preserveAspect = true;
             previewImage.enabled = previewImage.sprite != null;
         }
