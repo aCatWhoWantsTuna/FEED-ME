@@ -156,9 +156,24 @@ public class LevelEditorManager : MonoBehaviour
         LevelObstacle[] obstaclesInScene = FindObjectsByType<LevelObstacle>(FindObjectsInactive.Exclude);
         System.Array.Sort(obstaclesInScene, (a, b) => a.transform.GetSiblingIndex().CompareTo(b.transform.GetSiblingIndex()));
 
+        bool exportedPortalPair = false;
+
         foreach (LevelObstacle obs in obstaclesInScene)
         {
             if (obs == null) continue;
+
+            if (obs.GetComponentInChildren<PortalPair>(true) != null)
+            {
+                if (exportedPortalPair)
+                {
+                    Debug.LogWarning(
+                        $"[LevelEditorManager] Each level can only have one pair of portals! " +
+                        $"Skipping duplicate PortalPair '{obs.gameObject.name}' during export.");
+                    continue;
+                }
+                exportedPortalPair = true;
+            }
+
             exportedObjects.Add(obs.gameObject);
 
             GameObject resolvedPrefab = obs.ResolveSourcePrefab(Database);
@@ -513,6 +528,28 @@ public class LevelEditorManager : MonoBehaviour
         {
             Debug.LogError("[LevelEditorManager] Cannot spawn a null obstacle prefab.");
             return null;
+        }
+
+        // Enforce one pair of portals per level
+        if (obstaclePrefab.GetComponentInChildren<PortalPair>(true) != null)
+        {
+            PortalPair existingPortal = FindAnyObjectByType<PortalPair>();
+            if (existingPortal != null)
+            {
+                Debug.LogWarning("[LevelEditorManager] Each level can only have one pair of portals! Selecting the existing PortalPair.");
+#if UNITY_EDITOR
+                if (!Application.isPlaying)
+                {
+                    Selection.activeGameObject = existingPortal.gameObject;
+                    EditorGUIUtility.PingObject(existingPortal.gameObject);
+                    EditorUtility.DisplayDialog(
+                        "Portal Pair Limit",
+                        "Each level can only have one pair of portals (Portal A & Portal B).\n\nThe existing PortalPair in the scene has been selected.",
+                        "OK");
+                }
+#endif
+                return existingPortal.gameObject;
+            }
         }
 
         GameObject obsObj = InstantiateObject(obstaclePrefab);
