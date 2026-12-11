@@ -28,7 +28,7 @@ public class GameFlowManager : MonoBehaviour
     public GameObject arrowPrefab;
 
     private List<GameObject> spawnedItems = new List<GameObject>();
-    private List<GameObject> spawnedArrows = new List<GameObject>();
+    private GameObject exitArrow;
 
     [Header("-- UI Button Setting --")]
     public Image playPauseButtonImage;
@@ -300,56 +300,72 @@ public class GameFlowManager : MonoBehaviour
         }
     }
 
-    // Build the candy preview queue UI with arrows between waves
+    /// <summary>
+    /// Builds the candy preview queue UI in bottom-to-top wave order, with a single exit arrow at the bottom.
+    /// </summary>
     public void GeneratePreviewUI()
     {
         if (previewPanel == null || previewItemPrefab == null || candyWaves == null) return;
 
+        ClearPreviewUI();
+
+        // Pre-allocate slots so spawnedItems[i] always aligns with candyWaves[i]
+        for (int i = 0; i < candyWaves.Length; i++)
+        {
+            spawnedItems.Add(null);
+        }
+
+        // Instantiate from last wave to first so VerticalLayoutGroup places Wave 0 at the bottom without sibling reordering
+        bool hasAnyWave = false;
+        for (int i = candyWaves.Length - 1; i >= 0; i--)
+        {
+            CandyWave wave = candyWaves[i];
+            if (wave == null || wave.candyPrefab == null) continue;
+
+            spawnedItems[i] = CreateWavePreviewItem(wave);
+            hasAnyWave = true;
+        }
+
+        if (hasAnyWave && arrowPrefab != null)
+        {
+            exitArrow = Instantiate(arrowPrefab, previewPanel);
+        }
+
+        RefreshQueueVisuals(0);
+    }
+
+    private void ClearPreviewUI()
+    {
         foreach (Transform child in previewPanel)
         {
             Destroy(child.gameObject);
         }
         spawnedItems.Clear();
-        spawnedArrows.Clear();
+        exitArrow = null;
+    }
 
-        for (int i = 0; i < candyWaves.Length; i++)
+    private GameObject CreateWavePreviewItem(CandyWave wave)
+    {
+        GameObject item = Instantiate(previewItemPrefab, previewPanel);
+
+        Transform iconTransform = item.transform.Find("Icon");
+        if (iconTransform != null && wave.candyIcon != null && iconTransform.TryGetComponent(out Image iconImage))
         {
-            CandyWave wave = candyWaves[i];
-            if (wave == null || wave.candyPrefab == null) continue;
-
-            GameObject item = Instantiate(previewItemPrefab, previewPanel);
-            item.transform.SetAsFirstSibling();
-            spawnedItems.Add(item);
-
-            Transform iconTransform = item.transform.Find("Icon");
-            if (iconTransform != null)
-            {
-                Image iconImage = iconTransform.GetComponent<Image>();
-                if (iconImage != null && wave.candyIcon != null)
-                {
-                    iconImage.sprite = wave.candyIcon;
-                }
-            }
-
-            Transform textTransform = item.transform.Find("AmountText");
-            if (textTransform != null)
-            {
-                TextMeshProUGUI tmp = textTransform.GetComponent<TextMeshProUGUI>();
-                if (tmp != null)
-                {
-                    tmp.text = "x " + wave.amount;
-                }
-            }
-
-            if (i < candyWaves.Length - 1 && arrowPrefab != null)
-            {
-                GameObject arrow = Instantiate(arrowPrefab, previewPanel);
-                arrow.transform.SetAsFirstSibling();
-                spawnedArrows.Add(arrow);
-            }
+            iconImage.sprite = wave.candyIcon;
         }
 
-        RefreshQueueVisuals(0);
+        SetPreviewItemAmountText(item, wave.amount);
+        return item;
+    }
+
+    private static void SetPreviewItemAmountText(GameObject item, int amount)
+    {
+        if (item == null) return;
+        Transform textTransform = item.transform.Find("AmountText");
+        if (textTransform != null && textTransform.TryGetComponent(out TextMeshProUGUI tmp))
+        {
+            tmp.text = "x " + amount;
+        }
     }
 
     public void TogglePlayPause()
@@ -445,28 +461,35 @@ public class GameFlowManager : MonoBehaviour
     // Updates the preview UI item for the specified wave index and remaining candy count
     public void UpdatePreviewUI(int waveIndex, int remainingAmount)
     {
-        if (waveIndex >= spawnedItems.Count) return;
+        if (waveIndex < 0 || waveIndex >= spawnedItems.Count) return;
 
         GameObject currentUI = spawnedItems[waveIndex];
+        if (currentUI == null) return;
 
         if (remainingAmount > 0)
         {
-            // Candies remain in this wave: update the displayed count
-            Transform textTransform = currentUI.transform.Find("AmountText");
-            if (textTransform != null)
-            {
-                textTransform.GetComponent<TextMeshProUGUI>().text = "x " + remainingAmount;
-            }
+            SetPreviewItemAmountText(currentUI, remainingAmount);
+            return;
         }
-        else
-        {
-            Destroy(currentUI);
 
-            if (waveIndex < spawnedArrows.Count)
-            {
-                Destroy(spawnedArrows[waveIndex]);
-            }
+        Destroy(currentUI);
+        spawnedItems[waveIndex] = null;
+
+        // Destroy the single bottom arrow only when no waves remain
+        if (exitArrow != null && !HasRemainingWavesAfter(waveIndex))
+        {
+            Destroy(exitArrow);
+            exitArrow = null;
         }
+    }
+
+    private bool HasRemainingWavesAfter(int waveIndex)
+    {
+        for (int i = waveIndex + 1; i < spawnedItems.Count; i++)
+        {
+            if (spawnedItems[i] != null) return true;
+        }
+        return false;
     }
 
     // Updates the opacity of preview queue items so the active wave is fully opaque

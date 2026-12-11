@@ -5,6 +5,9 @@ TextureImporter:
   - first:
       213: 936123746247652385
     second: pic_candy_blue_0
+  - first:
+      213: -7906685977716360732
+    second: pic_candy_blue_1
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -116,10 +119,10 @@ TextureImporter:
       name: pic_candy_blue_0
       rect:
         serializedVersion: 2
-        x: 466
-        y: 483
-        width: 168
-        height: 168
+        x: 458
+        y: 471
+        width: 179
+        height: 180
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,6 +133,28 @@ TextureImporter:
       bones: []
       spriteID: 12436e06697cdfc00800000000000000
       internalID: 936123746247652385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pic_candy_blue_1
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 647
+        width: 12
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e977a3aefec54290800000000000000
+      internalID: -7906685977716360732
       vertices: []
       indices: 
       edges: []
@@ -149,6 +174,7 @@ TextureImporter:
       entries: []
     nameFileIdTable:
       pic_candy_blue_0: 936123746247652385
+      pic_candy_blue_1: -7906685977716360732
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
