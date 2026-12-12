@@ -1,11 +1,13 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
 /// Manages a single linked pair of portals (Portal A and Portal B) in a level.
-/// Enforces that only one portal pair can exist per level, preserves candy physical velocity
-/// across teleportation, and serializes both portal transforms per level via ILevelObstacleConfigurable.
+/// Enforces that only one portal pair can exist per level, pulls candies into the entry center
+/// over 0.1s, immediately restores physics at the exit while scaling back up over 0.1s,
+/// and serializes both portal transforms per level via ILevelObstacleConfigurable.
 /// </summary>
 public class PortalPair : MonoBehaviour, ILevelObstacleConfigurable
 {
@@ -28,7 +30,15 @@ public class PortalPair : MonoBehaviour, ILevelObstacleConfigurable
     [Tooltip("Object tags allowed to teleport through the portals.")]
     public string[] candyTags = { "RedCandy", "BlueCandy", "Candy" };
 
-    [Tooltip("Minimum seconds before the same candy can teleport again.")]
+    [Tooltip("Duration (seconds) to pull and shrink the candy into the entry portal center.")]
+    [Min(0.01f)]
+    public float suckDuration = 0.2f;
+
+    [Tooltip("Duration (seconds) to scale the candy back to full size while already falling at the exit.")]
+    [Min(0.01f)]
+    public float emergeScaleDuration = 0.2f;
+
+    [Tooltip("Minimum seconds after exiting before the same candy can teleport again.")]
     [Min(0.05f)]
     public float teleportCooldown = 0.25f;
 
@@ -49,6 +59,7 @@ public class PortalPair : MonoBehaviour, ILevelObstacleConfigurable
     public string teleportSfxName = "";
 
     private readonly Dictionary<Rigidbody2D, float> cooldownUntilByBody = new Dictionary<Rigidbody2D, float>();
+    private readonly HashSet<Rigidbody2D> activeTransportBodies = new HashSet<Rigidbody2D>();
 
     [Serializable]
     private class PortalPairSaveData
@@ -121,12 +132,17 @@ public class PortalPair : MonoBehaviour, ILevelObstacleConfigurable
     }
 
     /// <summary>
-    /// Teleports a candy from entryPortal to its paired exit portal while preserving its
-    /// linear velocity and angular velocity.
+    /// Starts the 4-stage portal transport sequence for a candy entering entryPortal.
     /// </summary>
     public void TryTeleport(PortalNode entryPortal, Rigidbody2D rb, Collider2D other)
     {
         if (entryPortal == null || rb == null || portalA == null || portalB == null)
+        {
+            return;
+        }
+
+        // Ignore if this candy is already in transport
+        if (activeTransportBodies.Contains(rb))
         {
             return;
         }
@@ -156,36 +172,120 @@ public class PortalPair : MonoBehaviour, ILevelObstacleConfigurable
             return;
         }
 
-        // Preserve exact physical velocity before moving the body
+        StartCoroutine(TransportRoutine(entryPortal, exitPortal, rb));
+    }
+
+    private IEnumerator TransportRoutine(PortalNode entryPortal, PortalNode exitPortal, Rigidbody2D rb)
+    {
+        activeTransportBodies.Add(rb);
+
+        // 1. Touch Portal: Record original physics state & transform scale, enter transport status
         Vector2 preservedVelocity = rb.linearVelocity;
         float preservedAngularVelocity = rb.angularVelocity;
+        RigidbodyType2D originalBodyType = rb.bodyType;
+        Vector3 originalScale = rb.transform.localScale;
+        Vector3 startPos = rb.transform.position;
 
-        // Guard exit portal against immediate re-trigger until the candy exits its trigger
-        exitPortal.IgnoreUntilExit(rb);
-        cooldownUntilByBody[rb] = Time.time + Mathf.Max(0.05f, teleportCooldown);
-
-        Vector3 exitWorldPos = exitPortal.transform.position;
-        if (exitOffsetAlongVelocity > 0f && preservedVelocity.sqrMagnitude > 0.0001f)
-        {
-            Vector2 dir = preservedVelocity.normalized;
-            exitWorldPos += new Vector3(dir.x, dir.y, 0f) * exitOffsetAlongVelocity;
-        }
-        exitWorldPos.z = rb.transform.position.z;
-
-        rb.position = new Vector2(exitWorldPos.x, exitWorldPos.y);
-        rb.transform.position = exitWorldPos;
-        rb.linearVelocity = preservedVelocity;
-        rb.angularVelocity = preservedAngularVelocity;
+        // Temporarily take over Rigidbody2D (no gravity/forces, no rotation)
+        rb.bodyType = RigidbodyType2D.Kinematic;
+        rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
 
         entryPortal.PlayTeleportPulse();
-        exitPortal.PlayTeleportPulse();
-
         if (!string.IsNullOrEmpty(teleportSfxName) && AudioManager.instance != null)
         {
             AudioManager.instance.PlaySFX(teleportSfxName);
         }
 
-        PruneDestroyedBodiesIfNeeded();
+        try
+        {
+            // 2. Suck into entry portal center: move position & shrink scale 1 -> 0 over 0.1s (no rotation)
+            float pullTime = Mathf.Max(0.01f, suckDuration);
+            float elapsed = 0f;
+
+            while (elapsed < pullTime)
+            {
+                yield return null;
+
+                if (rb == null) yield break;
+                if (!rb.gameObject.activeInHierarchy)
+                {
+                    rb.transform.localScale = originalScale;
+                    rb.bodyType = originalBodyType;
+                    yield break;
+                }
+
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / pullTime);
+
+                Vector3 centerPos = entryPortal != null ? entryPortal.transform.position : startPos;
+                centerPos.z = startPos.z;
+
+                Vector3 nextPos = Vector3.Lerp(startPos, centerPos, t);
+                rb.position = new Vector2(nextPos.x, nextPos.y);
+                rb.transform.position = nextPos;
+                rb.transform.localScale = Vector3.Lerp(originalScale, Vector3.zero, t);
+            }
+
+            if (rb == null || exitPortal == null) yield break;
+
+            rb.transform.localScale = Vector3.zero;
+
+            // 3. Emerge at exit portal & IMMEDIATELY restore physics so it starts falling right away
+            exitPortal.IgnoreUntilExit(rb);
+            cooldownUntilByBody[rb] = Time.time + Mathf.Max(0.05f, teleportCooldown);
+
+            Vector3 exitWorldPos = exitPortal.transform.position;
+            if (exitOffsetAlongVelocity > 0f && preservedVelocity.sqrMagnitude > 0.0001f)
+            {
+                Vector2 dir = preservedVelocity.normalized;
+                exitWorldPos += new Vector3(dir.x, dir.y, 0f) * exitOffsetAlongVelocity;
+            }
+            exitWorldPos.z = startPos.z;
+
+            rb.position = new Vector2(exitWorldPos.x, exitWorldPos.y);
+            rb.transform.position = exitWorldPos;
+
+            // Restore recorded physics state immediately
+            rb.bodyType = originalBodyType;
+            rb.linearVelocity = preservedVelocity;
+            rb.angularVelocity = preservedAngularVelocity;
+
+            exitPortal.PlayTeleportPulse();
+
+            // 4. Scale 0 -> 1 over 0.1s simultaneously while normal physics movement is already running
+            float growTime = Mathf.Max(0.01f, emergeScaleDuration);
+            elapsed = 0f;
+
+            while (elapsed < growTime)
+            {
+                yield return null;
+
+                if (rb == null) yield break;
+                if (!rb.gameObject.activeInHierarchy)
+                {
+                    rb.transform.localScale = originalScale;
+                    yield break;
+                }
+
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / growTime);
+                rb.transform.localScale = Vector3.Lerp(Vector3.zero, originalScale, t);
+            }
+
+            if (rb != null)
+            {
+                rb.transform.localScale = originalScale;
+            }
+        }
+        finally
+        {
+            if (rb != null)
+            {
+                activeTransportBodies.Remove(rb);
+            }
+            PruneDestroyedBodiesIfNeeded();
+        }
     }
 
     private bool IsAllowedCandy(GameObject colliderObj, GameObject bodyObj)

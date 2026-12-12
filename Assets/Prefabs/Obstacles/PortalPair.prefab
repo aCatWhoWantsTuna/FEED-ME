@@ -54,6 +54,8 @@ MonoBehaviour:
   - RedCandy
   - BlueCandy
   - Candy
+  suckDuration: 0.1
+  emergeScaleDuration: 0.1
   teleportCooldown: 0.25
   exitOffsetAlongVelocity: 0
   portalFrames:
@@ -63,7 +65,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: d1e0c99a7fff3db458e03eb62e87a5b4, type: 3}
   - {fileID: 21300000, guid: 5a5f830710c519c4cba440bfd4be5c6b, type: 3}
   frameInterval: 0.1
-  teleportSfxName: 
+  teleportSfxName: swoosh2
 --- !u!114 &1140000000000000002
 MonoBehaviour:
   m_ObjectHideFlags: 0

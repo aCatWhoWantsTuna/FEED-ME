@@ -113,7 +113,7 @@ MonoBehaviour:
   blueCandySprite: {fileID: 21300000, guid: dbb8b4d98ca93034da122a2bd7c06ab9, type: 3}
   syncPhysicsWithTargetColor: 1
   retriggerCooldown: 0.2
-  triggerSfxName: 
+  triggerSfxName: not_gate
 --- !u!114 &1140000000000000102
 MonoBehaviour:
   m_ObjectHideFlags: 0

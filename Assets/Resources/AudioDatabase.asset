@@ -30,3 +30,9 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 4b775ca46bd823b47bc2c5ded03ca34d, type: 3}
   - name: cookie_crack
     clip: {fileID: 8300000, guid: 377311d9388017a4fad180573a0b544f, type: 3}
+  - name: swoosh1
+    clip: {fileID: 8300000, guid: 46abc94f927659b4b869d7fe3f65c9d9, type: 3}
+  - name: swoosh2
+    clip: {fileID: 8300000, guid: 3c579db379860de479dbad40e945e652, type: 3}
+  - name: not_gate
+    clip: {fileID: 8300000, guid: ac1309ba6dbc5254db8bfdd3fd174710, type: 3}
