@@ -155,11 +155,17 @@ public class LevelEditorManagerInspector : Editor
                 MessageType.Info);
         }
 
-        if (db != null && GUILayout.Button("Select LevelDatabase (Manage Palette)", GUILayout.Height(22)))
+        EditorGUILayout.BeginHorizontal();
+        if (db != null && GUILayout.Button("Select LevelDatabase (Palette)", GUILayout.Height(22)))
         {
             Selection.activeObject = db;
             EditorGUIUtility.PingObject(db);
         }
+        if (GUILayout.Button("Open AudioDatabase (SFX / BGM)", GUILayout.Height(22)))
+        {
+            AudioDatabaseMenuTools.OpenAudioDatabase();
+        }
+        EditorGUILayout.EndHorizontal();
 
         EditorGUILayout.Space(8);
         EditorGUILayout.LabelField("Framed Play Area Tools", EditorStyles.boldLabel);
