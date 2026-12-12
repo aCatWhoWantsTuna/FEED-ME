@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class PopInEffect : MonoBehaviour
 {
@@ -10,6 +11,7 @@ public class PopInEffect : MonoBehaviour
     public float overshootMultiplier = 1.15f;
 
     private SpriteRenderer[] renderers;
+    private Graphic[] uiGraphics;
     private Vector3 cachedTargetScale;
     private bool hasCachedScale = false;
     private Coroutine popRoutine;
@@ -17,6 +19,7 @@ public class PopInEffect : MonoBehaviour
     void Awake()
     {
         renderers = GetComponentsInChildren<SpriteRenderer>(true);
+        uiGraphics = GetComponentsInChildren<Graphic>(true);
         SetRenderersVisible(false);
     }
 
@@ -31,6 +34,10 @@ public class PopInEffect : MonoBehaviour
         {
             StopCoroutine(popRoutine);
             popRoutine = null;
+        }
+        if (hasCachedScale)
+        {
+            transform.localScale = cachedTargetScale;
         }
         SetRenderersVisible(false);
     }
@@ -94,10 +101,20 @@ public class PopInEffect : MonoBehaviour
     }
     private void SetRenderersVisible(bool visible)
     {
-        if (renderers == null) return;
-        foreach (var sr in renderers)
+        if (renderers != null)
         {
-            if (sr != null) sr.enabled = visible;
+            foreach (var sr in renderers)
+            {
+                if (sr != null) sr.enabled = visible;
+            }
+        }
+
+        if (uiGraphics != null)
+        {
+            foreach (var graphic in uiGraphics)
+            {
+                if (graphic != null) graphic.enabled = visible;
+            }
         }
     }
 }

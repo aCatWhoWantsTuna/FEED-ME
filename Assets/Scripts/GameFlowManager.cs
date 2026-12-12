@@ -48,6 +48,21 @@ public class GameFlowManager : MonoBehaviour
     public Monster[] allMonstersInLevel;
     public GameObject victoryPanel;
 
+    [Header("-- Game Over & Stuck Hint --")]
+    [Tooltip("Popup panel in the scene shown when all candies are gone without winning.")]
+    public GameObject gameOverPanel;
+    [Tooltip("Retry button inside GameOverPanel (restarts the current level).")]
+    public Button gameOverRetryButton;
+    [Tooltip("Menu / Level Select button inside GameOverPanel (returns to Level Select).")]
+    public Button gameOverMenuButton;
+    [Tooltip("Delay (seconds) after the last candy disappears before showing GameOverPanel.")]
+    public float gameOverDelay = 0.35f;
+
+    [Tooltip("Hint object in the scene shown near the Reset button when candies remain stuck.")]
+    public GameObject stuckRetryHint;
+    [Tooltip("Seconds with no change in active candy count (after queue finishes) before showing the Retry? hint.")]
+    public float stuckHintDelay = 10f;
+
     private Coroutine spawnCoroutine;
     private bool isPlaying = false;
     private int spawnedCount = 0;
@@ -63,11 +78,17 @@ public class GameFlowManager : MonoBehaviour
     private int currentWaveIndex = 0;
     private bool isGameEnded = false;
 
+    private readonly List<GameObject> activeCandies = new List<GameObject>();
+    private float emptyFieldTimer = 0f;
+    private int lastObservedCandyCount = -1;
+    private float stuckTimer = 0f;
+
     void Start()
     {
         InitializeLevelIfNeeded();
         BuildSpawnQueue();
         GeneratePreviewUI();
+        InitializeFailAndHintUI();
 
         // Prevent UI button selection from triggering a duplicate Submit on Spacebar press
         if (playPauseButtonImage != null)
@@ -240,6 +261,9 @@ public class GameFlowManager : MonoBehaviour
         }
 
         CheckWinCondition();
+        if (isGameEnded) return;
+
+        CheckFailOrStuckCondition();
     }
 
     private void CheckWinCondition()
@@ -261,8 +285,153 @@ public class GameFlowManager : MonoBehaviour
         if (allSatisfied)
         {
             isGameEnded = true;
+            SetStuckHintVisible(false);
             StartCoroutine(VictoryDelayRoutine());
         }
+    }
+
+    // =====================================================================
+    // Game Over & Stuck Candy Hint Logic
+    // =====================================================================
+
+    private void InitializeFailAndHintUI()
+    {
+        Canvas canvas = previewPanel != null
+            ? previewPanel.GetComponentInParent<Canvas>()
+            : FindAnyObjectByType<Canvas>();
+
+        if (gameOverPanel == null && canvas != null)
+        {
+            Transform existing = canvas.transform.Find("GameOverPanel");
+            if (existing != null) gameOverPanel = existing.gameObject;
+        }
+
+        if (gameOverPanel != null)
+        {
+            BindGameOverButtons();
+            gameOverPanel.SetActive(false);
+        }
+
+        if (stuckRetryHint == null && canvas != null)
+        {
+            Transform existing = canvas.transform.Find("StuckRetryHint");
+            if (existing != null) stuckRetryHint = existing.gameObject;
+        }
+
+        if (stuckRetryHint != null)
+        {
+            // Match the tutorial text pop-in animation when StuckRetryHint becomes active
+            if (stuckRetryHint.GetComponent<PopInEffect>() == null)
+            {
+                stuckRetryHint.AddComponent<PopInEffect>();
+            }
+            stuckRetryHint.SetActive(false);
+        }
+    }
+
+    private int GetActiveCandyCount()
+    {
+        activeCandies.RemoveAll(c => c == null);
+        return activeCandies.Count;
+    }
+
+    private void CheckFailOrStuckCondition()
+    {
+        if (Time.timeScale <= 0f) return;
+        if (totalCandies <= 0 || spawnedCount < totalCandies) return;
+
+        int currentCandyCount = GetActiveCandyCount();
+
+        if (currentCandyCount == 0)
+        {
+            // All candies have left the scene without satisfying all monsters -> Game Over
+            SetStuckHintVisible(false);
+            stuckTimer = 0f;
+            lastObservedCandyCount = 0;
+
+            emptyFieldTimer += Time.deltaTime;
+            if (emptyFieldTimer >= gameOverDelay)
+            {
+                TriggerGameOver();
+            }
+            return;
+        }
+
+        // Candies still exist in the scene after the queue finished
+        emptyFieldTimer = 0f;
+
+        if (lastObservedCandyCount != currentCandyCount)
+        {
+            lastObservedCandyCount = currentCandyCount;
+            stuckTimer = 0f;
+            SetStuckHintVisible(false);
+        }
+        else
+        {
+            stuckTimer += Time.deltaTime;
+            if (stuckTimer >= stuckHintDelay)
+            {
+                SetStuckHintVisible(true);
+            }
+        }
+    }
+
+    private void TriggerGameOver()
+    {
+        if (isGameEnded) return;
+        isGameEnded = true;
+
+        SetStuckHintVisible(false);
+        if (gameOverPanel == null) return;
+
+        gameOverPanel.transform.SetAsLastSibling();
+        gameOverPanel.SetActive(true);
+
+        DrawManager drawManager = GetComponent<DrawManager>();
+        if (drawManager == null) drawManager = FindAnyObjectByType<DrawManager>();
+        if (drawManager != null)
+        {
+            if (drawManager.customPenCursor != null)
+            {
+                drawManager.customPenCursor.SetActive(false);
+            }
+            drawManager.enabled = false;
+        }
+
+        Cursor.visible = true;
+    }
+
+    private void SetStuckHintVisible(bool visible)
+    {
+        if (stuckRetryHint != null && stuckRetryHint.activeSelf != visible)
+        {
+            stuckRetryHint.SetActive(visible);
+        }
+    }
+
+    private void BindGameOverButtons()
+    {
+        if (gameOverPanel == null) return;
+
+
+        if (gameOverRetryButton != null)
+        {
+            gameOverRetryButton.onClick.RemoveAllListeners();
+            gameOverRetryButton.onClick.AddListener(ResetGame);
+        }
+        if (gameOverMenuButton != null)
+        {
+            gameOverMenuButton.onClick.RemoveAllListeners();
+            gameOverMenuButton.onClick.AddListener(ReturnToLevelSelect);
+        }
+    }
+
+    /// <summary>
+    /// Returns to the Level Select screen in the Menu scene.
+    /// </summary>
+    public void ReturnToLevelSelect()
+    {
+        LevelController.ReturnToLevelSelect();
     }
 
     // Wait briefly after winning so the eating animation can finish playing
@@ -399,7 +568,8 @@ public class GameFlowManager : MonoBehaviour
             float randomX = Random.Range(-spawnRandomOffset, spawnRandomOffset);
             Vector3 finalSpawnPos = spawnPoint.position + new Vector3(randomX, 0f, 0f);
 
-            Instantiate(spawnQueue[spawnedCount], finalSpawnPos, Quaternion.identity);
+            GameObject spawnedCandy = Instantiate(spawnQueue[spawnedCount], finalSpawnPos, Quaternion.identity);
+            activeCandies.Add(spawnedCandy);
 
             // Trigger pipe squash animation
             if (pipeTransform != null)

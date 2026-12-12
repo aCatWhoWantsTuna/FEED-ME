@@ -29,6 +29,7 @@ public class Monster : MonoBehaviour
 
     private int currentAmount = 0;
     private SpriteRenderer mySpriteRenderer;
+    private Collider2D myCollider;
     private int animState = 0;
     private float animTimer = 0f;
     private Vector3 originalScale;
@@ -36,6 +37,7 @@ public class Monster : MonoBehaviour
     void Start()
     {
         mySpriteRenderer = GetComponent<SpriteRenderer>();
+        myCollider = GetComponent<Collider2D>();
         originalScale = transform.localScale;
 
         ApplyEquippedOutfit();
@@ -112,8 +114,8 @@ public class Monster : MonoBehaviour
             transform.localScale = new Vector3(originalScale.x, currentY, originalScale.z);
         }
 
-        // Detect nearby candies to open mouth
-        Collider2D[] colliders = Physics2D.OverlapCircleAll(transform.position, detectRadius);
+        // Detect nearby candies to open mouth (centered on the eating collider)
+        Collider2D[] colliders = Physics2D.OverlapCircleAll(GetMouthDetectCenter(), detectRadius);
         bool foundCandy = false;
         foreach (Collider2D col in colliders)
         {
@@ -238,10 +240,16 @@ public class Monster : MonoBehaviour
         }
     }
 
+    private Vector3 GetMouthDetectCenter()
+    {
+        Collider2D col = myCollider != null ? myCollider : GetComponent<Collider2D>();
+        return col != null ? transform.TransformPoint(col.offset) : transform.position;
+    }
+
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(transform.position, detectRadius);
+        Gizmos.DrawWireSphere(GetMouthDetectCenter(), detectRadius);
     }
 
     public void ShowMissedAlert()

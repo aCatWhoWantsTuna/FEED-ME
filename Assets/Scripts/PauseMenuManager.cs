@@ -96,8 +96,13 @@ public class PauseMenuManager : MonoBehaviour
 
     void Update()
     {
-        // Ignore ESC if the victory screen is already active
+        // Ignore ESC if the victory or game over screen is already active
         if (victoryPanel != null && victoryPanel.activeInHierarchy)
+        {
+            return;
+        }
+        GameFlowManager flow = GetComponent<GameFlowManager>();
+        if (flow != null && flow.gameOverPanel != null && flow.gameOverPanel.activeInHierarchy)
         {
             return;
         }
