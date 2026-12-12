@@ -31,6 +31,12 @@ public class CoverUIManager : MonoBehaviour
     [Tooltip("Button B: Opens the Dress-Up panel.")]
     public Button openDressUpButton;
 
+    [Tooltip("Button C: Replays the Ending cutscene scene.")]
+    public Button replayEndingButton;
+
+    [Tooltip("If true, the Replay Ending button only shows after clearing the final level (or unlocking the ending). Set false to always show it.")]
+    public bool onlyShowReplayEndingAfterClear = true;
+
     [Header("-- Level Select UI References --")]
     public Button levelSelectBackButton;
     public LevelSelectUI levelSelectUI;
@@ -179,6 +185,21 @@ public class CoverUIManager : MonoBehaviour
             openDressUpButton.onClick.AddListener(ShowDressUpPanel);
         }
 
+        if (replayEndingButton == null && mainMenuPanel != null)
+        {
+            Transform replayTf = mainMenuPanel.transform.Find("ReplayEndingButton");
+            if (replayTf != null)
+            {
+                replayEndingButton = replayTf.GetComponent<Button>();
+            }
+        }
+
+        if (replayEndingButton != null)
+        {
+            replayEndingButton.onClick.RemoveAllListeners();
+            replayEndingButton.onClick.AddListener(OnReplayEndingClicked);
+        }
+
         if (levelSelectBackButton != null)
         {
             levelSelectBackButton.onClick.RemoveAllListeners();
@@ -241,6 +262,27 @@ public class CoverUIManager : MonoBehaviour
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
         if (dressUpPanel != null) dressUpPanel.SetActive(false);
         isTitleFloating = true;
+
+        RefreshReplayEndingButtonVisibility();
+    }
+
+    /// <summary>
+    /// Updates visibility of the Replay Ending button on the Main Menu based on unlock state.
+    /// </summary>
+    public void RefreshReplayEndingButtonVisibility()
+    {
+        if (replayEndingButton == null) return;
+
+        bool shouldShow = !onlyShowReplayEndingAfterClear || PlayerProgressManager.IsEndingUnlocked();
+        replayEndingButton.gameObject.SetActive(shouldShow);
+    }
+
+    /// <summary>
+    /// Button callback: Launches the Ending cutscene scene to replay the ending animation.
+    /// </summary>
+    public void OnReplayEndingClicked()
+    {
+        LevelController.LoadEndingScene();
     }
 
     /// <summary>

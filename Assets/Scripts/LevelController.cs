@@ -9,6 +9,7 @@ public class LevelController : MonoBehaviour
 {
     public const string GameplaySceneName = "LevelEditor";
     public const string MainMenuSceneName = "Menu";
+    public const string EndingSceneName = "Ending";
 
     public static int CurrentLevelIndex { get; private set; } = 0;
     public static bool HasActiveLevelRequest { get; private set; } = false;
@@ -42,13 +43,38 @@ public class LevelController : MonoBehaviour
     /// </summary>
     public static bool IsFinalLevel()
     {
-        if (HasActiveLevelRequest && LevelDatabase.Instance != null && LevelDatabase.Instance.levels.Count > 0)
+        LevelDatabase db = LevelDatabase.Instance;
+        if (db != null && db.levels != null && db.levels.Count > 0)
         {
-            return CurrentLevelIndex >= LevelDatabase.Instance.levels.Count - 1;
+            if (HasActiveLevelRequest)
+            {
+                return CurrentLevelIndex >= db.levels.Count - 1;
+            }
+
+            // Support testing the final level directly inside LevelEditor via loadTargetLevelOnPlayInEditor
+            LevelEditorManager editorManager = FindAnyObjectByType<LevelEditorManager>();
+            if (editorManager != null && editorManager.loadTargetLevelOnPlayInEditor && editorManager.targetLevelData != null)
+            {
+                return db.levels[db.levels.Count - 1] == editorManager.targetLevelData;
+            }
         }
 
         // Fallback for direct legacy scene execution
         return SceneManager.GetActiveScene().name == "Level_1";
+    }
+
+    /// <summary>
+    /// Returns true if the final level in LevelDatabase has been cleared at least once.
+    /// </summary>
+    public static bool IsFinalLevelCleared()
+    {
+        LevelDatabase db = LevelDatabase.Instance;
+        if (db == null || db.levels == null || db.levels.Count == 0)
+        {
+            return false;
+        }
+        LevelData finalLevel = db.levels[db.levels.Count - 1];
+        return finalLevel != null && PlayerProgressManager.IsLevelCleared(finalLevel);
     }
 
     /// <summary>
@@ -114,7 +140,37 @@ public class LevelController : MonoBehaviour
     }
 
     /// <summary>
-    /// Loads the Main Menu scene (Level_0) and instructs CoverUIManager to open the Level Select screen directly.
+    /// Loads the Main Menu scene (Menu) and opens the Main Title screen (not Level Select).
+    /// </summary>
+    public static void ReturnToMainMenu()
+    {
+        Time.timeScale = 1f;
+        Cursor.visible = true;
+        OpenLevelSelectOnLoad = false;
+        SceneManager.LoadScene(MainMenuSceneName);
+    }
+
+    /// <summary>
+    /// Loads the Ending cutscene scene.
+    /// </summary>
+    public static void LoadEndingScene()
+    {
+        Time.timeScale = 1f;
+        Cursor.visible = true;
+
+        if (Application.CanStreamedLevelBeLoaded(EndingSceneName))
+        {
+            SceneManager.LoadScene(EndingSceneName);
+        }
+        else
+        {
+            Debug.LogWarning($"[LevelController] Scene '{EndingSceneName}' is not in Build Settings yet. Run 'Tools/Ending Scene/1. Create or Rebuild Ending Whiteboard Scene' first.");
+            ReturnToMainMenu();
+        }
+    }
+
+    /// <summary>
+    /// Loads the Main Menu scene (Menu) and instructs CoverUIManager to open the Level Select screen directly.
     /// </summary>
     public static void ReturnToLevelSelect()
     {

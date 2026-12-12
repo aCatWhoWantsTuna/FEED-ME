@@ -51,6 +51,17 @@ public class AudioDatabase : ScriptableObject
     [Tooltip("If true, the BGM AudioSource loops continuously.")]
     public bool loopBgm = true;
 
+    [Header("-- Ending Cutscene BGM --")]
+    [Tooltip("Music clip faded in during the Ending cutscene scene (can also be overridden on EndingCutsceneController).")]
+    public AudioClip endingBgmClip;
+
+    [Range(0f, 1f)]
+    [Tooltip("Target volume for the Ending cutscene music.")]
+    public float endingBgmVolume = 0.5f;
+
+    [Tooltip("If true, the Ending cutscene music loops after finishing.")]
+    public bool loopEndingBgm = false;
+
     [Header("-- Default SFX Settings --")]
     [Range(0f, 1f)]
     [Tooltip("Default volume for the SFX AudioSource.")]

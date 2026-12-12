@@ -266,11 +266,13 @@ public class MenuDevToolsPanel : MonoBehaviour
             }
         }
 
-        // Refresh legacy CoverUIManager fields if active
+        // Refresh CoverUIManager fields (including Replay Ending button visibility)
         CoverUIManager cover = GetComponent<CoverUIManager>();
         if (cover == null) cover = FindAnyObjectByType<CoverUIManager>();
         if (cover != null)
         {
+            cover.RefreshReplayEndingButtonVisibility();
+
             if (cover.dressUpCurrencyText != null)
             {
                 cover.dressUpCurrencyText.text = PlayerProgressManager.GetTotalCurrency().ToString();

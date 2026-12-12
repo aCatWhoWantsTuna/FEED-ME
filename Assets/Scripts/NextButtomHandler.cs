@@ -19,10 +19,10 @@ public class NextButtonHandler : MonoBehaviour
         // Find parent canvas to persist across the scene transition during the exit animation
         Canvas uiCanvas = PrepareCanvasForTransition();
 
-        // Advance using LevelController if levels are registered in LevelDatabase; return to Level Select after final level
+        // Advance using LevelController if levels are registered in LevelDatabase; play Ending scene after final level
         if (LevelController.IsFinalLevel())
         {
-            LevelController.ReturnToLevelSelect();
+            LevelController.LoadEndingScene();
         }
         else if (LevelDatabase.Instance != null && LevelDatabase.Instance.levels.Count > 0)
         {

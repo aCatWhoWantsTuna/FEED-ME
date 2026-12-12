@@ -16,6 +16,7 @@ public static class PlayerProgressManager
     private const string LevelRewardPrefix = "FeedMe_LevelReward_";
     private const string LevelClearedPrefix = "FeedMe_LevelCleared_";
     private const string AllLevelsUnlockedKey = "FeedMe_AllLevelsUnlocked";
+    private const string EndingUnlockedKey = "FeedMe_EndingUnlocked";
     private const string EquippedOutfitKey = "FeedMe_EquippedOutfit";
     private const string EquippedPinkOutfitKey = "FeedMe_EquippedOutfit_Pink";
     private const string EquippedBlueOutfitKey = "FeedMe_EquippedOutfit_Blue";
@@ -37,6 +38,7 @@ public static class PlayerProgressManager
         public int version = 1;
         public int totalCurrency = 0;
         public bool allLevelsUnlocked = false;
+        public bool endingUnlocked = false;
         public string equippedOutfitId = OutfitDatabase.DefaultOutfitId;
         public string equippedPinkOutfitId = "";
         public string equippedBlueOutfitId = "";
@@ -443,6 +445,39 @@ public static class PlayerProgressManager
     }
 
     /// <summary>
+    /// Returns true if the ending cutscene has been unlocked (by clearing the final level, watching the ending, or dev unlock-all).
+    /// </summary>
+    public static bool IsEndingUnlocked()
+    {
+        EnsureInitialized();
+        if (cachedSnapshot.endingUnlocked || PlayerPrefs.GetInt(EndingUnlockedKey, 0) == 1)
+        {
+            return true;
+        }
+        if (AreAllLevelsUnlocked())
+        {
+            return true;
+        }
+        return LevelController.IsFinalLevelCleared();
+    }
+
+    /// <summary>
+    /// Marks the ending cutscene as unlocked so the Replay Ending button appears on the Main Menu.
+    /// </summary>
+    public static void MarkEndingUnlocked()
+    {
+        EnsureInitialized();
+        if (cachedSnapshot.endingUnlocked && PlayerPrefs.GetInt(EndingUnlockedKey, 0) == 1)
+        {
+            return;
+        }
+
+        cachedSnapshot.endingUnlocked = true;
+        PlayerPrefs.SetInt(EndingUnlockedKey, 1);
+        PersistSnapshot(savePlayerPrefs: true);
+    }
+
+    /// <summary>
     /// Records level completion, marks the level as cleared, and awards any newly earned candy currency.
     /// </summary>
     public static void RecordLevelCompleted(LevelData levelData)
@@ -458,6 +493,14 @@ public static class PlayerProgressManager
             {
                 cachedSnapshot.clearedLevels.Add(key);
             }
+        }
+
+        // Automatically unlock the ending replay button when the final level in LevelDatabase is cleared
+        LevelDatabase db = LevelDatabase.Instance;
+        if (db != null && db.levels != null && db.levels.Count > 0 && db.levels[db.levels.Count - 1] == levelData)
+        {
+            cachedSnapshot.endingUnlocked = true;
+            PlayerPrefs.SetInt(EndingUnlockedKey, 1);
         }
 
         int available = GetAvailableReward(levelData);
@@ -612,6 +655,7 @@ public static class PlayerProgressManager
 
         PlayerPrefs.SetInt(TotalCurrencyKey, Mathf.Max(0, snapshot.totalCurrency));
         PlayerPrefs.SetInt(AllLevelsUnlockedKey, snapshot.allLevelsUnlocked ? 1 : 0);
+        PlayerPrefs.SetInt(EndingUnlockedKey, snapshot.endingUnlocked ? 1 : 0);
         string legacyId = string.IsNullOrEmpty(snapshot.equippedOutfitId) ? OutfitDatabase.DefaultOutfitId : snapshot.equippedOutfitId;
         string pinkId = string.IsNullOrEmpty(snapshot.equippedPinkOutfitId) ? legacyId : snapshot.equippedPinkOutfitId;
         string blueId = string.IsNullOrEmpty(snapshot.equippedBlueOutfitId) ? legacyId : snapshot.equippedBlueOutfitId;
@@ -679,6 +723,7 @@ public static class PlayerProgressManager
         {
             totalCurrency = PlayerPrefs.GetInt(TotalCurrencyKey, 0),
             allLevelsUnlocked = PlayerPrefs.GetInt(AllLevelsUnlockedKey, 0) == 1,
+            endingUnlocked = PlayerPrefs.GetInt(EndingUnlockedKey, 0) == 1,
             equippedOutfitId = legacyEquipped,
             equippedPinkOutfitId = pinkEquipped,
             equippedBlueOutfitId = blueEquipped,
@@ -738,6 +783,7 @@ public static class PlayerProgressManager
         if (snapshot == null) return false;
         return snapshot.totalCurrency > 0 ||
                snapshot.allLevelsUnlocked ||
+               snapshot.endingUnlocked ||
                !string.Equals(snapshot.equippedOutfitId, OutfitDatabase.DefaultOutfitId, StringComparison.OrdinalIgnoreCase) ||
                (snapshot.ownedOutfits != null && snapshot.ownedOutfits.Count > 0) ||
                (snapshot.clearedLevels != null && snapshot.clearedLevels.Count > 0) ||

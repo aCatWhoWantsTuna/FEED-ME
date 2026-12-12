@@ -211,26 +211,16 @@ public class AudioManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        // If BGM was previously faded out (e.g., on the final level), resume it when returning to the Main Menu
-        if (scene.name == LevelController.MainMenuSceneName && bgmSource != null && !bgmSource.isPlaying)
+        // When returning to Main Menu, restore the default game BGM if it was stopped or replaced by ending music
+        if (scene.name == LevelController.MainMenuSceneName && bgmSource != null)
         {
             AudioDatabase db = ActiveDatabase;
-            if (db != null && db.playBgmOnStart)
+            if (db != null && db.playBgmOnStart && db.defaultBgmClip != null)
             {
-                if (fadeCoroutine != null)
+                bool isPlayingDefault = bgmSource.isPlaying && bgmSource.clip == db.defaultBgmClip;
+                if (!isPlayingDefault)
                 {
-                    StopCoroutine(fadeCoroutine);
-                    fadeCoroutine = null;
-                }
-
-                bgmSource.volume = defaultBgmVolume;
-                if (bgmSource.clip == null && db.defaultBgmClip != null)
-                {
-                    bgmSource.clip = db.defaultBgmClip;
-                }
-                if (bgmSource.clip != null)
-                {
-                    bgmSource.Play();
+                    FadeInDefaultBGM(0.6f, 1.0f);
                 }
             }
         }
@@ -253,6 +243,109 @@ public class AudioManager : MonoBehaviour
             bgmSource.clip = bgmClip;
             bgmSource.Play();
         }
+    }
+
+    /// <summary>
+    /// Smoothly fades out the currently playing BGM, then fades in a new BGM clip (e.g., Ending cutscene music).
+    /// </summary>
+    public void FadeOutThenFadeInBGM(
+        AudioClip newClip,
+        float fadeOutDuration,
+        float fadeInDuration,
+        float targetVolume = -1f,
+        bool loop = false,
+        float silenceGap = 0f)
+    {
+        EnsureAudioSources();
+        if (bgmSource == null) return;
+
+        if (fadeCoroutine != null)
+        {
+            StopCoroutine(fadeCoroutine);
+        }
+
+        float resolvedTargetVol = targetVolume >= 0f ? Mathf.Clamp01(targetVolume) : defaultBgmVolume;
+        fadeCoroutine = StartCoroutine(FadeOutThenFadeInRoutine(
+            newClip,
+            fadeOutDuration,
+            fadeInDuration,
+            resolvedTargetVol,
+            loop,
+            silenceGap));
+    }
+
+    /// <summary>
+    /// Smoothly fades out whatever BGM is currently playing and fades the default game BGM back in.
+    /// </summary>
+    public void FadeInDefaultBGM(float fadeOutCurrentDuration = 0.6f, float fadeInDuration = 1.0f)
+    {
+        AudioDatabase db = ActiveDatabase;
+        if (db == null || db.defaultBgmClip == null) return;
+
+        FadeOutThenFadeInBGM(
+            db.defaultBgmClip,
+            fadeOutCurrentDuration,
+            fadeInDuration,
+            db.defaultBgmVolume,
+            db.loopBgm,
+            0f);
+    }
+
+    private IEnumerator FadeOutThenFadeInRoutine(
+        AudioClip newClip,
+        float fadeOutDuration,
+        float fadeInDuration,
+        float targetVolume,
+        bool loop,
+        float silenceGap)
+    {
+        // Step 1: Fade out existing BGM if playing
+        if (bgmSource.isPlaying && bgmSource.volume > 0.001f)
+        {
+            float startVol = bgmSource.volume;
+            float safeOut = Mathf.Max(0.01f, fadeOutDuration);
+            float t = 0f;
+            while (t < safeOut)
+            {
+                t += Time.unscaledDeltaTime;
+                bgmSource.volume = Mathf.Lerp(startVol, 0f, t / safeOut);
+                yield return null;
+            }
+        }
+
+        bgmSource.Stop();
+        bgmSource.volume = 0f;
+
+        if (silenceGap > 0f)
+        {
+            yield return new WaitForSecondsRealtime(silenceGap);
+        }
+
+        // Step 2: Fade in the new clip if assigned
+        if (newClip != null)
+        {
+            bgmSource.clip = newClip;
+            bgmSource.loop = loop;
+            bgmSource.volume = 0f;
+            bgmSource.Play();
+
+            float safeIn = Mathf.Max(0.01f, fadeInDuration);
+            float t = 0f;
+            while (t < safeIn)
+            {
+                t += Time.unscaledDeltaTime;
+                bgmSource.volume = Mathf.Lerp(0f, targetVolume, t / safeIn);
+                yield return null;
+            }
+
+            bgmSource.volume = targetVolume;
+        }
+        else
+        {
+            bgmSource.volume = defaultBgmVolume;
+        }
+
+        fadeCoroutine = null;
     }
 
     /// <summary>

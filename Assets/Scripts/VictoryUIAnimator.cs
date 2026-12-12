@@ -1,6 +1,8 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using TMPro;
 
 public class VictoryUIAnimator : MonoBehaviour
 {
@@ -12,6 +14,16 @@ public class VictoryUIAnimator : MonoBehaviour
     public GameObject nextButton;
     public GameObject levelSelectButton;
 
+    [Header("-- Final Level (TheEnd) Button Setting --")]
+    [Tooltip("Optional custom artwork sprite for the Next button when clearing the final level (e.g., a 'TheEnd' button graphic).")]
+    public Sprite theEndButtonSprite;
+
+    [Tooltip("Optional frame sprite used with fallback text when theEndButtonSprite is not assigned yet.")]
+    public Sprite theEndFallbackFrameSprite;
+
+    [Tooltip("Fallback text displayed on the final-level button if theEndButtonSprite is left empty.")]
+    public string theEndLabelText = "TheEnd";
+
     [Header("-- Effect Setting --")]
     public GameObject crushEffectPrefab;
 
@@ -20,6 +32,9 @@ public class VictoryUIAnimator : MonoBehaviour
     private Vector2 redFinalPos;
     private Vector2 blueFinalPos;
     private bool hasInitialized = false;
+    private Sprite cachedNormalNextSprite;
+    private Color cachedNormalNextColor = Color.white;
+    private bool hasCachedNextButtonVisual = false;
 
     private void OnEnable()
     {
@@ -84,12 +99,101 @@ public class VictoryUIAnimator : MonoBehaviour
 
         yield return StartCoroutine(Anim_MonstersPop());
 
-        bool showNext = !LevelController.IsFinalLevel() && nextButton != null;
+        bool isFinalLevel = LevelController.IsFinalLevel();
+        ConfigureNextButtonVisual(isFinalLevel);
+
+        bool showNext = nextButton != null;
         bool showLevelSelect = levelSelectButton != null;
 
         if (showNext || showLevelSelect)
         {
             yield return StartCoroutine(Anim_ButtonsAppear(showNext, showLevelSelect));
+        }
+    }
+
+    /// <summary>
+    /// Transforms the Next button into "TheEnd" on the final level, or restores its normal Next appearance otherwise.
+    /// </summary>
+    private void ConfigureNextButtonVisual(bool isFinalLevel)
+    {
+        if (nextButton == null) return;
+
+        Image nextImg = nextButton.GetComponent<Image>();
+        if (nextImg != null && !hasCachedNextButtonVisual)
+        {
+            cachedNormalNextSprite = nextImg.sprite;
+            cachedNormalNextColor = nextImg.color;
+            hasCachedNextButtonVisual = true;
+        }
+
+        Transform fallbackLabelTf = nextButton.transform.Find("TheEndFallbackLabel");
+        TextMeshProUGUI existingTmp = nextButton.GetComponentInChildren<TextMeshProUGUI>(true);
+
+        if (isFinalLevel)
+        {
+            if (theEndButtonSprite != null)
+            {
+                if (nextImg != null)
+                {
+                    nextImg.sprite = theEndButtonSprite;
+                    nextImg.color = Color.white;
+                }
+                if (fallbackLabelTf != null)
+                {
+                    fallbackLabelTf.gameObject.SetActive(false);
+                }
+            }
+            else
+            {
+                // Replace the baked "NEXT" sprite with a clean plate + "TheEnd" label so text never overlaps
+                if (nextImg != null)
+                {
+                    nextImg.sprite = theEndFallbackFrameSprite;
+                    nextImg.color = theEndFallbackFrameSprite != null
+                        ? Color.white
+                        : new Color(0.98f, 0.94f, 0.80f, 1f);
+                }
+
+                TextMeshProUGUI label = existingTmp;
+                if (label == null)
+                {
+                    GameObject labelObj = new GameObject(
+                        "TheEndFallbackLabel",
+                        typeof(RectTransform),
+                        typeof(CanvasRenderer),
+                        typeof(TextMeshProUGUI));
+                    labelObj.transform.SetParent(nextButton.transform, false);
+
+                    RectTransform rt = labelObj.GetComponent<RectTransform>();
+                    rt.anchorMin = Vector2.zero;
+                    rt.anchorMax = Vector2.one;
+                    rt.anchoredPosition = Vector2.zero;
+                    rt.sizeDelta = new Vector2(-24f, -16f);
+
+                    label = labelObj.GetComponent<TextMeshProUGUI>();
+                    label.fontSize = 64f;
+                    label.fontStyle = FontStyles.Bold;
+                    label.color = new Color(0.24f, 0.18f, 0.14f, 1f);
+                    label.alignment = TextAlignmentOptions.Center;
+                    label.raycastTarget = false;
+                }
+
+                label.gameObject.SetActive(true);
+                label.text = string.IsNullOrEmpty(theEndLabelText) ? "TheEnd" : theEndLabelText;
+            }
+        }
+        else
+        {
+            if (nextImg != null && hasCachedNextButtonVisual)
+            {
+                nextImg.sprite = cachedNormalNextSprite;
+                nextImg.color = cachedNormalNextColor;
+            }
+
+            if (fallbackLabelTf != null)
+            {
+                fallbackLabelTf.gameObject.SetActive(false);
+            }
         }
     }
 

@@ -457,15 +457,6 @@ public class GameFlowManager : MonoBehaviour
         {
             victoryPanel.SetActive(true);
             Time.timeScale = 0f;
-
-            if (AudioManager.instance != null)
-            {
-                // Fade out BGM on the final level
-                if (LevelController.IsFinalLevel())
-                {
-                    AudioManager.instance.FadeOutBGM(1.5f);
-                }
-            }
         }
     }
 
