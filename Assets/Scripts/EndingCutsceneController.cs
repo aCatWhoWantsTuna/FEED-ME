@@ -4,6 +4,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 /// <summary>
 /// Selects how the Ending cutscene animation is driven on the Canvas whiteboard.
@@ -101,6 +104,32 @@ public class EndingCutsceneController : MonoBehaviour
     [Min(0f)]
     public float animatorManualDuration = 0f;
 
+    [Header("-- Floating Monster Toss --")]
+    public Image leftMonsterImage;
+    public Image rightMonsterImage;
+
+    [SerializeField, HideInInspector] private Sprite[] leftMonsterFrames;
+    [SerializeField, HideInInspector] private Sprite[] rightMonsterFrames;
+
+    [Tooltip("Slide index at which monsters begin tossing and continue until leaving the scene.")]
+    [Min(0)]
+    public int tossStartSlideIndex = 0;
+
+    [Tooltip("Random wait interval range (seconds) between each toss.")]
+    public Vector2 tossIntervalRange = new Vector2(0.8f, 1.8f);
+
+    [Tooltip("Y anchoredPosition where monsters both spawn and disappear.")]
+    public float spawnBottomY = -900f;
+
+    public Vector2 leftXRange = new Vector2(-720f, -450f);
+    public Vector2 rightXRange = new Vector2(450f, 720f);
+    public Vector2 upwardSpeedRange = new Vector2(700f, 900f);
+    public float slowGravity = 500f;
+    public float spriteFrameInterval = 0.05f;
+
+    [Tooltip("SFX name in AudioDatabase played every time a monster launches (supports overlapping playback).")]
+    public string monsterTossSfxName = "monster_toss";
+
     [Header("-- Post-Cutscene Back To Menu Button --")]
     [Tooltip("Button revealed after the cutscene finishes to return to the Menu scene.")]
     public Button backToMenuButton;
@@ -123,6 +152,9 @@ public class EndingCutsceneController : MonoBehaviour
     private readonly Dictionary<RectTransform, Vector2> cachedSlidePositions = new Dictionary<RectTransform, Vector2>();
     private readonly Dictionary<RectTransform, Vector3> cachedSlideScales = new Dictionary<RectTransform, Vector3>();
     private Coroutine sequenceCoroutine;
+    private Coroutine leftMonsterCoroutine;
+    private Coroutine rightMonsterCoroutine;
+    private bool allowMonsterToss = false;
     private bool isFinished = false;
     private bool isReturningToMenu = false;
 
@@ -136,7 +168,18 @@ public class EndingCutsceneController : MonoBehaviour
 
         BindBackToMenuButton();
         HideBackToMenuButtonImmediate();
+        if (leftMonsterImage != null) leftMonsterImage.gameObject.SetActive(false);
+        if (rightMonsterImage != null) rightMonsterImage.gameObject.SetActive(false);
+
         StartEndingAudioTransition();
+
+#if UNITY_EDITOR
+        if (leftMonsterFrames == null || leftMonsterFrames.Length == 0 ||
+            rightMonsterFrames == null || rightMonsterFrames.Length == 0)
+        {
+            OnValidate();
+        }
+#endif
 
         sequenceCoroutine = StartCoroutine(PlayEndingSequence());
     }
@@ -152,6 +195,11 @@ public class EndingCutsceneController : MonoBehaviour
         {
             SkipToEnd();
         }
+    }
+
+    private void OnDestroy()
+    {
+        StopMonsterToss();
     }
 
     private void BindBackToMenuButton()
@@ -198,6 +246,7 @@ public class EndingCutsceneController : MonoBehaviour
     {
         if (animationMode == EndingAnimationMode.UnityAnimator && stageAnimator != null)
         {
+            StartMonsterToss();
             yield return StartCoroutine(PlayAnimatorModeRoutine());
         }
         else
@@ -232,6 +281,11 @@ public class EndingCutsceneController : MonoBehaviour
         for (int i = 0; i < storyboardSteps.Count; i++)
         {
             EndingStoryboardStep step = storyboardSteps[i];
+            if (i >= tossStartSlideIndex && !allowMonsterToss)
+            {
+                StartMonsterToss();
+            }
+
             if (step == null || step.targetObject == null) continue;
 
             if (step.startDelay > 0f)
@@ -357,6 +411,11 @@ public class EndingCutsceneController : MonoBehaviour
             sequenceCoroutine = null;
         }
 
+        if (!allowMonsterToss)
+        {
+            StartMonsterToss();
+        }
+
         if (animationMode == EndingAnimationMode.SimpleCanvasSlides)
         {
             for (int i = 0; i < storyboardSteps.Count; i++)
@@ -430,6 +489,7 @@ public class EndingCutsceneController : MonoBehaviour
     {
         if (isReturningToMenu) return;
         isReturningToMenu = true;
+        StopMonsterToss();
 
         if (backToMenuButton != null)
         {
@@ -443,6 +503,143 @@ public class EndingCutsceneController : MonoBehaviour
 
         LevelController.ReturnToMainMenu();
     }
+
+    private void StartMonsterToss()
+    {
+        if (allowMonsterToss) return;
+        allowMonsterToss = true;
+
+        if (leftMonsterImage != null && leftMonsterCoroutine == null)
+        {
+            leftMonsterCoroutine = StartCoroutine(MonsterTossLoopRoutine(leftMonsterImage, leftMonsterFrames, leftXRange));
+        }
+        if (rightMonsterImage != null && rightMonsterCoroutine == null)
+        {
+            rightMonsterCoroutine = StartCoroutine(MonsterTossLoopRoutine(rightMonsterImage, rightMonsterFrames, rightXRange));
+        }
+    }
+
+    private void StopMonsterToss()
+    {
+        allowMonsterToss = false;
+
+        if (leftMonsterCoroutine != null)
+        {
+            StopCoroutine(leftMonsterCoroutine);
+            leftMonsterCoroutine = null;
+        }
+        if (rightMonsterCoroutine != null)
+        {
+            StopCoroutine(rightMonsterCoroutine);
+            rightMonsterCoroutine = null;
+        }
+        if (leftMonsterImage != null) leftMonsterImage.gameObject.SetActive(false);
+        if (rightMonsterImage != null) rightMonsterImage.gameObject.SetActive(false);
+    }
+
+    private IEnumerator MonsterTossLoopRoutine(Image monsterImg, Sprite[] frames, Vector2 xRange)
+    {
+        RectTransform rt = monsterImg.GetComponent<RectTransform>();
+
+        while (allowMonsterToss)
+        {
+            float minWait = Mathf.Max(0f, Mathf.Min(tossIntervalRange.x, tossIntervalRange.y));
+            float maxWait = Mathf.Max(minWait, Mathf.Max(tossIntervalRange.x, tossIntervalRange.y));
+            float waitTime = UnityEngine.Random.Range(minWait, maxWait);
+            float waited = 0f;
+
+            while (waited < waitTime && allowMonsterToss)
+            {
+                waited += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            if (!allowMonsterToss) break;
+
+            Vector2 pos = new Vector2(UnityEngine.Random.Range(xRange.x, xRange.y), spawnBottomY);
+            Vector2 vel = new Vector2(
+                UnityEngine.Random.Range(-50f, 50f),
+                UnityEngine.Random.Range(upwardSpeedRange.x, upwardSpeedRange.y)
+            );
+
+            int frameIdx = (frames != null && frames.Length > 0) ? UnityEngine.Random.Range(0, frames.Length) : 0;
+            float frameTimer = 0f;
+            if (frames != null && frames.Length > 0 && frames[frameIdx] != null)
+            {
+                monsterImg.sprite = frames[frameIdx];
+            }
+
+            rt.anchoredPosition = pos;
+            monsterImg.gameObject.SetActive(true);
+
+            if (!string.IsNullOrEmpty(monsterTossSfxName) && AudioManager.instance != null)
+            {
+                AudioManager.instance.PlaySFX(monsterTossSfxName);
+            }
+
+            while (allowMonsterToss)
+            {
+                float dt = Time.unscaledDeltaTime;
+                pos += vel * dt;
+                vel.y -= slowGravity * dt;
+                rt.anchoredPosition = pos;
+
+                if (frames != null && frames.Length > 0)
+                {
+                    frameTimer += dt;
+                    if (frameTimer >= Mathf.Max(0.02f, spriteFrameInterval))
+                    {
+                        frameTimer -= spriteFrameInterval;
+                        frameIdx = (frameIdx + 1) % frames.Length;
+                        if (frames[frameIdx] != null) monsterImg.sprite = frames[frameIdx];
+                    }
+                }
+
+                if (vel.y < 0f && pos.y < spawnBottomY)
+                {
+                    break;
+                }
+                yield return null;
+            }
+
+            monsterImg.gameObject.SetActive(false);
+        }
+    }
+
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        leftMonsterFrames = LoadSpinSequenceFromEditor("Assets/Image/ending_spin/spin", 12);
+        rightMonsterFrames = LoadSpinSequenceFromEditor("Assets/Image/ending_spin/b_spin", 12);
+    }
+
+    [ContextMenu("Reload Ending Spin Sprites")]
+    public void ReloadSpinSpritesInEditor()
+    {
+        leftMonsterFrames = LoadSpinSequenceFromEditor("Assets/Image/ending_spin/spin", 12);
+        rightMonsterFrames = LoadSpinSequenceFromEditor("Assets/Image/ending_spin/b_spin", 12);
+        EditorUtility.SetDirty(this);
+        Debug.Log($"[EndingCutsceneController] Loaded Left ({leftMonsterFrames.Length}) and Right ({rightMonsterFrames.Length}) sprites.");
+    }
+
+    private static Sprite[] LoadSpinSequenceFromEditor(string pathPrefix, int count)
+    {
+        List<Sprite> loaded = new List<Sprite>(count);
+        for (int i = 0; i < count; i++)
+        {
+            string fullPath = $"{pathPrefix}{i:D2}.png";
+            Sprite sp = AssetDatabase.LoadAssetAtPath<Sprite>(fullPath);
+            if (sp != null)
+            {
+                loaded.Add(sp);
+            }
+            else
+            {
+                Debug.LogWarning($"[EndingCutsceneController] Sprite not found at: {fullPath}");
+            }
+        }
+        return loaded.ToArray();
+    }
+#endif
 
     private static CanvasGroup EnsureCanvasGroup(GameObject obj)
     {
