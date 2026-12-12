@@ -11,8 +11,23 @@ public class Monster : MonoBehaviour
     [HideInInspector]
     public bool isSatisfied = false;
 
+    [Header("-- Speech Bubble Settings --")]
+    [Tooltip("Which side of the monster the speech bubble appears on (Left or Right prefab).")]
+    public SpeechBubbleDirection speechBubbleSide = SpeechBubbleDirection.RightOfMonster;
+
+    [Tooltip("Vertical (up/down) offset in world units added on top of the active SpeechBubble prefab's default position.")]
+    public float speechBubbleVerticalOffset = 0f;
+
+    [Tooltip("Nested Left SpeechBubble prefab instance (sits to the LEFT of the monster).")]
+    public MonsterSpeechBubble speechBubbleLeft;
+
+    [Tooltip("Nested Right SpeechBubble prefab instance (sits to the RIGHT of the monster).")]
+    public MonsterSpeechBubble speechBubbleRight;
+
     [Header("-- Visual References --")]
+    [HideInInspector]
     public GameObject speechBubble;
+    [HideInInspector]
     public TextMeshPro numberText;
     public Sprite normalSprite;
     public Sprite eat1Sprite;
@@ -33,6 +48,15 @@ public class Monster : MonoBehaviour
     private int animState = 0;
     private float animTimer = 0f;
     private Vector3 originalScale;
+#if UNITY_EDITOR
+    private bool pendingEditorBubbleRefresh = false;
+#endif
+
+    /// <summary>
+    /// Returns the MonsterSpeechBubble currently selected by speechBubbleSide.
+    /// </summary>
+    public MonsterSpeechBubble ActiveSpeechBubble =>
+        speechBubbleSide == SpeechBubbleDirection.LeftOfMonster ? speechBubbleLeft : speechBubbleRight;
 
     void Start()
     {
@@ -48,7 +72,7 @@ public class Monster : MonoBehaviour
         }
 
         ChangeAnimState(0);
-        UpdateBubbleText();
+        RefreshSpeechBubble();
     }
 
     /// <summary>
@@ -180,10 +204,10 @@ public class Monster : MonoBehaviour
 
                 if (currentAmount >= targetAmount)
                 {
-                    if (speechBubble != null) speechBubble.SetActive(false);
+                    isSatisfied = true;
+                    HideSpeechBubble();
                     if (mySpriteRenderer != null) mySpriteRenderer.sprite = restSprite;
                     transform.localScale = originalScale;
-                    isSatisfied = true;
                 }
                 else
                 {
@@ -233,12 +257,131 @@ public class Monster : MonoBehaviour
 
     public void UpdateBubbleText()
     {
+        int remain = Mathf.Max(0, targetAmount - currentAmount);
+        MonsterSpeechBubble activeBubble = ActiveSpeechBubble;
+        if (activeBubble != null)
+        {
+            activeBubble.SetNumber(remain);
+            numberText = activeBubble.numberText;
+            return;
+        }
+
         if (numberText != null)
         {
-            int remain = Mathf.Max(0, targetAmount - currentAmount);
             numberText.text = remain.ToString();
         }
     }
+
+    /// <summary>
+    /// Hides all speech bubbles belonging to this monster (called when satisfied).
+    /// </summary>
+    public void HideSpeechBubble()
+    {
+        if (speechBubbleLeft != null) speechBubbleLeft.gameObject.SetActive(false);
+        if (speechBubbleRight != null) speechBubbleRight.gameObject.SetActive(false);
+        if (speechBubble != null) speechBubble.SetActive(false);
+    }
+
+    /// <summary>
+    /// Switches which side of the monster the speech bubble is placed on and refreshes its layout.
+    /// </summary>
+    public void SetSpeechBubbleSide(SpeechBubbleDirection side, LevelDatabase database = null)
+    {
+        speechBubbleSide = side;
+        RefreshSpeechBubble(database);
+    }
+
+    /// <summary>
+    /// Sets the vertical (up/down) offset for the active speech bubble and refreshes its position.
+    /// </summary>
+    public void SetSpeechBubbleVerticalOffset(float verticalOffset, LevelDatabase database = null)
+    {
+        speechBubbleVerticalOffset = verticalOffset;
+        RefreshSpeechBubble(database);
+    }
+
+    /// <summary>
+    /// Activates the selected Left or Right SpeechBubble prefab instance, positions it using its prefab default offset
+    /// plus speechBubbleVerticalOffset, updates its candy icon color, and refreshes the remaining candy count.
+    /// Never modifies NumberText RectTransform or CandyIcon localPosition so prefab alignment is always preserved.
+    /// </summary>
+    public void RefreshSpeechBubble(LevelDatabase database = null)
+    {
+        ResolveSpeechBubbleReferences();
+
+        bool isLeft = speechBubbleSide == SpeechBubbleDirection.LeftOfMonster;
+        MonsterSpeechBubble activeBubble = isLeft ? speechBubbleLeft : speechBubbleRight;
+        MonsterSpeechBubble inactiveBubble = isLeft ? speechBubbleRight : speechBubbleLeft;
+
+        if (inactiveBubble != null && inactiveBubble.gameObject.activeSelf)
+        {
+            inactiveBubble.gameObject.SetActive(false);
+        }
+
+        if (activeBubble != null)
+        {
+            bool shouldBeActive = !isSatisfied;
+            if (activeBubble.gameObject.activeSelf != shouldBeActive)
+            {
+                activeBubble.gameObject.SetActive(shouldBeActive);
+            }
+
+            activeBubble.transform.position = activeBubble.GetTargetWorldPosition(
+                transform.position,
+                speechBubbleVerticalOffset);
+
+            bool isBlue = targetColorTag == "BlueCandy";
+            activeBubble.SetCandyType(isBlue, database ?? LevelDatabase.Instance);
+
+            speechBubble = activeBubble.gameObject;
+            numberText = activeBubble.numberText;
+            activeBubble.SetNumber(Mathf.Max(0, targetAmount - currentAmount));
+        }
+        else
+        {
+            UpdateBubbleText();
+        }
+    }
+
+    private void ResolveSpeechBubbleReferences()
+    {
+        if (speechBubbleLeft != null && speechBubbleRight != null) return;
+
+        Transform searchRoot = transform.parent != null ? transform.parent : transform;
+        MonsterSpeechBubble[] bubbles = searchRoot.GetComponentsInChildren<MonsterSpeechBubble>(true);
+        foreach (MonsterSpeechBubble bubble in bubbles)
+        {
+            if (bubble == null) continue;
+            string bubbleName = bubble.gameObject.name;
+            if (speechBubbleLeft == null && bubbleName.IndexOf("Left", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                speechBubbleLeft = bubble;
+            }
+            else if (speechBubbleRight == null && bubbleName.IndexOf("Right", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                speechBubbleRight = bubble;
+            }
+        }
+    }
+
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        if (Application.isPlaying) return;
+        if (!gameObject.scene.IsValid()) return;
+        if (UnityEditor.PrefabUtility.IsPartOfPrefabAsset(gameObject)) return;
+
+        if (pendingEditorBubbleRefresh) return;
+        pendingEditorBubbleRefresh = true;
+        UnityEditor.EditorApplication.delayCall += () =>
+        {
+            if (this == null) return;
+            pendingEditorBubbleRefresh = false;
+            if (Application.isPlaying || !gameObject.scene.IsValid()) return;
+            RefreshSpeechBubble(LevelDatabase.Instance);
+        };
+    }
+#endif
 
     private Vector3 GetMouthDetectCenter()
     {
@@ -307,72 +450,13 @@ public class Monster : MonoBehaviour
     // =====================================================================
 
     /// <summary>
-    /// Returns the CandyIcon child transform inside the SpeechBubble, if present.
-    /// </summary>
-    public Transform GetCandyIconTransform()
-    {
-        if (speechBubble == null) return null;
-        foreach (Transform child in speechBubble.transform)
-        {
-            if (numberText != null && child == numberText.transform) continue;
-            return child;
-        }
-        return null;
-    }
-
-    /// <summary>
     /// Exports this monster's configuration and transform data into a MonsterSpawnData entry.
+    /// Text and icon alignment live on the Left/Right SpeechBubble prefabs and are not serialized per-level.
     /// </summary>
     public MonsterSpawnData ToSpawnData(LevelDatabase database)
     {
         Transform groupRoot = transform.parent != null ? transform.parent : transform;
         MonsterType type = (targetColorTag == "BlueCandy") ? MonsterType.Blue : MonsterType.Pink;
-
-        SpeechBubbleDirection dir = SpeechBubbleDirection.RightOfMonster;
-        Vector3 bubbleOffset = new Vector3(2.08f, 0.74f, 0f);
-        Vector2 numAnchoredPos = new Vector2(-1.2f, -1.67f);
-        Vector3 iconLocalPos = new Vector3(0.7f, -0.8f, 0f);
-
-        if (speechBubble != null)
-        {
-            bubbleOffset = speechBubble.transform.position - transform.position;
-            SpriteRenderer bubbleSr = speechBubble.GetComponent<SpriteRenderer>();
-            if (bubbleSr != null && bubbleSr.sprite != null)
-            {
-                if (database != null && bubbleSr.sprite == database.bubbleLeftOfMonsterSprite)
-                {
-                    dir = SpeechBubbleDirection.LeftOfMonster;
-                }
-                else if (bubbleSr.sprite.name.Contains("right"))
-                {
-                    // pic_eat_text_right has its tail on the right, meaning it sits to the LEFT of the monster
-                    dir = SpeechBubbleDirection.LeftOfMonster;
-                }
-                else
-                {
-                    dir = SpeechBubbleDirection.RightOfMonster;
-                }
-            }
-            else if (bubbleOffset.x < 0f)
-            {
-                dir = SpeechBubbleDirection.LeftOfMonster;
-            }
-        }
-
-        if (numberText != null)
-        {
-            RectTransform rt = numberText.GetComponent<RectTransform>();
-            if (rt != null)
-            {
-                numAnchoredPos = rt.anchoredPosition;
-            }
-        }
-
-        Transform iconTransform = GetCandyIconTransform();
-        if (iconTransform != null)
-        {
-            iconLocalPos = iconTransform.localPosition;
-        }
 
         return new MonsterSpawnData
         {
@@ -381,10 +465,8 @@ public class Monster : MonoBehaviour
             targetAmount = targetAmount,
             groupPosition = groupRoot.position,
             monsterWorldPosition = transform.position,
-            speechBubbleDirection = dir,
-            speechBubbleOffsetFromMonster = bubbleOffset,
-            numberTextAnchoredPosition = numAnchoredPos,
-            candyIconLocalPosition = iconLocalPos
+            speechBubbleDirection = speechBubbleSide,
+            speechBubbleVerticalOffset = speechBubbleVerticalOffset
         };
     }
 
@@ -414,96 +496,13 @@ public class Monster : MonoBehaviour
             transform.position = data.monsterWorldPosition;
         }
 
-        if (speechBubble != null)
-        {
-            speechBubble.SetActive(true);
-            speechBubble.transform.position = transform.position + data.speechBubbleOffsetFromMonster;
-
-            if (database != null)
-            {
-                Sprite targetBubbleSprite = database.GetSpeechBubbleSprite(data.speechBubbleDirection);
-                SpriteRenderer bubbleSr = speechBubble.GetComponent<SpriteRenderer>();
-                if (bubbleSr != null && targetBubbleSprite != null)
-                {
-                    bubbleSr.sprite = targetBubbleSprite;
-                }
-            }
-        }
-
-        if (numberText != null)
-        {
-            RectTransform rt = numberText.GetComponent<RectTransform>();
-            if (rt != null)
-            {
-                rt.anchoredPosition = data.numberTextAnchoredPosition;
-            }
-        }
-
-        Transform iconTransform = GetCandyIconTransform();
-        if (iconTransform != null)
-        {
-            iconTransform.localPosition = data.candyIconLocalPosition;
-        }
-
-        UpdateBubbleText();
+        speechBubbleSide = data.speechBubbleDirection;
+        speechBubbleVerticalOffset = data.speechBubbleVerticalOffset;
+        RefreshSpeechBubble(database);
 
         if (Application.isPlaying)
         {
             ApplyEquippedOutfit();
-        }
-    }
-
-    /// <summary>
-    /// Helper for the Level Editor to quickly flip the speech bubble between the left and right sides of the monster.
-    /// </summary>
-    public void SetSpeechBubblePresetSide(SpeechBubbleDirection side, LevelDatabase database)
-    {
-        if (speechBubble == null) return;
-
-        bool isBlue = targetColorTag == "BlueCandy";
-        if (side == SpeechBubbleDirection.LeftOfMonster)
-        {
-            speechBubble.transform.position = transform.position + (isBlue
-                ? new Vector3(-2.06f, 1.18f, 0f)
-                : new Vector3(-2.03244f, 1.21634f, 0f));
-
-            if (numberText != null)
-            {
-                RectTransform rt = numberText.GetComponent<RectTransform>();
-                if (rt != null) rt.anchoredPosition = isBlue ? new Vector2(-1.7f, -1.8f) : new Vector2(-1.2f, -2.39f);
-            }
-
-            Transform icon = GetCandyIconTransform();
-            if (icon != null)
-            {
-                icon.localPosition = isBlue ? new Vector3(0.13f, -1.1f, 0f) : new Vector3(0.7f, -1.61f, 0f);
-            }
-        }
-        else
-        {
-            speechBubble.transform.position = transform.position + new Vector3(2.08f, 0.74f, 0f);
-
-            if (numberText != null)
-            {
-                RectTransform rt = numberText.GetComponent<RectTransform>();
-                if (rt != null) rt.anchoredPosition = new Vector2(-1.2f, -1.67f);
-            }
-
-            Transform icon = GetCandyIconTransform();
-            if (icon != null)
-            {
-                icon.localPosition = new Vector3(0.7f, -1f, 0f);
-            }
-        }
-
-        if (database != null)
-        {
-            Sprite sprite = database.GetSpeechBubbleSprite(side);
-            SpriteRenderer sr = speechBubble.GetComponent<SpriteRenderer>();
-            if (sr != null && sprite != null)
-            {
-                sr.sprite = sprite;
-            }
         }
     }
 }

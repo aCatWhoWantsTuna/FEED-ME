@@ -77,14 +77,7 @@ public class PauseMenuManager : MonoBehaviour
             }
         }
 
-        if (pauseMenuPanel == null)
-        {
-            GeneratePauseMenuPanel();
-        }
-        else
-        {
-            AutoResolveAndBindButtons();
-        }
+        AutoResolveAndBindButtons();
 
         if (pauseMenuPanel != null)
         {
@@ -180,134 +173,6 @@ public class PauseMenuManager : MonoBehaviour
             levelSelectButton.onClick.RemoveAllListeners();
             levelSelectButton.onClick.AddListener(ReturnToLevelSelect);
         }
-    }
-
-    /// <summary>
-    /// Procedurally constructs the PauseMenuPanel hierarchy inside the main Canvas.
-    /// Can be called at runtime or from the Inspector context menu in Edit Mode.
-    /// </summary>
-    [ContextMenu("Generate PauseMenuPanel in Canvas")]
-    public GameObject GeneratePauseMenuPanel()
-    {
-        Canvas targetCanvas = FindTargetCanvas();
-        if (targetCanvas == null)
-        {
-            Debug.LogError("[PauseMenuManager] No Canvas found in scene to place PauseMenuPanel!");
-            return null;
-        }
-
-        // If a custom PauseMenuPanel prefab is registered in LevelDatabase, instantiate it directly
-        if (LevelDatabase.Instance != null && LevelDatabase.Instance.pauseMenuPrefab != null)
-        {
-            pauseMenuPanel = Instantiate(LevelDatabase.Instance.pauseMenuPrefab, targetCanvas.transform, false);
-            pauseMenuPanel.name = "PauseMenuPanel";
-            pauseMenuPanel.transform.SetAsLastSibling();
-            AutoResolveAndBindButtons();
-            return pauseMenuPanel;
-        }
-
-        // 1. Root Full-Screen Blocker Overlay (subtle tint so the level stays visible like the design mockup)
-        pauseMenuPanel = new GameObject("PauseMenuPanel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        pauseMenuPanel.layer = targetCanvas.gameObject.layer;
-        pauseMenuPanel.transform.SetParent(targetCanvas.transform, false);
-        pauseMenuPanel.transform.SetAsLastSibling();
-
-        RectTransform rootRt = pauseMenuPanel.GetComponent<RectTransform>();
-        rootRt.anchorMin = Vector2.zero;
-        rootRt.anchorMax = Vector2.one;
-        rootRt.anchoredPosition = Vector2.zero;
-        rootRt.sizeDelta = Vector2.zero;
-
-        Image overlayImg = pauseMenuPanel.GetComponent<Image>();
-        overlayImg.color = new Color(0f, 0f, 0f, 0.08f);
-        overlayImg.raycastTarget = true;
-
-        // 2. Centered Leave Confirmation Window (aligned to the framed play area center)
-        GameObject windowObj = new GameObject("Window", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        windowObj.layer = targetCanvas.gameObject.layer;
-        windowObj.transform.SetParent(pauseMenuPanel.transform, false);
-
-        RectTransform winRt = windowObj.GetComponent<RectTransform>();
-        winRt.anchorMin = new Vector2(0.5f, 0.5f);
-        winRt.anchorMax = new Vector2(0.5f, 0.5f);
-        winRt.anchoredPosition = dialogAnchoredOffset;
-        winRt.sizeDelta = dialogSize;
-
-        Image winImg = windowObj.GetComponent<Image>();
-        winImg.raycastTarget = false;
-        if (windowBoardSprite != null)
-        {
-            winImg.sprite = windowBoardSprite;
-            winImg.color = Color.white;
-            winImg.preserveAspect = true;
-        }
-        else
-        {
-            winImg.color = new Color(1f, 1f, 1f, 0.92f);
-        }
-
-        // Reset legacy button references before binding the new 2-button layout
-        resumeButton = null;
-        restartButton = null;
-        levelSelectButton = null;
-
-        bool hasCustomArtButtons = denyButtonSprite != null && confirmButtonSprite != null;
-        if (hasCustomArtButtons)
-        {
-            // 3. Deny Button ("No :(") — layered 1264x880 sprite aligned to Window, with exact raycastPadding
-            resumeButton = CreateLayeredDialogButton(
-                "DenyButton",
-                windowObj.transform,
-                denyButtonSprite,
-                new Vector4(
-                    dialogSize.x * 0.212f,
-                    dialogSize.y * 0.248f,
-                    dialogSize.x * 0.551f,
-                    dialogSize.y * 0.625f));
-
-            // 4. Confirm Button ("Yup.") — layered 1264x880 sprite aligned to Window, with exact raycastPadding
-            levelSelectButton = CreateLayeredDialogButton(
-                "ConfirmButton",
-                windowObj.transform,
-                confirmButtonSprite,
-                new Vector4(
-                    dialogSize.x * 0.543f,
-                    dialogSize.y * 0.246f,
-                    dialogSize.x * 0.220f,
-                    dialogSize.y * 0.625f));
-        }
-        else
-        {
-            // Fallback text buttons if custom sprites are not assigned
-            CreateText(
-                "TitleText",
-                windowObj.transform,
-                new Vector2(0f, 80f),
-                new Vector2(680f, 140f),
-                "You are about to leave this level.\nAre you sure?",
-                40f);
-
-            resumeButton = CreateMenuButton(
-                "DenyButton",
-                windowObj.transform,
-                new Vector2(-145f, -95f),
-                new Vector2(230f, 84f),
-                "No :(",
-                34f,
-                new Color(0.88f, 0.84f, 0.85f, 1f));
-
-            levelSelectButton = CreateMenuButton(
-                "ConfirmButton",
-                windowObj.transform,
-                new Vector2(145f, -95f),
-                new Vector2(230f, 84f),
-                "Yup.",
-                34f,
-                new Color(0.96f, 0.22f, 0.36f, 1f));
-        }
-
-        AutoResolveAndBindButtons();
-        return pauseMenuPanel;
     }
 
     private Button CreateLayeredDialogButton(
@@ -452,10 +317,6 @@ public class PauseMenuManager : MonoBehaviour
     /// </summary>
     public void PauseGame()
     {
-        if (pauseMenuPanel == null)
-        {
-            GeneratePauseMenuPanel();
-        }
         if (pauseMenuPanel == null) return;
 
         isPaused = true;

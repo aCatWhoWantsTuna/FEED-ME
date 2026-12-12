@@ -17,8 +17,7 @@ public enum MonsterType
 public enum SpeechBubbleDirection
 {
     RightOfMonster = 0,
-    LeftOfMonster = 1,
-    Custom = 2
+    LeftOfMonster = 1
 }
 
 /// <summary>
@@ -42,17 +41,11 @@ public class MonsterSpawnData
     [Tooltip("World position of the Monster body itself (used for exact placement regardless of pivot offset).")]
     public Vector3 monsterWorldPosition;
 
-    [Tooltip("Which side of the monster the speech bubble appears on.")]
+    [Tooltip("Which side of the monster the speech bubble appears on (selects Left or Right bubble prefab).")]
     public SpeechBubbleDirection speechBubbleDirection = SpeechBubbleDirection.RightOfMonster;
 
-    [Tooltip("World-space offset of the SpeechBubble relative to the Monster body.")]
-    public Vector3 speechBubbleOffsetFromMonster = new Vector3(2.08f, 0.74f, 0f);
-
-    [Tooltip("Anchored position of the NumberText inside the SpeechBubble.")]
-    public Vector2 numberTextAnchoredPosition = new Vector2(-1.2f, -1.67f);
-
-    [Tooltip("Local position of the CandyIcon inside the SpeechBubble.")]
-    public Vector3 candyIconLocalPosition = new Vector3(0.7f, -0.8f, 0f);
+    [Tooltip("Vertical offset (in world units) added on top of the active speech bubble prefab's default offset.")]
+    public float speechBubbleVerticalOffset = 0f;
 }
 
 /// <summary>

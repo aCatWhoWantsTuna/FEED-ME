@@ -31,14 +31,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 476bb32b9c125874aace13b8004519ef, type: 2}
   - {fileID: 11400000, guid: 2be093e1879a8ab4e8515b856a3bea36, type: 2}
   - {fileID: 11400000, guid: 56d84df2c6c14054c8e89dfeb64dfee4, type: 2}
+  - {fileID: 11400000, guid: 4cd003736a23d5e469368e017993b1e5, type: 2}
+  - {fileID: 11400000, guid: 4cd003736a23d5e469368e017993b1e5, type: 2}
   pinkMonsterGroupPrefab: {fileID: 2138337706, guid: a1111111111111111111111111111101, type: 3}
   blueMonsterGroupPrefab: {fileID: 455610364, guid: a1111111111111111111111111111102, type: 3}
   pinkCandyPrefab: {fileID: 866460342496990989, guid: 57ed0d9f3ec6e9047a6449074b466c6f, type: 3}
   pinkCandyIcon: {fileID: 21300000, guid: 6dcdad2bb2895594199e13b6b64c725c, type: 3}
   blueCandyPrefab: {fileID: 866460342496990989, guid: 36d6a6f423022da42ac7a8cedf2c4b66, type: 3}
   blueCandyIcon: {fileID: 21300000, guid: dbb8b4d98ca93034da122a2bd7c06ab9, type: 3}
-  bubbleRightOfMonsterSprite: {fileID: -3535371064164551921, guid: 9edbaa04de9f68b429cf355ad4e640c0, type: 3}
-  bubbleLeftOfMonsterSprite: {fileID: -301625712025360669, guid: 6648ae3f6a63e3244980d88955ecf9cc, type: 3}
+  speechBubbleLeftPrefab: {fileID: 27853324810819013, guid: 6ffefb9b407749046ba5e2a5c1a9fb19, type: 3}
+  speechBubbleRightPrefab: {fileID: 3662315342779855653, guid: 8277b8f329d9b524987ebcdf9e940d3d, type: 3}
   pauseMenuPrefab: {fileID: 0}
   obstaclePrefabs:
   - {fileID: 8118201520570603358, guid: 3fd28000eca4c294aa44dc9bfc5c773c, type: 3}

@@ -119,6 +119,18 @@ public class LevelEditorManagerInspector : Editor
             EditorUtility.SetDirty(manager.gameFlowManager);
         }
 
+        LevelDatabase dbForBubbleCheck = manager.Database;
+        bool needsSpeechBubbleSetup = dbForBubbleCheck == null ||
+            dbForBubbleCheck.speechBubbleLeftPrefab == null ||
+            dbForBubbleCheck.speechBubbleRightPrefab == null;
+        GUI.backgroundColor = needsSpeechBubbleSetup ? new Color(1f, 0.9f, 0.55f) : Color.white;
+        if (GUILayout.Button("Rebuild SpeechBubble (Left/Right) & MonsterGroup Prefabs", GUILayout.Height(24)))
+        {
+            SpeechBubblePrefabBuilder.BuildAllAndMigrateScene();
+            GUIUtility.ExitGUI();
+        }
+        GUI.backgroundColor = Color.white;
+
         EditorGUILayout.Space(8);
         EditorGUILayout.LabelField("Obstacle Palette (Spawn in Scene)", EditorStyles.boldLabel);
         LevelDatabase db = manager.Database;
@@ -209,72 +221,140 @@ public class LevelEditorManagerInspector : Editor
 }
 
 /// <summary>
-/// Custom Inspector for PauseMenuManager allowing one-click generation of PauseMenuPanel in Edit Mode or Play Mode.
-/// </summary>
-[CustomEditor(typeof(PauseMenuManager))]
-public class PauseMenuManagerInspector : Editor
-{
-    public override void OnInspectorGUI()
-    {
-        DrawDefaultInspector();
-
-        PauseMenuManager manager = (PauseMenuManager)target;
-
-        EditorGUILayout.Space(8);
-        GUI.backgroundColor = new Color(0.6f, 0.95f, 0.6f);
-        if (GUILayout.Button("Step 4: Build / Rebuild New Leave Dialog PauseMenu", GUILayout.Height(30)))
-        {
-            InGameUILayoutSetup.ApplyStep4PauseMenuInActiveScene();
-        }
-
-        GUI.backgroundColor = Color.white;
-        if (manager.pauseMenuPanel != null)
-        {
-            string toggleLabel = manager.pauseMenuPanel.activeSelf
-                ? "Hide PauseMenuPanel Preview"
-                : "Preview PauseMenuPanel in Scene";
-            if (GUILayout.Button(toggleLabel, GUILayout.Height(24)))
-            {
-                Undo.RecordObject(manager.pauseMenuPanel, "Toggle PauseMenuPanel Preview");
-                manager.pauseMenuPanel.SetActive(!manager.pauseMenuPanel.activeSelf);
-                EditorSceneManager.MarkSceneDirty(manager.gameObject.scene);
-            }
-        }
-    }
-}
-
-/// <summary>
-/// Custom Inspector for Monster providing quick preset buttons for speech bubble placement.
+/// Custom Inspector for Monster providing Left/Right SpeechBubble switching, vertical offset adjustment,
+/// and quick access to the separate Left and Right SpeechBubble prefabs.
 /// </summary>
 [CustomEditor(typeof(Monster))]
 public class MonsterInspector : Editor
 {
     public override void OnInspectorGUI()
     {
-        DrawDefaultInspector();
-
         Monster monster = (Monster)target;
 
+        EditorGUI.BeginChangeCheck();
+        DrawDefaultInspector();
+        bool changed = EditorGUI.EndChangeCheck();
+
+        if (changed && !PrefabUtility.IsPartOfPrefabAsset(monster.gameObject))
+        {
+            ApplySpeechBubbleChangeWithUndo(monster, "Update Monster Speech Bubble");
+        }
+
         EditorGUILayout.Space(8);
-        EditorGUILayout.LabelField("Speech Bubble Placement Presets", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Speech Bubble Quick Controls", EditorStyles.boldLabel);
+
+        bool isPrefabAsset = PrefabUtility.IsPartOfPrefabAsset(monster.gameObject);
+        if (monster.speechBubbleLeft == null || monster.speechBubbleRight == null)
+        {
+            EditorGUILayout.HelpBox(
+                "This monster is not linked to the new Left/Right SpeechBubble nested prefabs yet. " +
+                "Click below to build SpeechBubble_Left & SpeechBubble_Right prefabs and migrate MonsterGroup prefabs.",
+                MessageType.Warning);
+            GUI.backgroundColor = new Color(1f, 0.9f, 0.55f);
+            if (GUILayout.Button("Build & Link Left/Right SpeechBubble Prefabs", GUILayout.Height(28)))
+            {
+                SpeechBubblePrefabBuilder.BuildAllAndMigrateScene();
+                GUIUtility.ExitGUI();
+            }
+            GUI.backgroundColor = Color.white;
+        }
+
+        if (isPrefabAsset)
+        {
+            EditorGUILayout.HelpBox("Open this prefab in Prefab Mode to interactively preview Speech Bubble side and vertical offset.", MessageType.Info);
+        }
+
+        EditorGUI.BeginDisabledGroup(isPrefabAsset);
+        bool isLeft = monster.speechBubbleSide == SpeechBubbleDirection.LeftOfMonster;
 
         EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("Bubble -> Left of Monster"))
+        GUI.backgroundColor = isLeft ? new Color(0.65f, 0.95f, 0.7f) : Color.white;
+        if (GUILayout.Button("<- Bubble Left", GUILayout.Height(26)))
         {
-            Undo.RecordObject(monster.speechBubble.transform, "Move Speech Bubble Left");
-            monster.SetSpeechBubblePresetSide(SpeechBubbleDirection.LeftOfMonster, LevelDatabase.Instance);
-            monster.UpdateBubbleText();
-            EditorUtility.SetDirty(monster);
+            RecordSpeechBubbleUndo(monster, "Move Speech Bubble Left");
+            monster.SetSpeechBubbleSide(SpeechBubbleDirection.LeftOfMonster, LevelDatabase.Instance);
+            MarkMonsterAndBubblesDirty(monster);
         }
 
-        if (GUILayout.Button("Bubble -> Right of Monster"))
+        GUI.backgroundColor = !isLeft ? new Color(0.65f, 0.95f, 0.7f) : Color.white;
+        if (GUILayout.Button("Bubble Right ->", GUILayout.Height(26)))
         {
-            Undo.RecordObject(monster.speechBubble.transform, "Move Speech Bubble Right");
-            monster.SetSpeechBubblePresetSide(SpeechBubbleDirection.RightOfMonster, LevelDatabase.Instance);
-            monster.UpdateBubbleText();
-            EditorUtility.SetDirty(monster);
+            RecordSpeechBubbleUndo(monster, "Move Speech Bubble Right");
+            monster.SetSpeechBubbleSide(SpeechBubbleDirection.RightOfMonster, LevelDatabase.Instance);
+            MarkMonsterAndBubblesDirty(monster);
+        }
+        GUI.backgroundColor = Color.white;
+        EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.BeginHorizontal();
+        EditorGUI.BeginChangeCheck();
+        float newVerticalOffset = EditorGUILayout.Slider("Vertical Offset", monster.speechBubbleVerticalOffset, -2.5f, 2.5f);
+        if (EditorGUI.EndChangeCheck())
+        {
+            RecordSpeechBubbleUndo(monster, "Adjust Speech Bubble Vertical Offset");
+            monster.SetSpeechBubbleVerticalOffset(newVerticalOffset, LevelDatabase.Instance);
+            MarkMonsterAndBubblesDirty(monster);
+        }
+
+        if (GUILayout.Button("Reset", GUILayout.Width(52)))
+        {
+            RecordSpeechBubbleUndo(monster, "Reset Speech Bubble Vertical Offset");
+            monster.SetSpeechBubbleVerticalOffset(0f, LevelDatabase.Instance);
+            MarkMonsterAndBubblesDirty(monster);
         }
         EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.Space(4);
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Refresh Bubble Layout", GUILayout.Height(22)))
+        {
+            ApplySpeechBubbleChangeWithUndo(monster, "Refresh Speech Bubble Layout");
+        }
+        EditorGUI.EndDisabledGroup();
+
+        LevelDatabase db = LevelDatabase.Instance;
+        if (db != null && db.speechBubbleLeftPrefab != null && GUILayout.Button("Ping Left Prefab", GUILayout.Height(22)))
+        {
+            EditorGUIUtility.PingObject(db.speechBubbleLeftPrefab);
+        }
+        if (db != null && db.speechBubbleRightPrefab != null && GUILayout.Button("Ping Right Prefab", GUILayout.Height(22)))
+        {
+            EditorGUIUtility.PingObject(db.speechBubbleRightPrefab);
+        }
+        EditorGUILayout.EndHorizontal();
+    }
+
+    private static void ApplySpeechBubbleChangeWithUndo(Monster monster, string undoName)
+    {
+        RecordSpeechBubbleUndo(monster, undoName);
+        monster.RefreshSpeechBubble(LevelDatabase.Instance);
+        MarkMonsterAndBubblesDirty(monster);
+    }
+
+    private static void RecordSpeechBubbleUndo(Monster monster, string undoName)
+    {
+        Undo.RecordObject(monster, undoName);
+        if (monster.speechBubbleLeft != null)
+        {
+            Undo.RecordObject(monster.speechBubbleLeft.gameObject, undoName);
+            Undo.RecordObject(monster.speechBubbleLeft.transform, undoName);
+        }
+        if (monster.speechBubbleRight != null)
+        {
+            Undo.RecordObject(monster.speechBubbleRight.gameObject, undoName);
+            Undo.RecordObject(monster.speechBubbleRight.transform, undoName);
+        }
+    }
+
+    private static void MarkMonsterAndBubblesDirty(Monster monster)
+    {
+        EditorUtility.SetDirty(monster);
+        if (monster.speechBubbleLeft != null) EditorUtility.SetDirty(monster.speechBubbleLeft.gameObject);
+        if (monster.speechBubbleRight != null) EditorUtility.SetDirty(monster.speechBubbleRight.gameObject);
+        if (!Application.isPlaying && monster.gameObject.scene.IsValid())
+        {
+            EditorSceneManager.MarkSceneDirty(monster.gameObject.scene);
+        }
     }
 }
 

@@ -231,6 +231,8 @@ public static class LevelThumbnailGenerator
             if (m == null) continue;
             TryHide(m.noCandyAlert);
             TryHide(m.speechBubble);
+            if (m.speechBubbleLeft != null) TryHide(m.speechBubbleLeft.gameObject);
+            if (m.speechBubbleRight != null) TryHide(m.speechBubbleRight.gameObject);
 
             Transform groupRoot = m.transform.parent != null ? m.transform.parent : m.transform;
             Transform[] descendants = groupRoot.GetComponentsInChildren<Transform>(true);
@@ -239,7 +241,7 @@ public static class LevelThumbnailGenerator
                 if (t == null) continue;
                 string trimmed = t.name.Trim();
                 if (trimmed.Equals("NoCandyAlert", System.StringComparison.OrdinalIgnoreCase) ||
-                    trimmed.Equals("SpeechBubble", System.StringComparison.OrdinalIgnoreCase))
+                    trimmed.StartsWith("SpeechBubble", System.StringComparison.OrdinalIgnoreCase))
                 {
                     TryHide(t.gameObject);
                 }

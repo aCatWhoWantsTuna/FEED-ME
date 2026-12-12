@@ -49,12 +49,12 @@ public class LevelDatabase : ScriptableObject
     [Tooltip("UI preview icon for Blue Candy.")]
     public Sprite blueCandyIcon;
 
-    [Header("-- Speech Bubble Sprites --")]
-    [Tooltip("Speech bubble sprite when placed on the RIGHT side of a monster (tail points left: pic_eat_text_left).")]
-    public Sprite bubbleRightOfMonsterSprite;
+    [Header("-- Speech Bubble Prefabs --")]
+    [Tooltip("Prefab for the speech bubble placed on the LEFT side of a monster (tail points right).")]
+    public GameObject speechBubbleLeftPrefab;
 
-    [Tooltip("Speech bubble sprite when placed on the LEFT side of a monster (tail points right: pic_eat_text_right).")]
-    public Sprite bubbleLeftOfMonsterSprite;
+    [Tooltip("Prefab for the speech bubble placed on the RIGHT side of a monster (tail points left).")]
+    public GameObject speechBubbleRightPrefab;
 
     [Header("-- Shared UI Prefabs --")]
     [Tooltip("Optional custom PauseMenuPanel prefab to instantiate if a scene does not already have one under Canvas.")]
@@ -107,13 +107,13 @@ public class LevelDatabase : ScriptableObject
     }
 
     /// <summary>
-    /// Returns the speech bubble sprite corresponding to the given SpeechBubbleDirection.
+    /// Returns the speech bubble prefab corresponding to the given SpeechBubbleDirection.
     /// </summary>
-    public Sprite GetSpeechBubbleSprite(SpeechBubbleDirection direction)
+    public GameObject GetSpeechBubblePrefab(SpeechBubbleDirection direction)
     {
         return direction == SpeechBubbleDirection.LeftOfMonster
-            ? bubbleLeftOfMonsterSprite
-            : bubbleRightOfMonsterSprite;
+            ? speechBubbleLeftPrefab
+            : speechBubbleRightPrefab;
     }
 
     /// <summary>
