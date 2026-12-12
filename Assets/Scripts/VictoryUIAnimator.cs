@@ -47,7 +47,36 @@ public class VictoryUIAnimator : MonoBehaviour
             hasInitialized = true;
         }
 
+        ApplyEquippedOutfitsToMonsters();
         StartCoroutine(PlayVictorySequence());
+    }
+
+    /// <summary>
+    /// Applies each monster's currently equipped outfit sprite from OutfitDatabase to the Victory panel UI images.
+    /// </summary>
+    private void ApplyEquippedOutfitsToMonsters()
+    {
+        OutfitDatabase db = OutfitDatabase.Instance;
+        if (db == null) return;
+
+        ApplyOutfitToMonsterImage(redMonster, isBlue: false, db);
+        ApplyOutfitToMonsterImage(blueMonster, isBlue: true, db);
+    }
+
+    private static void ApplyOutfitToMonsterImage(RectTransform monsterRect, bool isBlue, OutfitDatabase db)
+    {
+        if (monsterRect == null) return;
+        if (!monsterRect.TryGetComponent(out Image monsterImage)) return;
+
+        string equippedId = PlayerProgressManager.GetEquippedOutfitId(isBlue);
+        OutfitData outfit = db.GetOutfitById(equippedId) ?? db.GetDefaultOutfit();
+        if (outfit == null) return;
+
+        MonsterOutfitSprites sprites = outfit.GetSpritesForColor(isBlue);
+        if (sprites != null && sprites.normalSprite != null)
+        {
+            monsterImage.sprite = sprites.normalSprite;
+        }
     }
 
     private IEnumerator PlayVictorySequence()

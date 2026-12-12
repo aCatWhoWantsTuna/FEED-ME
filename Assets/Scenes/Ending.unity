@@ -878,8 +878,8 @@ MonoBehaviour:
   spriteFrameInterval: 0.1
   monsterTossSfxName: monster_toss
   backToMenuButton: {fileID: 1815178251}
-  buttonAppearDuration: 0.4
-  allowSkipWithKeyboard: 1
+  buttonAppearDuration: 0.6
+  allowSkipWithKeyboard: 0
   returnFadeOutDuration: 0.6
   returnFadeInDefaultBgmDuration: 1
 --- !u!4 &1035922363
@@ -1622,8 +1622,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -320}
-  m_SizeDelta: {x: 460, y: 120}
+  m_AnchoredPosition: {x: 0, y: -309.52}
+  m_SizeDelta: {x: 460, y: 99.04}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1847885915
 GameObject:
@@ -1796,7 +1796,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: -4.480001}
   m_SizeDelta: {x: 436, y: 108}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1971402274

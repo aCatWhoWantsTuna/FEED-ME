@@ -68,6 +68,7 @@ public class CoverUIManager : MonoBehaviour
     private Vector2 titleStartPos;
     private bool isTitleFloating = true;
     private int selectedLevelIndex = 0;
+    private bool isLoadingEndingScene = false;
 
     void Start()
     {
@@ -282,6 +283,14 @@ public class CoverUIManager : MonoBehaviour
     /// </summary>
     public void OnReplayEndingClicked()
     {
+        if (isLoadingEndingScene) return;
+        isLoadingEndingScene = true;
+
+        if (replayEndingButton != null)
+        {
+            replayEndingButton.interactable = false;
+        }
+
         LevelController.LoadEndingScene();
     }
 

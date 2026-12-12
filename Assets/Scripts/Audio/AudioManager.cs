@@ -41,6 +41,7 @@ public class AudioManager : MonoBehaviour
     public AudioSource sfxSource;
 
     private Coroutine fadeCoroutine;
+    private AudioClip pendingFadeTargetClip;
     private float defaultBgmVolume = 0.432f;
 
     public AudioDatabase ActiveDatabase
@@ -217,8 +218,9 @@ public class AudioManager : MonoBehaviour
             AudioDatabase db = ActiveDatabase;
             if (db != null && db.playBgmOnStart && db.defaultBgmClip != null)
             {
+                bool isAlreadyTransitioningToDefault = fadeCoroutine != null && pendingFadeTargetClip == db.defaultBgmClip;
                 bool isPlayingDefault = bgmSource.isPlaying && bgmSource.clip == db.defaultBgmClip;
-                if (!isPlayingDefault)
+                if (!isPlayingDefault && !isAlreadyTransitioningToDefault)
                 {
                     FadeInDefaultBGM(0.6f, 1.0f);
                 }
@@ -265,6 +267,7 @@ public class AudioManager : MonoBehaviour
         }
 
         float resolvedTargetVol = targetVolume >= 0f ? Mathf.Clamp01(targetVolume) : defaultBgmVolume;
+        pendingFadeTargetClip = newClip;
         fadeCoroutine = StartCoroutine(FadeOutThenFadeInRoutine(
             newClip,
             fadeOutDuration,
@@ -345,6 +348,7 @@ public class AudioManager : MonoBehaviour
             bgmSource.volume = defaultBgmVolume;
         }
 
+        pendingFadeTargetClip = null;
         fadeCoroutine = null;
     }
 
@@ -462,6 +466,7 @@ public class AudioManager : MonoBehaviour
 
         bgmSource.Stop();
         bgmSource.volume = defaultBgmVolume;
+        pendingFadeTargetClip = null;
         fadeCoroutine = null;
     }
 }

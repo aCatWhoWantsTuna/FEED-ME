@@ -173,14 +173,6 @@ public class EndingCutsceneController : MonoBehaviour
 
         StartEndingAudioTransition();
 
-#if UNITY_EDITOR
-        if (leftMonsterFrames == null || leftMonsterFrames.Length == 0 ||
-            rightMonsterFrames == null || rightMonsterFrames.Length == 0)
-        {
-            OnValidate();
-        }
-#endif
-
         sequenceCoroutine = StartCoroutine(PlayEndingSequence());
     }
 
@@ -608,8 +600,20 @@ public class EndingCutsceneController : MonoBehaviour
 #if UNITY_EDITOR
     private void OnValidate()
     {
-        leftMonsterFrames = LoadSpinSequenceFromEditor("Assets/Image/ending_spin/spin", 12);
-        rightMonsterFrames = LoadSpinSequenceFromEditor("Assets/Image/ending_spin/b_spin", 12);
+        // Never call AssetDatabase APIs during Play Mode or synchronously inside scene deserialization
+        if (Application.isPlaying) return;
+
+        bool hasLeft = leftMonsterFrames != null && leftMonsterFrames.Length > 0 && leftMonsterFrames[0] != null;
+        bool hasRight = rightMonsterFrames != null && rightMonsterFrames.Length > 0 && rightMonsterFrames[0] != null;
+        if (hasLeft && hasRight) return;
+
+        EditorApplication.delayCall += () =>
+        {
+            if (this == null || Application.isPlaying) return;
+            leftMonsterFrames = LoadSpinSequenceFromEditor("Assets/Image/ending_spin/spin", 12);
+            rightMonsterFrames = LoadSpinSequenceFromEditor("Assets/Image/ending_spin/b_spin", 12);
+            EditorUtility.SetDirty(this);
+        };
     }
 
     [ContextMenu("Reload Ending Spin Sprites")]
