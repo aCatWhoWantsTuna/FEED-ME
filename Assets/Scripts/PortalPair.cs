@@ -75,7 +75,7 @@ public class PortalPair : MonoBehaviour, ILevelObstacleConfigurable
 
     private void Awake()
     {
-        if (ActiveInstance != null && ActiveInstance != this)
+        if (ActiveInstance != null && ActiveInstance != this && ActiveInstance.gameObject.activeInHierarchy)
         {
             Debug.LogWarning(
                 $"[PortalPair] Each level can only have one pair of portals! " +

@@ -777,6 +777,7 @@ public class LevelEditorManager : MonoBehaviour
 
     private void DestroyObjectImmediateOrRuntime(GameObject obj)
     {
+        if (obj == null) return;
 #if UNITY_EDITOR
         if (!Application.isPlaying)
         {
@@ -784,6 +785,9 @@ public class LevelEditorManager : MonoBehaviour
             return;
         }
 #endif
+        // Deactivate immediately so deferred Destroy() doesn't collide with newly spawned
+        // singletons (e.g., PortalPair.ActiveInstance) or FindObjectsByType calls in the same frame
+        obj.SetActive(false);
         Destroy(obj);
     }
 

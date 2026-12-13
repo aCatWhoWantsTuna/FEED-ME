@@ -105,7 +105,7 @@ public class LevelController : MonoBehaviour
         HasActiveLevelRequest = true;
         Time.timeScale = 1f;
 
-        LoadGameplayScene();
+        SceneManager.LoadScene(GameplaySceneName);
     }
 
     /// <summary>
@@ -128,7 +128,7 @@ public class LevelController : MonoBehaviour
         HasActiveLevelRequest = true;
         Time.timeScale = 1f;
 
-        LoadGameplayScene();
+        SceneManager.LoadScene(GameplaySceneName);
     }
 
     /// <summary>
@@ -181,59 +181,10 @@ public class LevelController : MonoBehaviour
     }
 
     /// <summary>
-    /// Instance method for UI Buttons to return to the Level Select screen in Level_0.
-    /// </summary>
-    public void OnReturnToLevelSelectClicked()
-    {
-        ReturnToLevelSelect();
-    }
-
-    private static void LoadGameplayScene()
-    {
-        if (Application.CanStreamedLevelBeLoaded(GameplaySceneName))
-        {
-            SceneManager.LoadScene(GameplaySceneName);
-        }
-        else
-        {
-            // Fallback if LevelEditor scene is not yet in Build Settings
-            string fallbackScene = $"Level_{CurrentLevelIndex + 1}";
-            if (Application.CanStreamedLevelBeLoaded(fallbackScene))
-            {
-                SceneManager.LoadScene(fallbackScene);
-            }
-            else
-            {
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-            }
-        }
-    }
-
-    /// <summary>
     /// Instance method for UI Buttons to load a level by index.
     /// </summary>
     public void SelectLevel(int levelIndex)
     {
         LoadLevelByIndex(levelIndex);
-    }
-
-    /// <summary>
-    /// Loads a scene by name, or routes level names (e.g., "Level_1") through the LevelDatabase.
-    /// </summary>
-    public void LoadSpecificScene(string sceneName)
-    {
-        Time.timeScale = 1f;
-
-        if (LevelDatabase.Instance != null)
-        {
-            int levelIdx = LevelDatabase.Instance.GetLevelIndexByName(sceneName);
-            if (levelIdx >= 0)
-            {
-                LoadLevelByIndex(levelIdx);
-                return;
-            }
-        }
-
-        SceneManager.LoadScene(sceneName);
     }
 }

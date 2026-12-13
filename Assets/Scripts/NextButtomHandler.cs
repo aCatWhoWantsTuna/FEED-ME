@@ -10,6 +10,7 @@ public class NextButtonHandler : MonoBehaviour
     [Header("-- Buttons (Prevent Double Clicks) --")]
     public Button nextButton;
     public Button levelSelectButton;
+    public Button theEndButton;
 
     public void OnNextButtonClicked()
     {
@@ -72,6 +73,7 @@ public class NextButtonHandler : MonoBehaviour
     {
         if (nextButton != null) nextButton.interactable = false;
         if (levelSelectButton != null) levelSelectButton.interactable = false;
+        if (theEndButton != null) theEndButton.interactable = false;
     }
 
     private Canvas PrepareCanvasForTransition()

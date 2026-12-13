@@ -13,16 +13,7 @@ public class VictoryUIAnimator : MonoBehaviour
     public RectTransform blueMonster;
     public GameObject nextButton;
     public GameObject levelSelectButton;
-
-    [Header("-- Final Level (TheEnd) Button Setting --")]
-    [Tooltip("Optional custom artwork sprite for the Next button when clearing the final level (e.g., a 'TheEnd' button graphic).")]
-    public Sprite theEndButtonSprite;
-
-    [Tooltip("Optional frame sprite used with fallback text when theEndButtonSprite is not assigned yet.")]
-    public Sprite theEndFallbackFrameSprite;
-
-    [Tooltip("Fallback text displayed on the final-level button if theEndButtonSprite is left empty.")]
-    public string theEndLabelText = "TheEnd";
+    public GameObject theEndButton;
 
     [Header("-- Effect Setting --")]
     public GameObject crushEffectPrefab;
@@ -32,9 +23,6 @@ public class VictoryUIAnimator : MonoBehaviour
     private Vector2 redFinalPos;
     private Vector2 blueFinalPos;
     private bool hasInitialized = false;
-    private Sprite cachedNormalNextSprite;
-    private Color cachedNormalNextColor = Color.white;
-    private bool hasCachedNextButtonVisual = false;
 
     private void OnEnable()
     {
@@ -81,8 +69,11 @@ public class VictoryUIAnimator : MonoBehaviour
 
     private IEnumerator PlayVictorySequence()
     {
+        ResolveTheEndButtonIfNeeded();
+
         if (nextButton != null) nextButton.SetActive(false);
         if (levelSelectButton != null) levelSelectButton.SetActive(false);
+        if (theEndButton != null) theEndButton.SetActive(false);
 
         DrawManager drawManager = FindAnyObjectByType<DrawManager>();
         if (drawManager != null)
@@ -129,101 +120,22 @@ public class VictoryUIAnimator : MonoBehaviour
         yield return StartCoroutine(Anim_MonstersPop());
 
         bool isFinalLevel = LevelController.IsFinalLevel();
-        ConfigureNextButtonVisual(isFinalLevel);
+        bool showTheEnd = isFinalLevel && theEndButton != null;
+        bool showNext = !isFinalLevel && nextButton != null;
+        bool showLevelSelect = !isFinalLevel && levelSelectButton != null;
 
-        bool showNext = nextButton != null;
-        bool showLevelSelect = levelSelectButton != null;
-
-        if (showNext || showLevelSelect)
+        if (showNext || showLevelSelect || showTheEnd)
         {
-            yield return StartCoroutine(Anim_ButtonsAppear(showNext, showLevelSelect));
+            yield return StartCoroutine(Anim_ButtonsAppear(showNext, showLevelSelect, showTheEnd));
         }
     }
 
-    /// <summary>
-    /// Transforms the Next button into "TheEnd" on the final level, or restores its normal Next appearance otherwise.
-    /// </summary>
-    private void ConfigureNextButtonVisual(bool isFinalLevel)
+    private void ResolveTheEndButtonIfNeeded()
     {
-        if (nextButton == null) return;
-
-        Image nextImg = nextButton.GetComponent<Image>();
-        if (nextImg != null && !hasCachedNextButtonVisual)
-        {
-            cachedNormalNextSprite = nextImg.sprite;
-            cachedNormalNextColor = nextImg.color;
-            hasCachedNextButtonVisual = true;
-        }
-
-        Transform fallbackLabelTf = nextButton.transform.Find("TheEndFallbackLabel");
-        TextMeshProUGUI existingTmp = nextButton.GetComponentInChildren<TextMeshProUGUI>(true);
-
-        if (isFinalLevel)
-        {
-            if (theEndButtonSprite != null)
-            {
-                if (nextImg != null)
-                {
-                    nextImg.sprite = theEndButtonSprite;
-                    nextImg.color = Color.white;
-                }
-                if (fallbackLabelTf != null)
-                {
-                    fallbackLabelTf.gameObject.SetActive(false);
-                }
-            }
-            else
-            {
-                // Replace the baked "NEXT" sprite with a clean plate + "TheEnd" label so text never overlaps
-                if (nextImg != null)
-                {
-                    nextImg.sprite = theEndFallbackFrameSprite;
-                    nextImg.color = theEndFallbackFrameSprite != null
-                        ? Color.white
-                        : new Color(0.98f, 0.94f, 0.80f, 1f);
-                }
-
-                TextMeshProUGUI label = existingTmp;
-                if (label == null)
-                {
-                    GameObject labelObj = new GameObject(
-                        "TheEndFallbackLabel",
-                        typeof(RectTransform),
-                        typeof(CanvasRenderer),
-                        typeof(TextMeshProUGUI));
-                    labelObj.transform.SetParent(nextButton.transform, false);
-
-                    RectTransform rt = labelObj.GetComponent<RectTransform>();
-                    rt.anchorMin = Vector2.zero;
-                    rt.anchorMax = Vector2.one;
-                    rt.anchoredPosition = Vector2.zero;
-                    rt.sizeDelta = new Vector2(-24f, -16f);
-
-                    label = labelObj.GetComponent<TextMeshProUGUI>();
-                    label.fontSize = 64f;
-                    label.fontStyle = FontStyles.Bold;
-                    label.color = new Color(0.24f, 0.18f, 0.14f, 1f);
-                    label.alignment = TextAlignmentOptions.Center;
-                    label.raycastTarget = false;
-                }
-
-                label.gameObject.SetActive(true);
-                label.text = string.IsNullOrEmpty(theEndLabelText) ? "TheEnd" : theEndLabelText;
-            }
-        }
-        else
-        {
-            if (nextImg != null && hasCachedNextButtonVisual)
-            {
-                nextImg.sprite = cachedNormalNextSprite;
-                nextImg.color = cachedNormalNextColor;
-            }
-
-            if (fallbackLabelTf != null)
-            {
-                fallbackLabelTf.gameObject.SetActive(false);
-            }
-        }
+        if (theEndButton != null) return;
+        Transform t = transform.Find("TheEnd");
+        if (t == null) t = transform.Find("THEEND");
+        if (t != null) theEndButton = t.gameObject;
     }
 
     private IEnumerator Anim_BackgroundBounce()
@@ -279,7 +191,7 @@ public class VictoryUIAnimator : MonoBehaviour
         blueMonster.localScale = Vector3.one;
     }
 
-    private IEnumerator Anim_ButtonsAppear(bool showNext, bool showLevelSelect)
+    private IEnumerator Anim_ButtonsAppear(bool showNext, bool showLevelSelect, bool showTheEnd)
     {
         if (showNext && nextButton != null)
         {
@@ -291,6 +203,12 @@ public class VictoryUIAnimator : MonoBehaviour
         {
             levelSelectButton.transform.localScale = Vector3.zero;
             levelSelectButton.SetActive(true);
+        }
+
+        if (showTheEnd && theEndButton != null)
+        {
+            theEndButton.transform.localScale = Vector3.zero;
+            theEndButton.SetActive(true);
         }
 
         float time = 0f;
@@ -310,12 +228,17 @@ public class VictoryUIAnimator : MonoBehaviour
             {
                 levelSelectButton.transform.localScale = targetScale;
             }
+            if (showTheEnd && theEndButton != null)
+            {
+                theEndButton.transform.localScale = targetScale;
+            }
             yield return null;
         }
 
-        Vector3 ScaleVector = new Vector3(finalScale, finalScale, 1f);
-        if (showNext && nextButton != null) nextButton.transform.localScale = ScaleVector;
-        if (showLevelSelect && levelSelectButton != null) levelSelectButton.transform.localScale = ScaleVector;
+        Vector3 scaleVector = new Vector3(finalScale, finalScale, 1f);
+        if (showNext && nextButton != null) nextButton.transform.localScale = scaleVector;
+        if (showLevelSelect && levelSelectButton != null) levelSelectButton.transform.localScale = scaleVector;
+        if (showTheEnd && theEndButton != null) theEndButton.transform.localScale = scaleVector;
     }
 
     private IEnumerator MoveRect(RectTransform target, Vector2 from, Vector2 to, float duration, bool isEaseOut)
