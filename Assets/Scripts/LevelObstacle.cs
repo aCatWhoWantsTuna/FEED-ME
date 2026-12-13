@@ -49,20 +49,67 @@ public class LevelObstacle : MonoBehaviour
     }
 
     /// <summary>
-    /// Resolves the prefab asset backing this obstacle (explicit sourcePrefab, Editor prefab link, or LevelDatabase lookup).
+    /// Returns true if this LevelObstacle is nested beneath another ancestor LevelObstacle
+    /// (for example, a board prefab embedded inside a composite obstacle like SliderSystem_Board).
+    /// Nested obstacles belong to their parent prefab and must not be exported, cleared, or clamped independently.
+    /// </summary>
+    public bool IsNestedObstacle()
+    {
+        return transform.parent != null &&
+               transform.parent.GetComponentInParent<LevelObstacle>(true) != null;
+    }
+
+    /// <summary>
+    /// Returns the outermost ancestor LevelObstacle that owns this obstacle (or this component if already top-level).
+    /// </summary>
+    public LevelObstacle GetRootObstacle()
+    {
+        LevelObstacle root = this;
+        Transform current = transform.parent;
+        while (current != null)
+        {
+            LevelObstacle parentObs = current.GetComponent<LevelObstacle>();
+            if (parentObs != null)
+            {
+                root = parentObs;
+            }
+            current = current.parent;
+        }
+        return root;
+    }
+
+    /// <summary>
+    /// Resolves the prefab asset backing this obstacle (explicit persistent sourcePrefab, Editor prefab link, or LevelDatabase lookup).
+    /// Rejects non-persistent scene-instance references (such as self-references remapped by Unity from prefab assets).
     /// </summary>
     public GameObject ResolveSourcePrefab(LevelDatabase db = null)
     {
-        if (sourcePrefab != null)
+        if (sourcePrefab != null && sourcePrefab != gameObject)
         {
-            return sourcePrefab;
+#if UNITY_EDITOR
+            if (EditorUtility.IsPersistent(sourcePrefab))
+            {
+                return sourcePrefab;
+            }
+#else
+            if (!sourcePrefab.scene.IsValid())
+            {
+                return sourcePrefab;
+            }
+#endif
         }
 
 #if UNITY_EDITOR
         if (PrefabUtility.IsPartOfPrefabInstance(gameObject))
         {
-            GameObject prefabAsset = PrefabUtility.GetCorrespondingObjectFromOriginalSource(gameObject);
-            if (prefabAsset != null)
+            GameObject prefabAsset = PrefabUtility.GetCorrespondingObjectFromSource(gameObject);
+            if (prefabAsset != null && EditorUtility.IsPersistent(prefabAsset))
+            {
+                return prefabAsset;
+            }
+
+            prefabAsset = PrefabUtility.GetCorrespondingObjectFromOriginalSource(gameObject);
+            if (prefabAsset != null && EditorUtility.IsPersistent(prefabAsset))
             {
                 return prefabAsset;
             }

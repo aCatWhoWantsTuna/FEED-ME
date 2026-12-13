@@ -160,7 +160,7 @@ public class LevelEditorManager : MonoBehaviour
 
         foreach (LevelObstacle obs in obstaclesInScene)
         {
-            if (obs == null) continue;
+            if (obs == null || obs.IsNestedObstacle()) continue;
 
             if (obs.GetComponentInChildren<PortalPair>(true) != null)
             {
@@ -433,7 +433,7 @@ public class LevelEditorManager : MonoBehaviour
         LevelObstacle[] existingObstacles = FindObjectsByType<LevelObstacle>(FindObjectsInactive.Include);
         foreach (LevelObstacle obs in existingObstacles)
         {
-            if (obs == null) continue;
+            if (obs == null || obs.IsNestedObstacle()) continue;
             DestroyObjectImmediateOrRuntime(obs.gameObject);
         }
 
@@ -636,7 +636,7 @@ public class LevelEditorManager : MonoBehaviour
         LevelObstacle[] obstacles = FindObjectsByType<LevelObstacle>(FindObjectsInactive.Exclude);
         foreach (LevelObstacle obs in obstacles)
         {
-            if (obs == null) continue;
+            if (obs == null || obs.IsNestedObstacle()) continue;
             if (!playArea.Contains(obs.transform.position))
             {
                 outOfBounds.Add(obs.gameObject);
@@ -683,7 +683,7 @@ public class LevelEditorManager : MonoBehaviour
         LevelObstacle[] obstacles = FindObjectsByType<LevelObstacle>(FindObjectsInactive.Exclude);
         foreach (LevelObstacle obs in obstacles)
         {
-            if (obs == null) continue;
+            if (obs == null || obs.IsNestedObstacle()) continue;
             Vector3 pos = obs.transform.position;
             if (!playArea.Contains(pos))
             {

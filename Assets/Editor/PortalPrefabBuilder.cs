@@ -55,10 +55,11 @@ public static class PortalPrefabBuilder
                 return;
             }
 
+            // Keep sourcePrefab null on the prefab asset to avoid Unity remapping self-references to scene instances
             LevelObstacle prefabObstacle = savedPrefab.GetComponent<LevelObstacle>();
             if (prefabObstacle != null)
             {
-                prefabObstacle.sourcePrefab = savedPrefab;
+                prefabObstacle.sourcePrefab = null;
                 prefabObstacle.obstacleId = "PortalPair";
                 PrefabUtility.SavePrefabAsset(savedPrefab);
             }

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Lv9
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   levelName: Q.Lv9
-  levelThumbnail: {fileID: 21300000, guid: db6e8205eb213814dad1851c885470fd, type: 3}
+  levelThumbnail: {fileID: 21300000, guid: ff1344a9ac7008c46b00cb6f33eafe51, type: 3}
   prerequisiteLevel: {fileID: 11400000, guid: 44a2512e6b64fa547b4855e1ff9e3f78, type: 2}
   maxPens: 2
   spawnPointPosition: {x: 0, y: 4.68, z: 0}

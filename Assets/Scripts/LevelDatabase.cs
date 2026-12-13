@@ -182,25 +182,38 @@ public class LevelDatabase : ScriptableObject
     }
 
     /// <summary>
-    /// Strictly validates whether an asset name matches "Lv%d" (exact "Lv" prefix followed only by ASCII digits)
+    /// Validates whether an asset name matches "Lv%d" or "&lt;prefix&gt;.Lv%d"
+    /// (exact "Lv" token followed only by ASCII digits, with an optional dot-separated prefix)
     /// and outputs the parsed integer level number.
     /// </summary>
     public static bool TryParseStrictLevelNumber(string assetName, out int levelNumber)
     {
         levelNumber = -1;
-        if (string.IsNullOrEmpty(assetName) || assetName.Length < 3)
+        if (string.IsNullOrEmpty(assetName))
         {
             return false;
         }
 
-        if (assetName[0] != 'L' || assetName[1] != 'v')
+        string token = assetName;
+        int lastDot = assetName.LastIndexOf('.');
+        if (lastDot >= 0)
+        {
+            // Require a non-empty prefix before the dot (reject ".Lv1")
+            if (lastDot == 0)
+            {
+                return false;
+            }
+            token = assetName.Substring(lastDot + 1);
+        }
+
+        if (token.Length < 3 || token[0] != 'L' || token[1] != 'v')
         {
             return false;
         }
 
-        for (int i = 2; i < assetName.Length; i++)
+        for (int i = 2; i < token.Length; i++)
         {
-            char c = assetName[i];
+            char c = token[i];
             if (c < '0' || c > '9')
             {
                 return false;
@@ -208,7 +221,7 @@ public class LevelDatabase : ScriptableObject
         }
 
         return int.TryParse(
-            assetName.Substring(2),
+            token.Substring(2),
             NumberStyles.None,
             CultureInfo.InvariantCulture,
             out levelNumber);
@@ -247,7 +260,7 @@ public class LevelDatabase : ScriptableObject
     }
 
     /// <summary>
-    /// Scans the activeLevelFolder (non-recursively) for LevelData assets named strictly "Lv%d",
+    /// Scans the activeLevelFolder (non-recursively) for LevelData assets named "Lv%d" or "&lt;prefix&gt;.Lv%d",
     /// sorts them numerically, binds them to the levels list, and optionally chains prerequisiteLevel sequentially.
     /// </summary>
     public int SyncLevelsFromActiveFolder(bool saveAssets = true)
@@ -286,7 +299,11 @@ public class LevelDatabase : ScriptableObject
             }
         }
 
-        matched.Sort((a, b) => a.num.CompareTo(b.num));
+        matched.Sort((a, b) =>
+        {
+            int cmp = a.num.CompareTo(b.num);
+            return cmp != 0 ? cmp : string.Compare(a.data.name, b.data.name, StringComparison.OrdinalIgnoreCase);
+        });
 
         Undo.RecordObject(this, "Sync Levels From Folder");
         if (levels == null)

@@ -130,18 +130,39 @@ public class LevelDatabaseInspector : Editor
         }
 
         GUI.backgroundColor = new Color(0.6f, 0.95f, 0.6f);
-        if (GUILayout.Button("Sync 'Lv%d' Levels & Prerequisites from Active Folder", GUILayout.Height(30)))
+        if (GUILayout.Button("Sync Levels & Prerequisites from Active Folder", GUILayout.Height(30)))
         {
             db.SyncLevelsFromActiveFolder(saveAssets: true);
         }
         GUI.backgroundColor = Color.white;
+
+        if (!string.IsNullOrEmpty(normalizedActive))
+        {
+            string suggestedPrefix = normalizedActive.Replace('/', '.');
+            if (GUILayout.Button($"Batch Rename Active Folder Assets to '{suggestedPrefix}.LvN'", GUILayout.Height(24)))
+            {
+                if (EditorUtility.DisplayDialog(
+                    "Batch Rename Level Assets",
+                    $"Rename matching 'Lv<number>' assets in '{db.GetActiveLevelFolderPath()}' to '{suggestedPrefix}.Lv<number>'?\n\n" +
+                    "Unity GUID references and each level's LevelName field will be preserved.",
+                    "Rename",
+                    "Cancel"))
+                {
+                    int renamed = LevelEditorMenuTools.BatchPrefixLevelsInFolder(db.GetActiveLevelFolderPath(), suggestedPrefix);
+                    if (renamed > 0)
+                    {
+                        db.SyncLevelsFromActiveFolder(saveAssets: true);
+                    }
+                }
+            }
+        }
 
         int count = db.levels != null ? db.levels.Count : 0;
         string activePath = db.GetActiveLevelFolderPath();
         string prereqMode = db.autoAssignPrerequisites ? "Auto-chained (previous level)" : "Manual";
         EditorGUILayout.HelpBox(
             $"Active Folder: {activePath}\n" +
-            $"Filter: Strict 'Lv<number>' only (sorted numerically) | Bound: {count} level(s)\n" +
+            $"Filter: 'Lv<number>' or '<prefix>.Lv<number>' (sorted numerically) | Bound: {count} level(s)\n" +
             $"Prerequisites: {prereqMode}",
             MessageType.Info);
 
@@ -200,11 +221,15 @@ public class CoverUIManagerInspector : Editor
 [CustomEditor(typeof(LevelEditorManager))]
 public class LevelEditorManagerInspector : Editor
 {
+    private const string ActiveFolderOnlyPrefKey = "FeedMe_LevelEditor_ActiveFolderOnly";
+
     public override void OnInspectorGUI()
     {
-        DrawDefaultInspector();
-
         LevelEditorManager manager = (LevelEditorManager)target;
+        DrawTargetLevelSelector(manager);
+
+        EditorGUILayout.Space(6);
+        DrawDefaultInspector();
 
         EditorGUILayout.Space(10);
         EditorGUILayout.LabelField("Level Editor Actions", EditorStyles.boldLabel);
@@ -344,6 +369,152 @@ public class LevelEditorManagerInspector : Editor
         }
         GUI.backgroundColor = Color.white;
         EditorGUILayout.EndHorizontal();
+    }
+
+    private static void DrawTargetLevelSelector(LevelEditorManager manager)
+    {
+        if (manager == null) return;
+
+        LevelDatabase db = manager.Database;
+        bool activeFolderOnly = EditorPrefs.GetBool(ActiveFolderOnlyPrefKey, false);
+
+        EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+        EditorGUILayout.BeginHorizontal();
+        EditorGUILayout.LabelField("Target Level Selector", EditorStyles.boldLabel);
+
+        EditorGUI.BeginChangeCheck();
+        bool nextActiveOnly = EditorGUILayout.ToggleLeft("Active Folder Only", activeFolderOnly, GUILayout.Width(130));
+        if (EditorGUI.EndChangeCheck())
+        {
+            activeFolderOnly = nextActiveOnly;
+            EditorPrefs.SetBool(ActiveFolderOnlyPrefKey, activeFolderOnly);
+        }
+        EditorGUILayout.EndHorizontal();
+
+        string searchFolder = (activeFolderOnly && db != null)
+            ? db.GetActiveLevelFolderPath()
+            : LevelDatabase.LevelsRootFolder;
+
+        List<(LevelData asset, string relFolder, string displayLabel)> entries = CollectLevelEntries(searchFolder, activeFolderOnly);
+
+        string[] popupOptions = new string[entries.Count + 1];
+        popupOptions[0] = "(None)";
+        int selectedIndex = 0;
+
+        for (int i = 0; i < entries.Count; i++)
+        {
+            popupOptions[i + 1] = entries[i].displayLabel;
+            if (manager.targetLevelData == entries[i].asset)
+            {
+                selectedIndex = i + 1;
+            }
+        }
+
+        EditorGUILayout.BeginHorizontal();
+        EditorGUI.BeginChangeCheck();
+        int nextSelection = EditorGUILayout.Popup("Target Level", selectedIndex, popupOptions);
+        if (EditorGUI.EndChangeCheck())
+        {
+            Undo.RecordObject(manager, "Select Target LevelData");
+            manager.targetLevelData = nextSelection > 0 ? entries[nextSelection - 1].asset : null;
+            EditorUtility.SetDirty(manager);
+            if (!Application.isPlaying)
+            {
+                EditorSceneManager.MarkSceneDirty(manager.gameObject.scene);
+            }
+        }
+
+        EditorGUI.BeginDisabledGroup(manager.targetLevelData == null);
+        if (GUILayout.Button("Ping", GUILayout.Width(44)))
+        {
+            EditorGUIUtility.PingObject(manager.targetLevelData);
+        }
+        EditorGUI.EndDisabledGroup();
+        EditorGUILayout.EndHorizontal();
+
+        if (manager.targetLevelData != null)
+        {
+            string currentPath = AssetDatabase.GetAssetPath(manager.targetLevelData);
+            EditorGUILayout.LabelField($"Path: {currentPath}", EditorStyles.miniLabel);
+        }
+        else if (activeFolderOnly && db != null)
+        {
+            EditorGUILayout.LabelField($"Filter Folder: {searchFolder}", EditorStyles.miniLabel);
+        }
+
+        EditorGUILayout.EndVertical();
+    }
+
+    private static List<(LevelData asset, string relFolder, string displayLabel)> CollectLevelEntries(
+        string rootSearchFolder,
+        bool flatLabels)
+    {
+        List<(LevelData asset, string relFolder, string displayLabel)> results =
+            new List<(LevelData, string, string)>();
+
+        if (!AssetDatabase.IsValidFolder(rootSearchFolder))
+        {
+            return results;
+        }
+
+        string[] guids = AssetDatabase.FindAssets("t:LevelData", new[] { rootSearchFolder });
+        string levelsRootPrefix = LevelDatabase.LevelsRootFolder + "/";
+
+        foreach (string guid in guids)
+        {
+            string assetPath = AssetDatabase.GUIDToAssetPath(guid);
+            if (string.IsNullOrEmpty(assetPath)) continue;
+
+            // When filtering Active Folder Only, stay non-recursive (exclude nested test subfolders)
+            if (flatLabels)
+            {
+                string dirPath = Path.GetDirectoryName(assetPath)?.Replace('\\', '/');
+                if (!string.Equals(dirPath, rootSearchFolder, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+            }
+
+            LevelData data = AssetDatabase.LoadAssetAtPath<LevelData>(assetPath);
+            if (data == null) continue;
+
+            string dir = Path.GetDirectoryName(assetPath)?.Replace('\\', '/') ?? string.Empty;
+            string relFolder = string.Empty;
+            if (dir.StartsWith(levelsRootPrefix, System.StringComparison.OrdinalIgnoreCase))
+            {
+                relFolder = dir.Substring(levelsRootPrefix.Length);
+            }
+            else if (!string.Equals(dir, LevelDatabase.LevelsRootFolder, System.StringComparison.OrdinalIgnoreCase))
+            {
+                relFolder = dir;
+            }
+
+            string folderGroup = string.IsNullOrEmpty(relFolder) ? "(Root)" : relFolder;
+            string label = flatLabels ? data.name : $"{folderGroup}/{data.name}";
+            results.Add((data, relFolder, label));
+        }
+
+        results.Sort((a, b) =>
+        {
+            int folderCmp = string.Compare(a.relFolder, b.relFolder, System.StringComparison.OrdinalIgnoreCase);
+            if (folderCmp != 0) return folderCmp;
+
+            bool aHasNum = LevelDatabase.TryParseStrictLevelNumber(a.asset.name, out int aNum);
+            bool bHasNum = LevelDatabase.TryParseStrictLevelNumber(b.asset.name, out int bNum);
+            if (aHasNum && bHasNum)
+            {
+                int numCmp = aNum.CompareTo(bNum);
+                if (numCmp != 0) return numCmp;
+            }
+            else if (aHasNum != bHasNum)
+            {
+                return aHasNum ? -1 : 1;
+            }
+
+            return string.Compare(a.asset.name, b.asset.name, System.StringComparison.OrdinalIgnoreCase);
+        });
+
+        return results;
     }
 }
 
@@ -512,6 +683,23 @@ public class LevelObstacleInspector : Editor
                 MessageType.Info);
 
             DrawPaletteRegistrationButton(obstacle.gameObject);
+            return;
+        }
+
+        if (obstacle.IsNestedObstacle())
+        {
+            LevelObstacle rootObstacle = obstacle.GetRootObstacle();
+            string parentName = rootObstacle != null ? rootObstacle.gameObject.name : "Parent";
+            EditorGUILayout.HelpBox(
+                $"This LevelObstacle is nested inside parent obstacle '{parentName}'. " +
+                "It belongs to the parent prefab and is automatically skipped during standalone level export, clear, and bounds clamping.",
+                MessageType.Info);
+
+            if (rootObstacle != null && GUILayout.Button($"Select Parent Obstacle ({parentName})", GUILayout.Height(24)))
+            {
+                Selection.activeGameObject = rootObstacle.gameObject;
+                EditorGUIUtility.PingObject(rootObstacle.gameObject);
+            }
             return;
         }
 
@@ -892,6 +1080,20 @@ public static class LevelEditorMenuTools
             marker.obstacleId = safeName;
         }
 
+        // Remove redundant LevelObstacle components on non-prefab-instance children so composite prefabs stay clean
+        LevelObstacle[] childObstacles = sceneObj.GetComponentsInChildren<LevelObstacle>(true);
+        foreach (LevelObstacle childObs in childObstacles)
+        {
+            if (childObs == null || childObs == marker) continue;
+            if (!PrefabUtility.IsPartOfPrefabInstance(childObs.gameObject))
+            {
+                Undo.DestroyObjectImmediate(childObs);
+            }
+        }
+
+        // Clear sourcePrefab before saving so Unity does not serialize an intra-prefab self-reference
+        marker.sourcePrefab = null;
+
         string prefabPath = AssetDatabase.GenerateUniqueAssetPath($"{obstaclesFolder}/{safeName}.prefab");
         GameObject prefabAsset = PrefabUtility.SaveAsPrefabAssetAndConnect(
             sceneObj,
@@ -904,22 +1106,16 @@ public static class LevelEditorMenuTools
             return null;
         }
 
-        // Link sourcePrefab on the saved prefab asset so all instances inherit it cleanly
+        // Keep sourcePrefab null on the prefab asset (avoids Unity remapping self-references to scene instances on drag-and-drop)
         LevelObstacle prefabMarker = prefabAsset.GetComponent<LevelObstacle>();
         if (prefabMarker != null)
         {
-            prefabMarker.sourcePrefab = prefabAsset;
+            prefabMarker.sourcePrefab = null;
             if (string.IsNullOrEmpty(prefabMarker.obstacleId))
             {
                 prefabMarker.obstacleId = prefabAsset.name;
             }
             PrefabUtility.SavePrefabAsset(prefabAsset);
-        }
-
-        if (marker.sourcePrefab != prefabAsset)
-        {
-            marker.sourcePrefab = prefabAsset;
-            EditorUtility.SetDirty(marker);
         }
 
         LevelDatabase db = LevelDatabase.Instance;
@@ -942,5 +1138,66 @@ public static class LevelEditorMenuTools
         EditorGUIUtility.PingObject(prefabAsset);
         Debug.Log($"[LevelEditorMenuTools] Saved obstacle prefab '{prefabAsset.name}' to {prefabPath} and registered it in LevelDatabase.");
         return prefabAsset;
+    }
+
+    /// <summary>
+    /// Batch-renames matching LevelData assets in the given folder to "&lt;prefix&gt;.Lv&lt;number&gt;"
+    /// while preserving Unity GUID references and each LevelData's levelName field.
+    /// </summary>
+    public static int BatchPrefixLevelsInFolder(string folderAssetPath, string prefix)
+    {
+        if (!AssetDatabase.IsValidFolder(folderAssetPath) || string.IsNullOrWhiteSpace(prefix))
+        {
+            return 0;
+        }
+
+        string cleanPrefix = prefix.Trim().Trim('.');
+        if (string.IsNullOrEmpty(cleanPrefix))
+        {
+            return 0;
+        }
+
+        string[] guids = AssetDatabase.FindAssets("t:LevelData", new[] { folderAssetPath });
+        int renamedCount = 0;
+
+        foreach (string guid in guids)
+        {
+            string assetPath = AssetDatabase.GUIDToAssetPath(guid);
+            string dir = Path.GetDirectoryName(assetPath)?.Replace('\\', '/');
+            if (!string.Equals(dir, folderAssetPath, System.StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            string currentName = Path.GetFileNameWithoutExtension(assetPath);
+            if (!LevelDatabase.TryParseStrictLevelNumber(currentName, out int levelNum))
+            {
+                continue;
+            }
+
+            string desiredName = $"{cleanPrefix}.Lv{levelNum}";
+            if (string.Equals(currentName, desiredName, System.StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            string error = AssetDatabase.RenameAsset(assetPath, desiredName);
+            if (string.IsNullOrEmpty(error))
+            {
+                renamedCount++;
+            }
+            else
+            {
+                Debug.LogWarning($"[LevelEditorMenuTools] Failed to rename '{assetPath}' to '{desiredName}': {error}");
+            }
+        }
+
+        if (renamedCount > 0)
+        {
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[LevelEditorMenuTools] Renamed {renamedCount} level asset(s) in '{folderAssetPath}' with prefix '{cleanPrefix}.'.");
+        }
+
+        return renamedCount;
     }
 }

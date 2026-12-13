@@ -24,6 +24,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: dad10bc9173205c41bb4731e66e771aa, type: 2}
   - {fileID: 11400000, guid: 44a2512e6b64fa547b4855e1ff9e3f78, type: 2}
   - {fileID: 11400000, guid: 8af267837858a154797adc772fe24b12, type: 2}
+  - {fileID: 11400000, guid: 15eb7b1996e7ab0409e435dccac2976f, type: 2}
+  - {fileID: 11400000, guid: 56d84df2c6c14054c8e89dfeb64dfee4, type: 2}
   pinkMonsterGroupPrefab: {fileID: 2138337706, guid: a1111111111111111111111111111101, type: 3}
   blueMonsterGroupPrefab: {fileID: 455610364, guid: a1111111111111111111111111111102, type: 3}
   pinkCandyPrefab: {fileID: 866460342496990989, guid: 57ed0d9f3ec6e9047a6449074b466c6f, type: 3}
@@ -36,7 +38,6 @@ MonoBehaviour:
   obstaclePrefabs:
   - {fileID: 8118201520570603358, guid: 3fd28000eca4c294aa44dc9bfc5c773c, type: 3}
   - {fileID: 2021080648473953450, guid: 9cfc2aa79528c9c4e92d45555c181467, type: 3}
-  - {fileID: 4102745963692793428, guid: 583c6f0f775ae0a4ea78c7dafafcee89, type: 3}
   - {fileID: 1000000000000000001, guid: 4e8a7d31c52f4b98a16c3e7d9b2f4a93, type: 3}
   - {fileID: 2000000000000000001, guid: 6d2b9e47f18a4c53b72e9a4d6c8f1052, type: 3}
-  - {fileID: 0}
+  - {fileID: 4102745963692793428, guid: 583c6f0f775ae0a4ea78c7dafafcee89, type: 3}

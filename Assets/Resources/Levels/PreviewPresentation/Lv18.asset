@@ -31,21 +31,17 @@ MonoBehaviour:
   - monsterType: 0
     targetColorTag: RedCandy
     targetAmount: 2
-    groupPosition: {x: 4.23, y: -3.7399998, z: 0}
+    groupPosition: {x: -0.047560215, y: -3.4163399, z: 0}
     monsterWorldPosition: {x: -0.047560215, y: -3.4163399, z: 0}
     speechBubbleDirection: 0
-    speechBubbleOffsetFromMonster: {x: 2.08, y: 0.7399998, z: 0}
-    numberTextAnchoredPosition: {x: -1.2, y: -1.67}
-    candyIconLocalPosition: {x: 0.7, y: -1, z: 0}
+    speechBubbleVerticalOffset: 0
   - monsterType: 1
     targetColorTag: BlueCandy
     targetAmount: 2
-    groupPosition: {x: -5.15, y: -0.5899999, z: 0}
+    groupPosition: {x: -2.69756, y: -3.4299998, z: 0}
     monsterWorldPosition: {x: -2.69756, y: -3.4299998, z: 0}
     speechBubbleDirection: 1
-    speechBubbleOffsetFromMonster: {x: -2.0599997, y: 1.2036598, z: 0}
-    numberTextAnchoredPosition: {x: -1.7, y: -1.8}
-    candyIconLocalPosition: {x: 0.13, y: -1.1, z: 0}
+    speechBubbleVerticalOffset: 0
   obstacles:
   - objectName: SliderSystem_Board
     obstaclePrefab: {fileID: 4102745963692793428, guid: 583c6f0f775ae0a4ea78c7dafafcee89, type: 3}
@@ -59,7 +55,11 @@ MonoBehaviour:
     eulerAngles: {x: -0, y: 0, z: 0}
     scale: {x: 1, y: 1, z: 1}
     paramOverrides: []
-    customComponentData: []
+    customComponentData:
+    - childPath: 
+      componentType: SliderTrack
+      componentIndex: 0
+      jsonData: '{"pointALocalPosition":{"x":-1.9299999475479127,"y":-0.05999999865889549,"z":0.0},"pointBLocalPosition":{"x":4.651000022888184,"y":0.0,"z":0.0},"hasPayloadTransform":true,"payloadChildName":"board","payloadLocalPosition":{"x":0.0,"y":0.0,"z":0.0},"payloadLocalEulerAngles":{"x":0.0,"y":0.0,"z":37.14500045776367},"payloadLocalScale":{"x":0.30587801337242129,"y":0.24373899400234223,"z":0.20000000298023225}}'
   - objectName: text_drag
     obstaclePrefab: {fileID: 0}
     obstacleId: text_drag

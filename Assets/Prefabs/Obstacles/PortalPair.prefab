@@ -78,7 +78,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1111111111111111111111111111105, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelObstacle
-  sourcePrefab: {fileID: 1000000000000000001}
+  sourcePrefab: {fileID: 0}
   obstacleId: PortalPair
 --- !u!1 &1000000000000000002
 GameObject:

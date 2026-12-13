@@ -68,7 +68,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1111111111111111111111111111105, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelObstacle
-  sourcePrefab: {fileID: 4102745963692793428}
+  sourcePrefab: {fileID: 0}
   obstacleId: SliderSystem_Board
 --- !u!1 &5631102433812066067
 GameObject:

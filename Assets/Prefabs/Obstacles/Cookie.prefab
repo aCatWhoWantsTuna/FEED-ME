@@ -201,5 +201,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1111111111111111111111111111105, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelObstacle
-  sourcePrefab: {fileID: 2021080648473953450}
+  sourcePrefab: {fileID: 0}
   obstacleId: cookie_test
