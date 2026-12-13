@@ -1,0 +1,1066 @@
+fileFormatVersion: 2
+guid: c6e4ba71a63154c44b6b4dfcc052114d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5224750247293495370
+    second: text_not_gate_0
+  - first:
+      213: 4140286877470412082
+    second: text_not_gate_1
+  - first:
+      213: 1840060367174573407
+    second: text_not_gate_2
+  - first:
+      213: -7004849362890527420
+    second: text_not_gate_3
+  - first:
+      213: 66618840262403581
+    second: text_not_gate_4
+  - first:
+      213: 6938933403630505285
+    second: text_not_gate_5
+  - first:
+      213: 10134239479748133
+    second: text_not_gate_6
+  - first:
+      213: -2177070678606903388
+    second: text_not_gate_7
+  - first:
+      213: -7236418656144026012
+    second: text_not_gate_8
+  - first:
+      213: 4724504440071320750
+    second: text_not_gate_9
+  - first:
+      213: 3375035635935548710
+    second: text_not_gate_10
+  - first:
+      213: -1110475232342266420
+    second: text_not_gate_11
+  - first:
+      213: -2315924701274175470
+    second: text_not_gate_12
+  - first:
+      213: -2877946838139203302
+    second: text_not_gate_13
+  - first:
+      213: -541621081820017570
+    second: text_not_gate_14
+  - first:
+      213: -3205221555118221394
+    second: text_not_gate_15
+  - first:
+      213: 2592552798001671370
+    second: text_not_gate_16
+  - first:
+      213: 312038427749114901
+    second: text_not_gate_17
+  - first:
+      213: -2453826973691567823
+    second: text_not_gate_18
+  - first:
+      213: 8683513166617955214
+    second: text_not_gate_19
+  - first:
+      213: 7925328981591374759
+    second: text_not_gate_20
+  - first:
+      213: 9166533059419872396
+    second: text_not_gate_21
+  - first:
+      213: -1785470424141684587
+    second: text_not_gate_22
+  - first:
+      213: -3362444504745054899
+    second: text_not_gate_23
+  - first:
+      213: -8966072028067842004
+    second: text_not_gate_24
+  - first:
+      213: 3215558029040674347
+    second: text_not_gate_25
+  - first:
+      213: -4724768739332928665
+    second: text_not_gate_26
+  - first:
+      213: -3450446689811770765
+    second: text_not_gate_27
+  - first:
+      213: -6055768327835531416
+    second: text_not_gate_28
+  - first:
+      213: -8208143835157040746
+    second: text_not_gate_29
+  - first:
+      213: -7943565976304745781
+    second: text_not_gate_30
+  - first:
+      213: -2832273027571164534
+    second: text_not_gate_31
+  - first:
+      213: -2795844449515578183
+    second: text_not_gate_32
+  - first:
+      213: 8149979948436839834
+    second: text_not_gate_33
+  - first:
+      213: -3724859273204569371
+    second: text_not_gate_34
+  - first:
+      213: -8446058009124794427
+    second: text_not_gate_35
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: text_not_gate_0
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 240
+        width: 42
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4820120baa028840800000000000000
+      internalID: 5224750247293495370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_1
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 221
+        width: 40
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23dc5d79af0457930800000000000000
+      internalID: 4140286877470412082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_2
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 220
+        width: 22
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5d17b6a725398910800000000000000
+      internalID: 1840060367174573407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_3
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 206
+        width: 38
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44de9c32e96c9ce90800000000000000
+      internalID: -7004849362890527420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_4
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 219
+        width: 32
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df560357b7dace000800000000000000
+      internalID: 66618840262403581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_5
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 220
+        width: 18
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54d0d73aa2b0c4060800000000000000
+      internalID: 6938933403630505285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_6
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 220
+        width: 18
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52652408901042000800000000000000
+      internalID: 10134239479748133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_7
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 221
+        width: 21
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a787be90cd79c1e0800000000000000
+      internalID: -2177070678606903388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_8
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 221
+        width: 35
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 466968a8293139b90800000000000000
+      internalID: -7236418656144026012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_9
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 221
+        width: 22
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea4f43ab1cfc09140800000000000000
+      internalID: 4724504440071320750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_10
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 222
+        width: 20
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6251938770986de20800000000000000
+      internalID: 3375035635935548710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_11
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 225
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccdae54e8acc690f0800000000000000
+      internalID: -1110475232342266420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_12
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 231
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 218000621ce2cdfd0800000000000000
+      internalID: -2315924701274175470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_13
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 155
+        width: 35
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a111146499a7f08d0800000000000000
+      internalID: -2877946838139203302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_14
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 156
+        width: 37
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5c4147ee76cb78f0800000000000000
+      internalID: -541621081820017570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_15
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 153
+        width: 22
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea7d0c44af3c483d0800000000000000
+      internalID: -3205221555118221394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_16
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 152
+        width: 15
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acca55aa8099af320800000000000000
+      internalID: 2592552798001671370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_17
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 155
+        width: 20
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 514e14afb45945400800000000000000
+      internalID: 312038427749114901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_18
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 155
+        width: 21
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 131a7dc4e5142fdd0800000000000000
+      internalID: -2453826973691567823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_19
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 156
+        width: 23
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8bc0b2c739028870800000000000000
+      internalID: 8683513166617955214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_20
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 157
+        width: 40
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7abbcd3f7bc6cfd60800000000000000
+      internalID: 7925328981591374759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_21
+      rect:
+        serializedVersion: 2
+        x: 368
+        y: 158
+        width: 23
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8c989c4041163f70800000000000000
+      internalID: 9166533059419872396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_22
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 145
+        width: 36
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 590a11ceb1cb837e0800000000000000
+      internalID: -1785470424141684587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_23
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 158
+        width: 27
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4de4b5b9823651d0800000000000000
+      internalID: -3362444504745054899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_24
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 144
+        width: 18
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c283378aefc129380800000000000000
+      internalID: -8966072028067842004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_25
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 145
+        width: 17
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b26ef9b9df4ff9c20800000000000000
+      internalID: 3215558029040674347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_26
+      rect:
+        serializedVersion: 2
+        x: 500
+        y: 158
+        width: 22
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76bc03e4ddf3e6eb0800000000000000
+      internalID: -4724768739332928665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_27
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 128
+        width: 13
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 372d851540d8d10d0800000000000000
+      internalID: -3450446689811770765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_28
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 107
+        width: 8
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8674d496ac695fba0800000000000000
+      internalID: -6055768327835531416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_29
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 107
+        width: 42
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 691f628aba0d61e80800000000000000
+      internalID: -8208143835157040746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_30
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 110
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc20a74d4d8c2c190800000000000000
+      internalID: -7943565976304745781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_31
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 105
+        width: 45
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8a53bcffaeb1b8d0800000000000000
+      internalID: -2832273027571164534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_32
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 107
+        width: 52
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bc5063494a2339d0800000000000000
+      internalID: -2795844449515578183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_33
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 106
+        width: 38
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9d5229259b8a1170800000000000000
+      internalID: 8149979948436839834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_34
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 114
+        width: 8
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ea6256e934ae4cc0800000000000000
+      internalID: -3724859273204569371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: text_not_gate_35
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 104
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cf06c56df299ca80800000000000000
+      internalID: -8446058009124794427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      text_not_gate_0: 5224750247293495370
+      text_not_gate_1: 4140286877470412082
+      text_not_gate_10: 3375035635935548710
+      text_not_gate_11: -1110475232342266420
+      text_not_gate_12: -2315924701274175470
+      text_not_gate_13: -2877946838139203302
+      text_not_gate_14: -541621081820017570
+      text_not_gate_15: -3205221555118221394
+      text_not_gate_16: 2592552798001671370
+      text_not_gate_17: 312038427749114901
+      text_not_gate_18: -2453826973691567823
+      text_not_gate_19: 8683513166617955214
+      text_not_gate_2: 1840060367174573407
+      text_not_gate_20: 7925328981591374759
+      text_not_gate_21: 9166533059419872396
+      text_not_gate_22: -1785470424141684587
+      text_not_gate_23: -3362444504745054899
+      text_not_gate_24: -8966072028067842004
+      text_not_gate_25: 3215558029040674347
+      text_not_gate_26: -4724768739332928665
+      text_not_gate_27: -3450446689811770765
+      text_not_gate_28: -6055768327835531416
+      text_not_gate_29: -8208143835157040746
+      text_not_gate_3: -7004849362890527420
+      text_not_gate_30: -7943565976304745781
+      text_not_gate_31: -2832273027571164534
+      text_not_gate_32: -2795844449515578183
+      text_not_gate_33: 8149979948436839834
+      text_not_gate_34: -3724859273204569371
+      text_not_gate_35: -8446058009124794427
+      text_not_gate_4: 66618840262403581
+      text_not_gate_5: 6938933403630505285
+      text_not_gate_6: 10134239479748133
+      text_not_gate_7: -2177070678606903388
+      text_not_gate_8: -7236418656144026012
+      text_not_gate_9: 4724504440071320750
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

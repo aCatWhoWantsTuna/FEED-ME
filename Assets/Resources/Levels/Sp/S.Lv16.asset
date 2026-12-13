@@ -1,0 +1,229 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1111111111111111111111111111103, type: 3}
+  m_Name: S.Lv16
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  levelName: S.Lv16
+  levelThumbnail: {fileID: 21300000, guid: 320c8028528d6f645aba150101fc095d, type: 3}
+  prerequisiteLevel: {fileID: 11400000, guid: 2f579c7f8ca52f94d94de3923fcdbafe, type: 2}
+  maxPens: 1
+  spawnPointPosition: {x: 0, y: 4.68, z: 0}
+  pipePosition: {x: 0, y: 6.94, z: 0}
+  spawnInterval: 0.9
+  spawnRandomOffset: 0.05
+  candyWaves:
+  - candyPrefab: {fileID: 866460342496990989, guid: 36d6a6f423022da42ac7a8cedf2c4b66, type: 3}
+    amount: 6
+    candyIcon: {fileID: 21300000, guid: dbb8b4d98ca93034da122a2bd7c06ab9, type: 3}
+  - candyPrefab: {fileID: 866460342496990989, guid: 57ed0d9f3ec6e9047a6449074b466c6f, type: 3}
+    amount: 2
+    candyIcon: {fileID: 21300000, guid: 6dcdad2bb2895594199e13b6b64c725c, type: 3}
+  monsters:
+  - monsterType: 0
+    targetColorTag: RedCandy
+    targetAmount: 2
+    groupPosition: {x: -5.64, y: 1.03, z: 0}
+    monsterWorldPosition: {x: -5.64, y: 1.03, z: 0}
+    speechBubbleDirection: 0
+    speechBubbleVerticalOffset: 0
+  - monsterType: 1
+    targetColorTag: BlueCandy
+    targetAmount: 3
+    groupPosition: {x: -4.89, y: -2.5, z: 0}
+    monsterWorldPosition: {x: -4.89, y: -2.5, z: 0}
+    speechBubbleDirection: 1
+    speechBubbleVerticalOffset: 0
+  - monsterType: 1
+    targetColorTag: BlueCandy
+    targetAmount: 3
+    groupPosition: {x: 4.91, y: -2.5, z: 0}
+    monsterWorldPosition: {x: 4.91, y: -2.5, z: 0}
+    speechBubbleDirection: 0
+    speechBubbleVerticalOffset: 0
+  obstacles:
+  - objectName: SliderSystem_Board
+    obstaclePrefab: {fileID: 4102745963692793428, guid: 583c6f0f775ae0a4ea78c7dafafcee89, type: 3}
+    obstacleId: SliderSystem_Board
+    sprite: {fileID: 0}
+    sortingOrder: 0
+    hasBoxCollider: 0
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 1, y: 1}
+    position: {x: -0.63, y: -0.55, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    paramOverrides: []
+    customComponentData:
+    - childPath: 
+      componentType: SliderTrack
+      componentIndex: 0
+      jsonData: '{"pointALocalPosition":{"x":1.0299999713897706,"y":-0.05999999865889549,"z":0.0},"pointBLocalPosition":{"x":6.849999904632568,"y":0.0,"z":0.0},"hasPayloadTransform":true,"payloadChildName":"board","payloadLocalPosition":{"x":0.0,"y":0.0,"z":0.0},"payloadLocalEulerAngles":{"x":0.0,"y":0.0,"z":90.31988525390625},"payloadLocalScale":{"x":0.30587801337242129,"y":0.24373899400234223,"z":0.20000000298023225}}'
+  - objectName: SliderSystem_Board (1)
+    obstaclePrefab: {fileID: 4102745963692793428, guid: 583c6f0f775ae0a4ea78c7dafafcee89, type: 3}
+    obstacleId: SliderSystem_Board
+    sprite: {fileID: 0}
+    sortingOrder: 0
+    hasBoxCollider: 0
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 1, y: 1}
+    position: {x: -4.5600004, y: -0.59000003, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    paramOverrides: []
+    customComponentData:
+    - childPath: 
+      componentType: SliderTrack
+      componentIndex: 0
+      jsonData: '{"pointALocalPosition":{"x":-1.5299999713897706,"y":-0.05999999865889549,"z":0.0},"pointBLocalPosition":{"x":4.651000022888184,"y":0.0,"z":0.0},"hasPayloadTransform":true,"payloadChildName":"board","payloadLocalPosition":{"x":0.0,"y":0.0,"z":0.0},"payloadLocalEulerAngles":{"x":0.0,"y":0.0,"z":90.31988525390625},"payloadLocalScale":{"x":0.30587801337242129,"y":0.24373899400234223,"z":0.20000000298023225}}'
+  - objectName: Cookie
+    obstaclePrefab: {fileID: 2021080648473953450, guid: 9cfc2aa79528c9c4e92d45555c181467, type: 3}
+    obstacleId: cookie_test
+    sprite: {fileID: 21300000, guid: 74674dac5da19684cb3f7b646c31e413, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.048687935, y: 0.073031425}
+    colliderSize: {x: 8.780367, y: 2.0127878}
+    position: {x: -2.54, y: -0.5, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 270.2913}
+    scale: {x: 0.2500002, y: 0.2500002, z: 0.25}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: Cookie (1)
+    obstaclePrefab: {fileID: 2021080648473953450, guid: 9cfc2aa79528c9c4e92d45555c181467, type: 3}
+    obstacleId: cookie_test
+    sprite: {fileID: 21300000, guid: 74674dac5da19684cb3f7b646c31e413, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.048687935, y: 0.073031425}
+    colliderSize: {x: 8.780367, y: 2.0127878}
+    position: {x: 2.78, y: -0.47000003, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 270.2913}
+    scale: {x: 0.2500002, y: 0.2500002, z: 0.25}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: Cookie (2)
+    obstaclePrefab: {fileID: 2021080648473953450, guid: 9cfc2aa79528c9c4e92d45555c181467, type: 3}
+    obstacleId: cookie_test
+    sprite: {fileID: 21300000, guid: 74674dac5da19684cb3f7b646c31e413, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.048687935, y: 0.073031425}
+    colliderSize: {x: 8.780367, y: 2.0127878}
+    position: {x: 2.31, y: -0.47000003, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 270.2913}
+    scale: {x: 0.2500002, y: 0.2500002, z: 0.25}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: Cookie (3)
+    obstaclePrefab: {fileID: 2021080648473953450, guid: 9cfc2aa79528c9c4e92d45555c181467, type: 3}
+    obstacleId: cookie_test
+    sprite: {fileID: 21300000, guid: 74674dac5da19684cb3f7b646c31e413, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.048687935, y: 0.073031425}
+    colliderSize: {x: 8.780367, y: 2.0127878}
+    position: {x: -2.04, y: -0.5, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 270.2913}
+    scale: {x: 0.2500002, y: 0.2500002, z: 0.25}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: Cookie (4)
+    obstaclePrefab: {fileID: 2021080648473953450, guid: 9cfc2aa79528c9c4e92d45555c181467, type: 3}
+    obstacleId: cookie_test
+    sprite: {fileID: 21300000, guid: 74674dac5da19684cb3f7b646c31e413, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.048687935, y: 0.073031425}
+    colliderSize: {x: 8.780367, y: 2.0127878}
+    position: {x: -2.04, y: -0.5, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 270.2913}
+    scale: {x: 0.2500002, y: 0.2500002, z: 0.25}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: board
+    obstaclePrefab: {fileID: 8118201520570603358, guid: 3fd28000eca4c294aa44dc9bfc5c773c, type: 3}
+    obstacleId: platform_no_shadow
+    sprite: {fileID: 21300000, guid: 6dfcdcd6a5915af4d847b2bbce68eadf, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.219795, y: 0.309258}
+    colliderSize: {x: 6.454297, y: 1.263928}
+    position: {x: -2.68, y: -1.61, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 359.31955}
+    scale: {x: 0.30587798, y: 0.24373901, z: 0.2}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: board (4)
+    obstaclePrefab: {fileID: 8118201520570603358, guid: 3fd28000eca4c294aa44dc9bfc5c773c, type: 3}
+    obstacleId: platform_no_shadow
+    sprite: {fileID: 21300000, guid: 6dfcdcd6a5915af4d847b2bbce68eadf, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.219795, y: 0.309258}
+    colliderSize: {x: 6.454297, y: 1.263928}
+    position: {x: -3.86, y: -2.49, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 270.3916}
+    scale: {x: 0.30587804, y: 0.24373905, z: 0.2}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: board (5)
+    obstaclePrefab: {fileID: 8118201520570603358, guid: 3fd28000eca4c294aa44dc9bfc5c773c, type: 3}
+    obstacleId: platform_no_shadow
+    sprite: {fileID: 21300000, guid: 6dfcdcd6a5915af4d847b2bbce68eadf, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.219795, y: 0.309258}
+    colliderSize: {x: 6.454297, y: 1.263928}
+    position: {x: 3.82, y: -2.51, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 270.3916}
+    scale: {x: 0.30587804, y: 0.24373905, z: 0.2}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: board (1)
+    obstaclePrefab: {fileID: 8118201520570603358, guid: 3fd28000eca4c294aa44dc9bfc5c773c, type: 3}
+    obstacleId: platform_no_shadow
+    sprite: {fileID: 21300000, guid: 6dfcdcd6a5915af4d847b2bbce68eadf, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.219795, y: 0.309258}
+    colliderSize: {x: 6.454297, y: 1.263928}
+    position: {x: -0.73, y: -1.63, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 359.31955}
+    scale: {x: 0.30587798, y: 0.24373901, z: 0.2}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: board (2)
+    obstaclePrefab: {fileID: 8118201520570603358, guid: 3fd28000eca4c294aa44dc9bfc5c773c, type: 3}
+    obstacleId: platform_no_shadow
+    sprite: {fileID: 21300000, guid: 6dfcdcd6a5915af4d847b2bbce68eadf, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.219795, y: 0.309258}
+    colliderSize: {x: 6.454297, y: 1.263928}
+    position: {x: 1.25, y: -1.66, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 359.31955}
+    scale: {x: 0.30587798, y: 0.24373901, z: 0.2}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: board (3)
+    obstaclePrefab: {fileID: 8118201520570603358, guid: 3fd28000eca4c294aa44dc9bfc5c773c, type: 3}
+    obstacleId: platform_no_shadow
+    sprite: {fileID: 21300000, guid: 6dfcdcd6a5915af4d847b2bbce68eadf, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.219795, y: 0.309258}
+    colliderSize: {x: 6.454297, y: 1.263928}
+    position: {x: 3.13, y: -1.68, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 359.31955}
+    scale: {x: 0.30587798, y: 0.24373901, z: 0.2}
+    paramOverrides: []
+    customComponentData: []

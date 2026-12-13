@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1111111111111111111111111111103, type: 3}
+  m_Name: Lv13
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  levelName: Lv13
+  levelThumbnail: {fileID: 21300000, guid: 1f328e440122513498d6e9ba030bd6cd, type: 3}
+  prerequisiteLevel: {fileID: 11400000, guid: f34912da38c58124294d24e5237f848c, type: 2}
+  maxPens: 1
+  spawnPointPosition: {x: 0, y: 4.68, z: 0}
+  pipePosition: {x: 0, y: 6.94, z: 0}
+  spawnInterval: 0.9
+  spawnRandomOffset: 0.05
+  candyWaves:
+  - candyPrefab: {fileID: 866460342496990989, guid: 36d6a6f423022da42ac7a8cedf2c4b66, type: 3}
+    amount: 2
+    candyIcon: {fileID: 21300000, guid: dbb8b4d98ca93034da122a2bd7c06ab9, type: 3}
+  - candyPrefab: {fileID: 866460342496990989, guid: 57ed0d9f3ec6e9047a6449074b466c6f, type: 3}
+    amount: 2
+    candyIcon: {fileID: 21300000, guid: 6dcdad2bb2895594199e13b6b64c725c, type: 3}
+  - candyPrefab: {fileID: 866460342496990989, guid: 36d6a6f423022da42ac7a8cedf2c4b66, type: 3}
+    amount: 2
+    candyIcon: {fileID: 21300000, guid: dbb8b4d98ca93034da122a2bd7c06ab9, type: 3}
+  monsters:
+  - monsterType: 0
+    targetColorTag: RedCandy
+    targetAmount: 2
+    groupPosition: {x: 3.39, y: -3.4163399, z: 0}
+    monsterWorldPosition: {x: 3.39, y: -3.4163399, z: 0}
+    speechBubbleDirection: 0
+    speechBubbleVerticalOffset: 0
+  - monsterType: 1
+    targetColorTag: BlueCandy
+    targetAmount: 4
+    groupPosition: {x: -2.69756, y: -3.4299998, z: 0}
+    monsterWorldPosition: {x: -2.69756, y: -3.4299998, z: 0}
+    speechBubbleDirection: 1
+    speechBubbleVerticalOffset: 0
+  obstacles:
+  - objectName: SliderSystem_Board
+    obstaclePrefab: {fileID: 4102745963692793428, guid: 583c6f0f775ae0a4ea78c7dafafcee89, type: 3}
+    obstacleId: SliderSystem_Board
+    sprite: {fileID: 0}
+    sortingOrder: 0
+    hasBoxCollider: 0
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 1, y: 1}
+    position: {x: -1.41, y: 2.46, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    paramOverrides:
+    - childPath: 
+      componentType: SliderTrack
+      componentIndex: 0
+      fieldName: startProgress
+      valueType: 1
+      intValue: 0
+      floatValue: 0.866
+      boolValue: 0
+      stringValue: 
+      vectorValue: {x: 0, y: 0, z: 0}
+      colorValue: {r: 1, g: 1, b: 1, a: 1}
+      objectValue: {fileID: 0}
+    customComponentData:
+    - childPath: 
+      componentType: SliderTrack
+      componentIndex: 0
+      jsonData: '{"pointALocalPosition":{"x":-1.9299999475479127,"y":-0.05999999865889549,"z":0.0},"pointBLocalPosition":{"x":1.909999966621399,"y":0.0,"z":0.0},"hasPayloadTransform":true,"payloadChildName":"board","payloadLocalPosition":{"x":0.0,"y":0.0,"z":0.0},"payloadLocalEulerAngles":{"x":0.0,"y":0.0,"z":37.14500045776367},"payloadLocalScale":{"x":0.30587801337242129,"y":0.24373899400234223,"z":0.20000000298023225}}'
+  - objectName: text_drag
+    obstaclePrefab: {fileID: 0}
+    obstacleId: text_drag
+    sprite: {fileID: 21300000, guid: 03cac88e4d0424c4199f2cf369d9725e, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 0
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 1, y: 1}
+    position: {x: 3.17, y: 0.99, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
+    scale: {x: 1.1, y: 1.1, z: 1}
+    paramOverrides: []
+    customComponentData: []

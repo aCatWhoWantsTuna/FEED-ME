@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AudioDatabase
   m_EditorClassIdentifier: Assembly-CSharp::AudioDatabase
   defaultBgmClip: {fileID: 8300000, guid: 90fac7036ee1f0a4d9fa4f21425e2a02, type: 3}
-  defaultBgmVolume: 0.432
+  defaultBgmVolume: 0.281
   playBgmOnStart: 1
   loopBgm: 1
   endingBgmClip: {fileID: 8300000, guid: b99bc6d7e33da27498a0c6ff2effdd39, type: 3}

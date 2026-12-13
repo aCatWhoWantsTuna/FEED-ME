@@ -1,0 +1,170 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1111111111111111111111111111103, type: 3}
+  m_Name: S.Lv21
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  levelName: S.Lv21
+  levelThumbnail: {fileID: 21300000, guid: 656fd04bbdbc32c4cb44b4719fd649d7, type: 3}
+  prerequisiteLevel: {fileID: 11400000, guid: 17874a2a1f352d242929f902ea28d62e, type: 2}
+  maxPens: 1
+  spawnPointPosition: {x: 0, y: 4.68, z: 0}
+  pipePosition: {x: 0, y: 6.94, z: 0}
+  spawnInterval: 0.9
+  spawnRandomOffset: 0.05
+  candyWaves:
+  - candyPrefab: {fileID: 866460342496990989, guid: 36d6a6f423022da42ac7a8cedf2c4b66, type: 3}
+    amount: 15
+    candyIcon: {fileID: 21300000, guid: dbb8b4d98ca93034da122a2bd7c06ab9, type: 3}
+  monsters:
+  - monsterType: 1
+    targetColorTag: BlueCandy
+    targetAmount: 3
+    groupPosition: {x: -1.16, y: -1.3, z: 0}
+    monsterWorldPosition: {x: -1.16, y: -1.3, z: 0}
+    speechBubbleDirection: 1
+    speechBubbleVerticalOffset: 0
+  - monsterType: 0
+    targetColorTag: RedCandy
+    targetAmount: 3
+    groupPosition: {x: -4.91, y: 0.72, z: 0}
+    monsterWorldPosition: {x: -4.91, y: 0.72, z: 0}
+    speechBubbleDirection: 1
+    speechBubbleVerticalOffset: 0
+  - monsterType: 0
+    targetColorTag: RedCandy
+    targetAmount: 3
+    groupPosition: {x: 1.09, y: -0.21, z: 0}
+    monsterWorldPosition: {x: 1.09, y: -0.21, z: 0}
+    speechBubbleDirection: 0
+    speechBubbleVerticalOffset: 0
+  - monsterType: 1
+    targetColorTag: BlueCandy
+    targetAmount: 6
+    groupPosition: {x: 4.96, y: -3.37, z: 0}
+    monsterWorldPosition: {x: 4.96, y: -3.37, z: 0}
+    speechBubbleDirection: 1
+    speechBubbleVerticalOffset: 0
+  obstacles:
+  - objectName: NotGate
+    obstaclePrefab: {fileID: 2000000000000000001, guid: 6d2b9e47f18a4c53b72e9a4d6c8f1052, type: 3}
+    obstacleId: NotGate
+    sprite: {fileID: 0}
+    sortingOrder: 0
+    hasBoxCollider: 1
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 2.5, y: 0.4}
+    position: {x: -2.6975155, y: -2.1699991, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: PortalPair
+    obstaclePrefab: {fileID: 1000000000000000001, guid: 4e8a7d31c52f4b98a16c3e7d9b2f4a93, type: 3}
+    obstacleId: PortalPair
+    sprite: {fileID: 0}
+    sortingOrder: 0
+    hasBoxCollider: 0
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 1, y: 1}
+    position: {x: -2.6978216, y: 0.68000007, z: 0}
+    eulerAngles: {x: -0, y: -0, z: 90.05694}
+    scale: {x: 1, y: 1, z: 1}
+    paramOverrides: []
+    customComponentData:
+    - childPath: 
+      componentType: PortalPair
+      componentIndex: 0
+      jsonData: '{"portalALocalPosition":{"x":-4.5,"y":0.0,"z":0.0},"portalALocalEulerAngles":{"x":0.0,"y":0.0,"z":0.0},"portalALocalScale":{"x":0.3499999940395355,"y":0.3499999940395355,"z":1.0},"portalBLocalPosition":{"x":3.5299999713897707,"y":0.0,"z":0.0},"portalBLocalEulerAngles":{"x":0.0,"y":0.0,"z":0.0},"portalBLocalScale":{"x":0.3499999940395355,"y":0.3499999940395355,"z":1.0}}'
+  - objectName: board (1)
+    obstaclePrefab: {fileID: 8118201520570603358, guid: 3fd28000eca4c294aa44dc9bfc5c773c, type: 3}
+    obstacleId: platform_no_shadow
+    sprite: {fileID: 21300000, guid: 6dfcdcd6a5915af4d847b2bbce68eadf, type: 3}
+    sortingOrder: 1
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.219795, y: 0.309258}
+    colliderSize: {x: 6.454297, y: 1.263928}
+    position: {x: -1.68, y: -2.8, z: 0}
+    eulerAngles: {x: -0, y: -0, z: 68.034935}
+    scale: {x: 0.24473828, y: 0.24373902, z: 0.2}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: board (2)
+    obstaclePrefab: {fileID: 8118201520570603358, guid: 3fd28000eca4c294aa44dc9bfc5c773c, type: 3}
+    obstacleId: platform_no_shadow
+    sprite: {fileID: 21300000, guid: 6dfcdcd6a5915af4d847b2bbce68eadf, type: 3}
+    sortingOrder: 1
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.219795, y: 0.309258}
+    colliderSize: {x: 6.454297, y: 1.263928}
+    position: {x: -3.68, y: -2.73, z: 0}
+    eulerAngles: {x: -0, y: -0, z: 115.24779}
+    scale: {x: 0.24473831, y: 0.24373905, z: 0.2}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: SliderSystem_Board
+    obstaclePrefab: {fileID: 4102745963692793428, guid: 583c6f0f775ae0a4ea78c7dafafcee89, type: 3}
+    obstacleId: SliderSystem_Board
+    sprite: {fileID: 0}
+    sortingOrder: 0
+    hasBoxCollider: 0
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 1, y: 1}
+    position: {x: -2.59, y: 1, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    paramOverrides:
+    - childPath: 
+      componentType: SliderTrack
+      componentIndex: 0
+      fieldName: startProgress
+      valueType: 1
+      intValue: 0
+      floatValue: 1
+      boolValue: 0
+      stringValue: 
+      vectorValue: {x: 0, y: 0, z: 0}
+      colorValue: {r: 1, g: 1, b: 1, a: 1}
+      objectValue: {fileID: 0}
+    customComponentData:
+    - childPath: 
+      componentType: SliderTrack
+      componentIndex: 0
+      jsonData: '{"pointALocalPosition":{"x":-0.5099999904632568,"y":-0.05999999865889549,"z":0.0},"pointBLocalPosition":{"x":2.299999952316284,"y":0.0,"z":0.0},"hasPayloadTransform":true,"payloadChildName":"board","payloadLocalPosition":{"x":0.0,"y":0.0,"z":0.0},"payloadLocalEulerAngles":{"x":0.0,"y":0.0,"z":37.14500045776367},"payloadLocalScale":{"x":0.30587801337242129,"y":0.24373899400234223,"z":0.20000000298023225}}'
+  - objectName: SliderSystem_Board (1)
+    obstaclePrefab: {fileID: 4102745963692793428, guid: 583c6f0f775ae0a4ea78c7dafafcee89, type: 3}
+    obstacleId: SliderSystem_Board
+    sprite: {fileID: 0}
+    sortingOrder: 0
+    hasBoxCollider: 0
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 1, y: 1}
+    position: {x: -2.59, y: 2.42, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    paramOverrides:
+    - childPath: 
+      componentType: SliderTrack
+      componentIndex: 0
+      fieldName: startProgress
+      valueType: 1
+      intValue: 0
+      floatValue: 1
+      boolValue: 0
+      stringValue: 
+      vectorValue: {x: 0, y: 0, z: 0}
+      colorValue: {r: 1, g: 1, b: 1, a: 1}
+      objectValue: {fileID: 0}
+    customComponentData:
+    - childPath: 
+      componentType: SliderTrack
+      componentIndex: 0
+      jsonData: '{"pointALocalPosition":{"x":-0.33000001311302187,"y":-0.05999999865889549,"z":0.0},"pointBLocalPosition":{"x":3.799999952316284,"y":0.0,"z":0.0},"hasPayloadTransform":true,"payloadChildName":"board","payloadLocalPosition":{"x":0.0,"y":0.0,"z":0.0},"payloadLocalEulerAngles":{"x":0.0,"y":0.0,"z":122.86532592773438},"payloadLocalScale":{"x":0.30587801337242129,"y":0.24373899400234223,"z":0.20000000298023225}}'

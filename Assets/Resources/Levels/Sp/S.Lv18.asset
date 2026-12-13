@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1111111111111111111111111111103, type: 3}
+  m_Name: S.Lv18
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  levelName: S.Lv18
+  levelThumbnail: {fileID: 21300000, guid: 5a24050b9e22ae74d8e7f915736b206c, type: 3}
+  prerequisiteLevel: {fileID: 11400000, guid: d49bf794a70dab249a0cf2c131cd5574, type: 2}
+  maxPens: 1
+  spawnPointPosition: {x: 0, y: 4.68, z: 0}
+  pipePosition: {x: 0, y: 6.94, z: 0}
+  spawnInterval: 0.9
+  spawnRandomOffset: 0.05
+  candyWaves:
+  - candyPrefab: {fileID: 866460342496990989, guid: 57ed0d9f3ec6e9047a6449074b466c6f, type: 3}
+    amount: 4
+    candyIcon: {fileID: 21300000, guid: 6dcdad2bb2895594199e13b6b64c725c, type: 3}
+  - candyPrefab: {fileID: 866460342496990989, guid: 36d6a6f423022da42ac7a8cedf2c4b66, type: 3}
+    amount: 2
+    candyIcon: {fileID: 21300000, guid: dbb8b4d98ca93034da122a2bd7c06ab9, type: 3}
+  monsters:
+  - monsterType: 0
+    targetColorTag: RedCandy
+    targetAmount: 2
+    groupPosition: {x: -3.01, y: -3.29, z: 0}
+    monsterWorldPosition: {x: -3.01, y: -3.29, z: 0}
+    speechBubbleDirection: 0
+    speechBubbleVerticalOffset: 0
+  - monsterType: 0
+    targetColorTag: RedCandy
+    targetAmount: 2
+    groupPosition: {x: 1.68, y: 0.28, z: 0}
+    monsterWorldPosition: {x: 1.68, y: 0.28, z: 0}
+    speechBubbleDirection: 1
+    speechBubbleVerticalOffset: 0
+  - monsterType: 1
+    targetColorTag: BlueCandy
+    targetAmount: 2
+    groupPosition: {x: 3.9, y: 0.3, z: 0}
+    monsterWorldPosition: {x: 3.9, y: 0.3, z: 0}
+    speechBubbleDirection: 0
+    speechBubbleVerticalOffset: 0
+  obstacles:
+  - objectName: PortalPair
+    obstaclePrefab: {fileID: 1000000000000000001, guid: 4e8a7d31c52f4b98a16c3e7d9b2f4a93, type: 3}
+    obstacleId: PortalPair
+    sprite: {fileID: 0}
+    sortingOrder: 0
+    hasBoxCollider: 0
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 1, y: 1}
+    position: {x: 6.34, y: -3.28, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    paramOverrides: []
+    customComponentData:
+    - childPath: 
+      componentType: PortalPair
+      componentIndex: 0
+      jsonData: '{"portalALocalPosition":{"x":-2.3499999046325685,"y":6.679999828338623,"z":0.0},"portalALocalEulerAngles":{"x":0.0,"y":0.0,"z":0.0},"portalALocalScale":{"x":0.3499999940395355,"y":0.3499999940395355,"z":1.0},"portalBLocalPosition":{"x":-10.720000267028809,"y":0.6763402819633484,"z":0.0},"portalBLocalEulerAngles":{"x":0.0,"y":0.0,"z":0.0},"portalBLocalScale":{"x":0.3499999940395355,"y":0.3499999940395355,"z":1.0}}'
+  - objectName: board
+    obstaclePrefab: {fileID: 8118201520570603358, guid: 3fd28000eca4c294aa44dc9bfc5c773c, type: 3}
+    obstacleId: platform_no_shadow
+    sprite: {fileID: 21300000, guid: 6dfcdcd6a5915af4d847b2bbce68eadf, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 1
+    colliderOffset: {x: -0.219795, y: 0.309258}
+    colliderSize: {x: 6.454297, y: 1.263928}
+    position: {x: -0.11, y: -2.35, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 37.145}
+    scale: {x: 0.305878, y: 0.24373901, z: 0.2}
+    paramOverrides: []
+    customComponentData: []

@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1111111111111111111111111111103, type: 3}
+  m_Name: Lv3
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  levelName: Q.Lv3
+  levelThumbnail: {fileID: 21300000, guid: 4b0093bcc937cdf47bf2678e5d786841, type: 3}
+  prerequisiteLevel: {fileID: 11400000, guid: f5bb030ff4046784da0fd1e8c5f75168, type: 2}
+  maxPens: 2
+  spawnPointPosition: {x: 0, y: 4.68, z: 0}
+  pipePosition: {x: 0, y: 6.94, z: 0}
+  spawnInterval: 0.9
+  spawnRandomOffset: 0.05
+  candyWaves:
+  - candyPrefab: {fileID: 866460342496990989, guid: 57ed0d9f3ec6e9047a6449074b466c6f, type: 3}
+    amount: 5
+    candyIcon: {fileID: 21300000, guid: 6dcdad2bb2895594199e13b6b64c725c, type: 3}
+  monsters:
+  - monsterType: 0
+    targetColorTag: RedCandy
+    targetAmount: 3
+    groupPosition: {x: 6.57, y: -3.52, z: 0}
+    monsterWorldPosition: {x: 2.29244, y: -3.19634, z: 0}
+    speechBubbleDirection: 0
+    speechBubbleVerticalOffset: 0
+  - monsterType: 0
+    targetColorTag: RedCandy
+    targetAmount: 2
+    groupPosition: {x: 1.54, y: 0.11, z: 0}
+    monsterWorldPosition: {x: -2.7375603, y: 0.43366003, z: 0}
+    speechBubbleDirection: 1
+    speechBubbleVerticalOffset: 0
+  obstacles: []

@@ -28,7 +28,7 @@ public class PortalPair : MonoBehaviour, ILevelObstacleConfigurable
     public bool isBidirectional = true;
 
     [Tooltip("Object tags allowed to teleport through the portals.")]
-    public string[] candyTags = { "RedCandy", "BlueCandy", "Candy" };
+    public string[] candyTags = { "RedCandy", "BlueCandy" };
 
     [Tooltip("Duration (seconds) to pull and shrink the candy into the entry portal center.")]
     [Min(0.01f)]
@@ -199,7 +199,7 @@ public class PortalPair : MonoBehaviour, ILevelObstacleConfigurable
 
         try
         {
-            // 2. Suck into entry portal center: move position & shrink scale 1 -> 0 over 0.1s (no rotation)
+            // 2. Suck into entry portal center: move position & shrink scale 1 -> 0 over suckDuration (no rotation)
             float pullTime = Mathf.Max(0.01f, suckDuration);
             float elapsed = 0f;
 
@@ -253,7 +253,7 @@ public class PortalPair : MonoBehaviour, ILevelObstacleConfigurable
 
             exitPortal.PlayTeleportPulse();
 
-            // 4. Scale 0 -> 1 over 0.1s simultaneously while normal physics movement is already running
+            // 4. Scale 0 -> 1 over emergeScaleDuration simultaneously while normal physics movement is already running
             float growTime = Mathf.Max(0.01f, emergeScaleDuration);
             elapsed = 0f;
 
@@ -301,8 +301,8 @@ public class PortalPair : MonoBehaviour, ILevelObstacleConfigurable
             string tagName = candyTags[i];
             if (string.IsNullOrEmpty(tagName)) continue;
 
-            if ((colliderObj != null && colliderObj.CompareTag(tagName)) ||
-                (bodyObj != null && bodyObj.CompareTag(tagName)))
+            if ((colliderObj != null && colliderObj.tag == tagName) ||
+                (bodyObj != null && bodyObj.tag == tagName))
             {
                 return true;
             }
