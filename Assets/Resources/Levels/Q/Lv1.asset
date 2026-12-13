@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1111111111111111111111111111103, type: 3}
+  m_Name: Lv1
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  levelName: Q.Lv1
+  levelThumbnail: {fileID: 21300000, guid: fd84b2e7d6ac34445ab3e38aa25a1fad, type: 3}
+  prerequisiteLevel: {fileID: 0}
+  maxPens: 1
+  spawnPointPosition: {x: 0.00782156, y: 4.68, z: 0}
+  pipePosition: {x: 0.00782156, y: 7.17, z: 0}
+  spawnInterval: 0.9
+  spawnRandomOffset: 0.05
+  candyWaves:
+  - candyPrefab: {fileID: 866460342496990989, guid: 57ed0d9f3ec6e9047a6449074b466c6f, type: 3}
+    amount: 3
+    candyIcon: {fileID: 21300000, guid: 6dcdad2bb2895594199e13b6b64c725c, type: 3}
+  monsters:
+  - monsterType: 0
+    targetColorTag: RedCandy
+    targetAmount: 3
+    groupPosition: {x: 1.04, y: -3.4499998, z: 0}
+    monsterWorldPosition: {x: -3.2375603, y: -3.12634, z: 0}
+    speechBubbleDirection: 0
+    speechBubbleVerticalOffset: 0
+  obstacles:
+  - objectName: line
+    obstaclePrefab: {fileID: 0}
+    obstacleId: 1.line
+    sprite: {fileID: 21300000, guid: 0c70b30ff9b6d3243b542504417dce7f, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 0
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 1, y: 1}
+    position: {x: -1.4900002, y: 0.53999996, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: start
+    obstaclePrefab: {fileID: 0}
+    obstacleId: 1.playpause
+    sprite: {fileID: 21300000, guid: fd8b0195103eab747a3165b7943bcfb8, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 0
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 1, y: 1}
+    position: {x: 5.1173644, y: 3.0767598, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    paramOverrides: []
+    customComponentData: []
+  - objectName: text_draw
+    obstaclePrefab: {fileID: 0}
+    obstacleId: 1.draw
+    sprite: {fileID: 21300000, guid: cace293573ae6134385a95eb2d5f3b3f, type: 3}
+    sortingOrder: 0
+    hasBoxCollider: 0
+    colliderOffset: {x: 0, y: 0}
+    colliderSize: {x: 1, y: 1}
+    position: {x: -1.763922, y: 0.5917357, z: 0}
+    eulerAngles: {x: -0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    paramOverrides: []
+    customComponentData: []

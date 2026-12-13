@@ -12,25 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1111111111111111111111111111104, type: 3}
   m_Name: LevelDatabase
   m_EditorClassIdentifier: Assembly-CSharp::LevelDatabase
+  activeLevelFolder: Q
+  autoAssignPrerequisites: 1
   levels:
-  - {fileID: 11400000, guid: d4b095e89753fe84ab093193dcc8456b, type: 2}
-  - {fileID: 11400000, guid: a1111111111111111111111111111302, type: 2}
-  - {fileID: 11400000, guid: a1111111111111111111111111111303, type: 2}
-  - {fileID: 11400000, guid: a1111111111111111111111111111304, type: 2}
-  - {fileID: 11400000, guid: a1111111111111111111111111111305, type: 2}
-  - {fileID: 11400000, guid: a1111111111111111111111111111306, type: 2}
-  - {fileID: 11400000, guid: a1111111111111111111111111111307, type: 2}
-  - {fileID: 11400000, guid: 046bac88c9a1dbf49b95d141834795bf, type: 2}
-  - {fileID: 11400000, guid: 84f2b03891315b74e945c914cd2eee96, type: 2}
-  - {fileID: 11400000, guid: b2e0d4f5b43db384cb83b4d485919ec0, type: 2}
-  - {fileID: 11400000, guid: fda6e991b9b26e6428b002606ab93e7c, type: 2}
-  - {fileID: 11400000, guid: 545e6174102fd8f44b88f993e8886872, type: 2}
-  - {fileID: 11400000, guid: ef4f6476e7ad01540b226d9328fba012, type: 2}
-  - {fileID: 11400000, guid: 3dbded0b3989b1b44a3c4d8aabdcf09e, type: 2}
-  - {fileID: 11400000, guid: fb315569c65e1b949b169b4493aa3873, type: 2}
-  - {fileID: 11400000, guid: 476bb32b9c125874aace13b8004519ef, type: 2}
-  - {fileID: 11400000, guid: 2be093e1879a8ab4e8515b856a3bea36, type: 2}
-  - {fileID: 11400000, guid: 56d84df2c6c14054c8e89dfeb64dfee4, type: 2}
+  - {fileID: 11400000, guid: b4822df86cc90da4a94aa3e8481c42b9, type: 2}
+  - {fileID: 11400000, guid: 193b42ab21704cc4daf9c6af3373496b, type: 2}
+  - {fileID: 11400000, guid: 291aeffefe57497449782ede170e62d5, type: 2}
+  - {fileID: 11400000, guid: b3308499310e38f458bae456aae63dbd, type: 2}
+  - {fileID: 11400000, guid: 93df69a9e9c38ea4ea73742b00483cc1, type: 2}
+  - {fileID: 11400000, guid: c3632c5e4badee34792f3ee10633bc42, type: 2}
+  - {fileID: 11400000, guid: dad10bc9173205c41bb4731e66e771aa, type: 2}
+  - {fileID: 11400000, guid: 44a2512e6b64fa547b4855e1ff9e3f78, type: 2}
+  - {fileID: 11400000, guid: 8af267837858a154797adc772fe24b12, type: 2}
+  - {fileID: 11400000, guid: cde10f16da78c774e955988a55c43bdd, type: 2}
   pinkMonsterGroupPrefab: {fileID: 2138337706, guid: a1111111111111111111111111111101, type: 3}
   blueMonsterGroupPrefab: {fileID: 455610364, guid: a1111111111111111111111111111102, type: 3}
   pinkCandyPrefab: {fileID: 866460342496990989, guid: 57ed0d9f3ec6e9047a6449074b466c6f, type: 3}
@@ -44,7 +38,5 @@ MonoBehaviour:
   - {fileID: 8118201520570603358, guid: 3fd28000eca4c294aa44dc9bfc5c773c, type: 3}
   - {fileID: 2021080648473953450, guid: 9cfc2aa79528c9c4e92d45555c181467, type: 3}
   - {fileID: 4102745963692793428, guid: 583c6f0f775ae0a4ea78c7dafafcee89, type: 3}
-  - {fileID: 0}
-  - {fileID: 6481321626753559465, guid: 1d11cd283bf075d438eb9ebe608654cd, type: 3}
   - {fileID: 1000000000000000001, guid: 4e8a7d31c52f4b98a16c3e7d9b2f4a93, type: 3}
   - {fileID: 2000000000000000001, guid: 6d2b9e47f18a4c53b72e9a4d6c8f1052, type: 3}

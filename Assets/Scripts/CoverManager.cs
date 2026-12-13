@@ -1,13 +1,12 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
 /// <summary>
-/// Manages the Main Menu in Level_0, including:
-/// 1. Main Title Screen (Play button -> Level Select, Dress-Up button -> Dress-Up Panel)
-/// 2. Level Select Panel (3x3 level grid, right-side level reward info card, and PLAY button)
-/// 3. Dress-Up Panel (placeholder UI with currency counter, character preview, and item grid)
+/// Manages the Main Menu in the Menu scene, including:
+/// 1. Main Title Screen (Play button -> Level Select, Dress-Up button -> Dress-Up Panel, Replay Ending button)
+/// 2. Level Select Panel (delegated to LevelSelectUI)
+/// 3. Dress-Up Panel (delegated to DressUpShopUI)
 /// </summary>
 public class CoverUIManager : MonoBehaviour
 {
@@ -47,8 +46,6 @@ public class CoverUIManager : MonoBehaviour
     public TextMeshProUGUI selectedLevelTitleText;
     public Image availRewardIcon;
     public TextMeshProUGUI availRewardText;
-    public Image getRewardIcon;
-    public TextMeshProUGUI getRewardText;
     public Button confirmPlayButton;
     public Button nextPageButton;
 
@@ -96,16 +93,7 @@ public class CoverUIManager : MonoBehaviour
             titleStartPos = titleRect.anchoredPosition;
         }
 
-        // If sub-panels have not been generated in the Editor yet, build them at runtime
-        if (levelSelectPanel == null || dressUpPanel == null)
-        {
-            Sprite defaultRewardIcon = LevelDatabase.Instance != null ? LevelDatabase.Instance.pinkCandyIcon : null;
-            BuildOrBindMainMenuUI(rewardIconSprite: defaultRewardIcon);
-        }
-        else
-        {
-            BindButtonEvents();
-        }
+        BindButtonEvents();
 
         if (LevelController.OpenLevelSelectOnLoad)
         {
@@ -128,7 +116,7 @@ public class CoverUIManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Disables legacy tutorial gameplay objects in Level_0 so Level_0 acts as a dedicated Main Menu scene.
+    /// Disables legacy tutorial gameplay objects in Level_0 so Menu acts as a dedicated Main Menu scene.
     /// </summary>
     public void DisableGameplayObjectsInMainMenuScene()
     {
@@ -160,7 +148,7 @@ public class CoverUIManager : MonoBehaviour
         if (coverUIRoot != null && coverUIRoot.transform.parent != null)
         {
             Transform canvasTransform = coverUIRoot.transform.parent;
-            string[] hudElementsToHide = { "Pen1", "Pen2", "Play_Pause", "Reset", "PreviewPanel" };
+            string[] hudElementsToHide = { "Pen1", "Pen2", "PenContainer", "Play_Pause", "Reset", "PreviewPanel" };
             foreach (string hudName in hudElementsToHide)
             {
                 Transform child = canvasTransform.Find(hudName);
@@ -356,7 +344,7 @@ public class CoverUIManager : MonoBehaviour
     }
 
     // =====================================================================
-    // Level Selection & Info Card Logic
+    // Level Selection & Info Card Fallback Logic
     // =====================================================================
 
     public void OnLevelSlotClicked(int slotIndex)
@@ -365,11 +353,16 @@ public class CoverUIManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Highlights the chosen level slot in the 3x3 grid and populates the right-side info card.
-    /// Checks prerequisite level unlock conditions for each slot.
+    /// Selects a level slot (delegates to LevelSelectUI when present).
     /// </summary>
     public void SelectLevelSlot(int slotIndex)
     {
+        if (levelSelectUI != null)
+        {
+            levelSelectUI.SelectLevelByIndex(slotIndex);
+            return;
+        }
+
         selectedLevelIndex = Mathf.Clamp(slotIndex, 0, 8);
         LevelDatabase db = LevelDatabase.Instance;
         int totalDefinedLevels = (db != null && db.levels != null) ? db.levels.Count : 0;
@@ -409,16 +402,10 @@ public class CoverUIManager : MonoBehaviour
         }
 
         int availReward = exists ? PlayerProgressManager.GetAvailableReward(selectedData) : 0;
-        int earnedReward = exists ? PlayerProgressManager.GetEarnedReward(selectedData) : 0;
 
         if (availRewardText != null)
         {
             availRewardText.text = exists ? $"AVAIL:      x {availReward}" : "AVAIL:      x -";
-        }
-
-        if (getRewardText != null)
-        {
-            getRewardText.text = exists ? $"GET:        x {earnedReward}" : "GET:        x -";
         }
 
         if (confirmPlayButton != null)
@@ -432,517 +419,17 @@ public class CoverUIManager : MonoBehaviour
     /// </summary>
     public void OnConfirmPlayClicked()
     {
+        if (levelSelectUI != null)
+        {
+            levelSelectUI.OnConfirmPlayClicked();
+            return;
+        }
+
         LevelDatabase db = LevelDatabase.Instance;
         LevelData selectedData = db != null ? db.GetLevelByIndex(selectedLevelIndex) : null;
         if (selectedData != null && PlayerProgressManager.IsLevelUnlocked(selectedData))
         {
             LevelController.LoadLevelByIndex(selectedLevelIndex);
         }
-    }
-
-    // =====================================================================
-    // Hierarchy Construction Helper (Used by Editor Builder & Runtime Fallback)
-    // =====================================================================
-
-    /// <summary>
-    /// Constructs or re-binds the MainMenuPanel, LevelSelectPanel, and DressUpPanel inside coverUIRoot.
-    /// </summary>
-    public void BuildOrBindMainMenuUI(
-        Sprite frameSprite = null,
-        Sprite boardSprite = null,
-        Sprite startBtnSprite = null,
-        Sprite monsterCoverSprite = null,
-        Sprite arrowSprite = null,
-        Sprite resetSprite = null,
-        Sprite rewardIconSprite = null)
-    {
-        if (coverUIRoot == null)
-        {
-            Debug.LogError("[CoverUIManager] coverUIRoot is not assigned!");
-            return;
-        }
-
-        RectTransform rootRect = coverUIRoot.GetComponent<RectTransform>();
-        rootRect.anchorMin = Vector2.zero;
-        rootRect.anchorMax = Vector2.one;
-        rootRect.anchoredPosition = Vector2.zero;
-        rootRect.sizeDelta = Vector2.zero;
-
-        // Ensure a solid background behind all panels inside CoverUI
-        Transform existingBg = coverUIRoot.transform.Find("Background");
-        Image rootBgImg = coverUIRoot.GetComponent<Image>();
-        if (rootBgImg == null)
-        {
-            rootBgImg = coverUIRoot.AddComponent<Image>();
-        }
-        rootBgImg.color = new Color(0.97f, 0.96f, 0.92f, 1f);
-
-        // Extract sprites from existing children if not explicitly passed
-        if (existingBg != null && monsterCoverSprite == null)
-        {
-            Image bgImg = existingBg.GetComponent<Image>();
-            if (bgImg != null) monsterCoverSprite = bgImg.sprite;
-        }
-
-        Transform existingStart = coverUIRoot.transform.Find("StartBottom");
-        if (existingStart != null && startBtnSprite == null)
-        {
-            Image stImg = existingStart.GetComponent<Image>();
-            if (stImg != null) startBtnSprite = stImg.sprite;
-        }
-
-        // -----------------------------------------------------------------
-        // 1. MainMenuPanel (Title, Monster Preview, Button A: Play, Button B: DressUp)
-        // -----------------------------------------------------------------
-        Transform mainPanelTrans = coverUIRoot.transform.Find("MainMenuPanel");
-        if (mainPanelTrans == null)
-        {
-            mainMenuPanel = CreateStretchPanel("MainMenuPanel", coverUIRoot.transform);
-        }
-        else
-        {
-            mainMenuPanel = mainPanelTrans.gameObject;
-        }
-
-        // Move existing Background, Title, and StartBottom into MainMenuPanel if they are still directly under CoverUI
-        if (existingBg != null && existingBg.parent == coverUIRoot.transform)
-        {
-            existingBg.SetParent(mainMenuPanel.transform, true);
-        }
-        Transform existingTitle = coverUIRoot.transform.Find("Title");
-        if (existingTitle != null && existingTitle.parent == coverUIRoot.transform)
-        {
-            existingTitle.SetParent(mainMenuPanel.transform, true);
-            titleRect = existingTitle.GetComponent<RectTransform>();
-        }
-        if (existingStart != null && existingStart.parent == coverUIRoot.transform)
-        {
-            existingStart.SetParent(mainMenuPanel.transform, true);
-        }
-
-        // Locate StartBottom (Button A - Play) inside MainMenuPanel
-        Transform playBtnTrans = mainMenuPanel.transform.Find("StartBottom");
-        if (playBtnTrans != null)
-        {
-            RectTransform playRt = playBtnTrans.GetComponent<RectTransform>();
-            playRt.anchoredPosition = new Vector2(120f, -260f);
-            openLevelSelectButton = playBtnTrans.GetComponent<Button>();
-        }
-
-        // Create or locate Button B (DressUpButton) to the left of Play button
-        Transform dressBtnTrans = mainMenuPanel.transform.Find("DressUpButton");
-        if (dressBtnTrans == null)
-        {
-            GameObject dressBtnObj = CreateButtonObject(
-                "DressUpButton",
-                mainMenuPanel.transform,
-                new Vector2(-180f, -260f),
-                new Vector2(150f, 120f),
-                frameSprite,
-                "DRESS\nUP",
-                26f);
-            openDressUpButton = dressBtnObj.GetComponent<Button>();
-        }
-        else
-        {
-            openDressUpButton = dressBtnTrans.GetComponent<Button>();
-        }
-
-        // -----------------------------------------------------------------
-        // 2. LevelSelectPanel (Back Button, 3x3 Grid, Right Info Card + PLAY)
-        // -----------------------------------------------------------------
-        Transform levelPanelTrans = coverUIRoot.transform.Find("LevelSelectPanel");
-        if (levelPanelTrans != null)
-        {
-            DestroyImmediateOrRuntime(levelPanelTrans.gameObject);
-        }
-
-        levelSelectPanel = CreateStretchPanel("LevelSelectPanel", coverUIRoot.transform);
-        Image levelSelectBg = levelSelectPanel.AddComponent<Image>();
-        levelSelectBg.color = new Color(0.96f, 0.95f, 0.90f, 1f);
-
-        // Top-Left Back Button (<-)
-        GameObject lvlBackObj = CreateButtonObject(
-            "BackButton",
-            levelSelectPanel.transform,
-            new Vector2(-780f, 420f),
-            new Vector2(120f, 100f),
-            frameSprite,
-            "<-",
-            44f);
-        levelSelectBackButton = lvlBackObj.GetComponent<Button>();
-
-        // 3x3 Level Grid Container (Left / Center)
-        GameObject gridObj = new GameObject("LevelGridContainer", typeof(RectTransform), typeof(GridLayoutGroup));
-        gridObj.transform.SetParent(levelSelectPanel.transform, false);
-        RectTransform gridRt = gridObj.GetComponent<RectTransform>();
-        gridRt.anchoredPosition = new Vector2(-240f, -20f);
-        gridRt.sizeDelta = new Vector2(760f, 760f);
-
-        GridLayoutGroup grid = gridObj.GetComponent<GridLayoutGroup>();
-        grid.cellSize = new Vector2(210f, 210f);
-        grid.spacing = new Vector2(45f, 45f);
-        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        grid.constraintCount = 3;
-        grid.childAlignment = TextAnchor.MiddleCenter;
-
-        levelSlotButtons = new Button[9];
-        levelSlotBackgrounds = new Image[9];
-        levelSlotLabels = new TextMeshProUGUI[9];
-
-        for (int i = 0; i < 9; i++)
-        {
-            GameObject slotObj = CreateButtonObject(
-                $"LevelSlot_{i + 1}",
-                gridObj.transform,
-                Vector2.zero,
-                new Vector2(210f, 210f),
-                frameSprite,
-                (i + 1).ToString(),
-                64f);
-
-            levelSlotButtons[i] = slotObj.GetComponent<Button>();
-            levelSlotBackgrounds[i] = slotObj.GetComponent<Image>();
-            levelSlotLabels[i] = slotObj.GetComponentInChildren<TextMeshProUGUI>();
-        }
-
-        // Right Info Card
-        GameObject infoCardObj = new GameObject("LevelInfoCard", typeof(RectTransform), typeof(Image));
-        infoCardObj.transform.SetParent(levelSelectPanel.transform, false);
-        RectTransform infoCardRt = infoCardObj.GetComponent<RectTransform>();
-        infoCardRt.anchoredPosition = new Vector2(470f, -20f);
-        infoCardRt.sizeDelta = new Vector2(520f, 760f);
-        Image infoCardImg = infoCardObj.GetComponent<Image>();
-        if (boardSprite != null)
-        {
-            infoCardImg.sprite = boardSprite;
-            infoCardImg.type = Image.Type.Simple;
-        }
-        infoCardImg.color = Color.white;
-
-        // Selected Level Title inside Info Card
-        selectedLevelTitleText = CreateTextObject(
-            "SelectedLevelTitle",
-            infoCardObj.transform,
-            new Vector2(0f, 300f),
-            new Vector2(440f, 60f),
-            "LEVEL 1",
-            40f,
-            TextAlignmentOptions.Center);
-
-        // Monster Preview inside Info Card
-        GameObject previewMonsterObj = new GameObject("MonsterPreview", typeof(RectTransform), typeof(Image));
-        previewMonsterObj.transform.SetParent(infoCardObj.transform, false);
-        RectTransform pmRt = previewMonsterObj.GetComponent<RectTransform>();
-        pmRt.anchoredPosition = new Vector2(0f, 110f);
-        pmRt.sizeDelta = new Vector2(420f, 260f);
-        infoMonsterPreview = previewMonsterObj.GetComponent<Image>();
-        infoMonsterPreview.sprite = monsterCoverSprite;
-        infoMonsterPreview.preserveAspect = true;
-
-        // AVAIL and GET Reward Texts + Icons
-        availRewardText = CreateTextObject(
-            "AvailRewardText",
-            infoCardObj.transform,
-            new Vector2(0f, -45f),
-            new Vector2(420f, 65f),
-            "AVAIL:      x 7",
-            36f,
-            TextAlignmentOptions.Center);
-
-        availRewardIcon = CreateIconObject(
-            "AvailRewardIcon",
-            availRewardText.transform,
-            new Vector2(20f, 0f),
-            new Vector2(48f, 48f),
-            rewardIconSprite);
-
-        getRewardText = CreateTextObject(
-            "GetRewardText",
-            infoCardObj.transform,
-            new Vector2(0f, -115f),
-            new Vector2(420f, 65f),
-            "GET:        x 0",
-            36f,
-            TextAlignmentOptions.Center);
-
-        getRewardIcon = CreateIconObject(
-            "GetRewardIcon",
-            getRewardText.transform,
-            new Vector2(20f, 0f),
-            new Vector2(48f, 48f),
-            rewardIconSprite);
-
-        // Confirm PLAY Button inside Info Card
-        GameObject confirmPlayObj = CreateButtonObject(
-            "ConfirmPlayButton",
-            infoCardObj.transform,
-            new Vector2(0f, -250f),
-            startBtnSprite != null ? new Vector2(360f, 360f) : new Vector2(340f, 110f),
-            startBtnSprite != null ? startBtnSprite : frameSprite,
-            startBtnSprite != null ? "" : "PLAY",
-            46f);
-        confirmPlayButton = confirmPlayObj.GetComponent<Button>();
-
-        // Next Page Arrow Button on the far right (>)
-        GameObject nextPageObj = CreateButtonObject(
-            "NextPageButton",
-            levelSelectPanel.transform,
-            new Vector2(830f, -20f),
-            new Vector2(90f, 120f),
-            arrowSprite != null ? arrowSprite : frameSprite,
-            arrowSprite != null ? "" : ">",
-            44f);
-        if (arrowSprite != null)
-        {
-            nextPageObj.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-        }
-        nextPageButton = nextPageObj.GetComponent<Button>();
-
-        // -----------------------------------------------------------------
-        // 3. DressUpPanel (Back Button, Currency Box, Left Preview + Save/Reset, Right Grid)
-        // -----------------------------------------------------------------
-        Transform dressPanelTrans = coverUIRoot.transform.Find("DressUpPanel");
-        if (dressPanelTrans != null)
-        {
-            DestroyImmediateOrRuntime(dressPanelTrans.gameObject);
-        }
-
-        dressUpPanel = CreateStretchPanel("DressUpPanel", coverUIRoot.transform);
-        Image dressUpBg = dressUpPanel.AddComponent<Image>();
-        dressUpBg.color = new Color(0.96f, 0.95f, 0.90f, 1f);
-
-        // Top-Left Back Button (<-)
-        GameObject dressBackObj = CreateButtonObject(
-            "BackButton",
-            dressUpPanel.transform,
-            new Vector2(-780f, 420f),
-            new Vector2(120f, 100f),
-            frameSprite,
-            "<-",
-            44f);
-        dressUpBackButton = dressBackObj.GetComponent<Button>();
-
-        // Top-Right Currency Box (Icon + Amount)
-        GameObject currencyBoxObj = new GameObject("CurrencyBox", typeof(RectTransform), typeof(Image));
-        currencyBoxObj.transform.SetParent(dressUpPanel.transform, false);
-        RectTransform cbRt = currencyBoxObj.GetComponent<RectTransform>();
-        cbRt.anchoredPosition = new Vector2(620f, 420f);
-        cbRt.sizeDelta = new Vector2(340f, 95f);
-        Image cbImg = currencyBoxObj.GetComponent<Image>();
-        if (frameSprite != null) cbImg.sprite = frameSprite;
-
-        dressUpCurrencyIcon = CreateIconObject(
-            "CurrencyIcon",
-            currencyBoxObj.transform,
-            new Vector2(-95f, 0f),
-            new Vector2(56f, 56f),
-            rewardIconSprite);
-
-        dressUpCurrencyText = CreateTextObject(
-            "CurrencyAmountText",
-            currencyBoxObj.transform,
-            new Vector2(35f, 0f),
-            new Vector2(200f, 80f),
-            "0",
-            44f,
-            TextAlignmentOptions.Center);
-
-        // Left Character Preview Frame
-        GameObject charBoxObj = new GameObject("CharacterPreviewBox", typeof(RectTransform), typeof(Image));
-        charBoxObj.transform.SetParent(dressUpPanel.transform, false);
-        RectTransform charBoxRt = charBoxObj.GetComponent<RectTransform>();
-        charBoxRt.anchoredPosition = new Vector2(-430f, 20f);
-        charBoxRt.sizeDelta = new Vector2(720f, 620f);
-        Image charBoxImg = charBoxObj.GetComponent<Image>();
-        if (boardSprite != null) charBoxImg.sprite = boardSprite;
-
-        GameObject charMonsterImgObj = new GameObject("MonstersPreview", typeof(RectTransform), typeof(Image));
-        charMonsterImgObj.transform.SetParent(charBoxObj.transform, false);
-        RectTransform cmRt = charMonsterImgObj.GetComponent<RectTransform>();
-        cmRt.anchoredPosition = Vector2.zero;
-        cmRt.sizeDelta = new Vector2(640f, 440f);
-        Image cmImg = charMonsterImgObj.GetComponent<Image>();
-        cmImg.sprite = monsterCoverSprite;
-        cmImg.preserveAspect = true;
-
-        // Bottom-Left Reset & Save Buttons
-        GameObject resetBtnObj = CreateButtonObject(
-            "ResetOutfitButton",
-            dressUpPanel.transform,
-            new Vector2(-630f, -380f),
-            new Vector2(280f, 110f),
-            resetSprite != null ? resetSprite : frameSprite,
-            resetSprite != null ? "" : "RESET",
-            36f);
-        dressUpResetButton = resetBtnObj.GetComponent<Button>();
-
-        GameObject saveBtnObj = CreateButtonObject(
-            "SaveOutfitButton",
-            dressUpPanel.transform,
-            new Vector2(-240f, -380f),
-            new Vector2(420f, 110f),
-            frameSprite,
-            "SAVE",
-            42f);
-        dressUpSaveButton = saveBtnObj.GetComponent<Button>();
-
-        // Right Outfit Grid Placeholder (2 rows x 4 columns)
-        GameObject shopGridObj = new GameObject("ShopItemsGrid", typeof(RectTransform), typeof(GridLayoutGroup));
-        shopGridObj.transform.SetParent(dressUpPanel.transform, false);
-        RectTransform sgRt = shopGridObj.GetComponent<RectTransform>();
-        sgRt.anchoredPosition = new Vector2(400f, 40f);
-        sgRt.sizeDelta = new Vector2(820f, 540f);
-
-        GridLayoutGroup sg = shopGridObj.GetComponent<GridLayoutGroup>();
-        sg.cellSize = new Vector2(175f, 220f);
-        sg.spacing = new Vector2(25f, 35f);
-        sg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        sg.constraintCount = 4;
-        sg.childAlignment = TextAnchor.MiddleCenter;
-
-        int[] samplePrices = { 0, 30, 30, 45, 0, 60, 0, 35 };
-        for (int i = 0; i < 8; i++)
-        {
-            string priceLabel = samplePrices[i] == 0 ? "GET" : $"x {samplePrices[i]}";
-            CreateButtonObject(
-                $"OutfitSlot_{i + 1}",
-                shopGridObj.transform,
-                Vector2.zero,
-                new Vector2(175f, 220f),
-                frameSprite,
-                $"ITEM {i + 1}\n({priceLabel})",
-                24f);
-        }
-
-        // Bottom Category Tabs (4 tabs)
-        GameObject tabsObj = new GameObject("CategoryTabs", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-        tabsObj.transform.SetParent(dressUpPanel.transform, false);
-        RectTransform tabsRt = tabsObj.GetComponent<RectTransform>();
-        tabsRt.anchoredPosition = new Vector2(380f, -380f);
-        tabsRt.sizeDelta = new Vector2(760f, 100f);
-        HorizontalLayoutGroup hlg = tabsObj.GetComponent<HorizontalLayoutGroup>();
-        hlg.spacing = 24f;
-        hlg.childAlignment = TextAnchor.MiddleCenter;
-        hlg.childControlWidth = true;
-        hlg.childControlHeight = true;
-
-        for (int t = 0; t < 4; t++)
-        {
-            CreateButtonObject(
-                $"CategoryTab_{t + 1}",
-                tabsObj.transform,
-                Vector2.zero,
-                new Vector2(160f, 90f),
-                frameSprite,
-                $"TAB {t + 1}",
-                26f);
-        }
-
-        BindButtonEvents();
-        ShowMainMenuPanel();
-    }
-
-    private static GameObject CreateStretchPanel(string name, Transform parent)
-    {
-        GameObject panel = new GameObject(name, typeof(RectTransform));
-        panel.transform.SetParent(parent, false);
-        RectTransform rt = panel.GetComponent<RectTransform>();
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.one;
-        rt.anchoredPosition = Vector2.zero;
-        rt.sizeDelta = Vector2.zero;
-        return panel;
-    }
-
-    private static Image CreateIconObject(
-        string name,
-        Transform parent,
-        Vector2 anchoredPos,
-        Vector2 size,
-        Sprite iconSprite)
-    {
-        GameObject iconObj = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        iconObj.transform.SetParent(parent, false);
-
-        RectTransform rt = iconObj.GetComponent<RectTransform>();
-        rt.anchoredPosition = anchoredPos;
-        rt.sizeDelta = size;
-
-        Image img = iconObj.GetComponent<Image>();
-        img.sprite = iconSprite;
-        img.preserveAspect = true;
-        img.raycastTarget = false;
-        return img;
-    }
-
-    private static GameObject CreateButtonObject(
-        string name,
-        Transform parent,
-        Vector2 anchoredPos,
-        Vector2 size,
-        Sprite bgSprite,
-        string labelText,
-        float fontSize)
-    {
-        GameObject btnObj = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(UIButtonSound));
-        btnObj.transform.SetParent(parent, false);
-
-        RectTransform rt = btnObj.GetComponent<RectTransform>();
-        rt.anchoredPosition = anchoredPos;
-        rt.sizeDelta = size;
-
-        Image img = btnObj.GetComponent<Image>();
-        if (bgSprite != null)
-        {
-            img.sprite = bgSprite;
-            img.preserveAspect = false;
-        }
-        img.color = Color.white;
-
-        if (!string.IsNullOrEmpty(labelText))
-        {
-            CreateTextObject("Label", btnObj.transform, Vector2.zero, size, labelText, fontSize, TextAlignmentOptions.Center);
-        }
-
-        return btnObj;
-    }
-
-    private static TextMeshProUGUI CreateTextObject(
-        string name,
-        Transform parent,
-        Vector2 anchoredPos,
-        Vector2 size,
-        string text,
-        float fontSize,
-        TextAlignmentOptions alignment)
-    {
-        GameObject txtObj = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-        txtObj.transform.SetParent(parent, false);
-
-        RectTransform rt = txtObj.GetComponent<RectTransform>();
-        rt.anchoredPosition = anchoredPos;
-        rt.sizeDelta = size;
-
-        TextMeshProUGUI tmp = txtObj.GetComponent<TextMeshProUGUI>();
-        tmp.text = text;
-        tmp.fontSize = fontSize;
-        tmp.color = new Color(0.22f, 0.20f, 0.18f, 1f);
-        tmp.alignment = alignment;
-        tmp.raycastTarget = false;
-        return tmp;
-    }
-
-    private static void DestroyImmediateOrRuntime(GameObject obj)
-    {
-        if (obj == null) return;
-#if UNITY_EDITOR
-        if (!Application.isPlaying)
-        {
-            DestroyImmediate(obj);
-            return;
-        }
-#endif
-        Destroy(obj);
     }
 }

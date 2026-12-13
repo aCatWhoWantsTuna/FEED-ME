@@ -8,9 +8,36 @@ public class DrawManager : MonoBehaviour
 {
     public GameObject linePrefab;
 
-    [Header("-- Pen UI Setting --")]
-    public Image[] penImages;
+    [Header("-- Pen Settings --")]
+    [Min(0)]
+    [Tooltip("Total number of pen strokes available in this level (single source of truth).")]
+    public int maxPens = 2;
+
+    [Tooltip("UI parent container (with HorizontalLayoutGroup) where pen icons are generated dynamically.")]
+    public Transform penContainer;
+
+    [Tooltip("Sprite displayed for an unused pen.")]
+    public Sprite unusedPenSprite;
+
+    [Tooltip("Sprite displayed after a pen stroke is consumed.")]
     public Sprite usedPenSprite;
+
+    [Tooltip("Preferred width and height of each dynamically created pen icon.")]
+    public Vector2 penIconSize = new Vector2(130f, 240f);
+
+    [Header("-- Custom Pen Positions (Inside PenContainer) --")]
+    [Tooltip("If true, uses exact custom anchoredPositions for 1-pen and 2-pen layouts (disables HorizontalLayoutGroup for 1 or 2 pens).")]
+    public bool useCustomPenPositions = true;
+
+    [Tooltip("Anchored position of PenSlot_1 inside PenContainer when maxPens == 1.")]
+    public Vector2 onePenPosition = Vector2.zero;
+
+    [Tooltip("Anchored positions of PenSlot_1 and PenSlot_2 inside PenContainer when maxPens == 2.")]
+    public Vector2[] twoPenPositions = new Vector2[]
+    {
+        new Vector2(-51f, 0f),
+        new Vector2(51f, 0f)
+    };
 
     [Header("-- Custom Pen Cursor --")]
     public GameObject customPenCursor;
@@ -23,9 +50,8 @@ public class DrawManager : MonoBehaviour
     [Tooltip("Normalized viewport rect (x, y, width, height) matching the interior of frame.png.")]
     public Rect playAreaViewportRect = new Rect(0.152f, 0.024f, 0.817f, 0.956f);
 
-    private int activePenCapacity;
+    private readonly List<Image> spawnedPenIcons = new List<Image>();
     private int pensLeft;
-    private Sprite[] originalPenSprites;
     private GameObject currentLine;
     private LineRenderer lineRenderer;
     private EdgeCollider2D edgeCollider;
@@ -33,16 +59,21 @@ public class DrawManager : MonoBehaviour
     private bool hasStartedDrawingThisStroke = false;
     private bool isInitialized = false;
 
-    void Awake()
-    {
-        CacheOriginalPenSprites();
-    }
+    /// <summary>
+    /// Total pen strokes configured for this level.
+    /// </summary>
+    public int MaxPens => Mathf.Max(0, maxPens);
+
+    /// <summary>
+    /// Remaining pen strokes in the current attempt.
+    /// </summary>
+    public int PensLeft => pensLeft;
 
     void Start()
     {
         if (!isInitialized)
         {
-            SetMaxPens(GetActivePenCapacity());
+            SetMaxPens(MaxPens);
         }
 
         if (customPenCursor != null)
@@ -61,62 +92,159 @@ public class DrawManager : MonoBehaviour
         Cursor.visible = true;
     }
 
-    private void CacheOriginalPenSprites()
-    {
-        if (originalPenSprites != null || penImages == null) return;
-        originalPenSprites = new Sprite[penImages.Length];
-        for (int i = 0; i < penImages.Length; i++)
-        {
-            if (penImages[i] != null)
-            {
-                originalPenSprites[i] = penImages[i].sprite;
-            }
-        }
-    }
-
     /// <summary>
-    /// Returns the number of active pen slots configured in the scene.
-    /// </summary>
-    public int GetActivePenCapacity()
-    {
-        if (activePenCapacity > 0) return activePenCapacity;
-        if (penImages == null) return 0;
-
-        int activeCount = 0;
-        for (int i = 0; i < penImages.Length; i++)
-        {
-            if (penImages[i] != null && penImages[i].gameObject.activeSelf)
-            {
-                activeCount++;
-            }
-        }
-        return activeCount > 0 ? activeCount : penImages.Length;
-    }
-
-    /// <summary>
-    /// Configures the maximum number of pens available for the current level and updates the UI icons.
+    /// Sets the level's pen count and rebuilds the dynamic pen UI icons inside penContainer.
     /// </summary>
     public void SetMaxPens(int maxPensCount)
     {
-        CacheOriginalPenSprites();
-        int maxPossible = penImages != null ? penImages.Length : 0;
-        activePenCapacity = Mathf.Clamp(maxPensCount, 0, maxPossible);
-        pensLeft = activePenCapacity;
+        maxPens = Mathf.Max(0, maxPensCount);
+        pensLeft = maxPens;
         isInitialized = true;
 
-        if (penImages != null)
+        RebuildPenUI();
+    }
+
+    /// <summary>
+    /// Synchronizes the child pen icon Images under penContainer to match maxPens.
+    /// Safe to call in both Edit Mode and Play Mode.
+    /// </summary>
+    public void RebuildPenUI()
+    {
+        spawnedPenIcons.Clear();
+        if (penContainer == null) return;
+
+        int targetCount = MaxPens;
+
+        // Collect existing child pen slots
+        List<Image> existingSlots = new List<Image>();
+        for (int i = 0; i < penContainer.childCount; i++)
         {
-            for (int i = 0; i < penImages.Length; i++)
+            Transform child = penContainer.GetChild(i);
+            if (child == null) continue;
+            Image img = child.GetComponent<Image>();
+            if (img != null)
             {
-                if (penImages[i] == null) continue;
-                bool shouldBeActive = i < activePenCapacity;
-                penImages[i].gameObject.SetActive(shouldBeActive);
-                if (shouldBeActive && originalPenSprites != null && originalPenSprites[i] != null)
-                {
-                    penImages[i].sprite = originalPenSprites[i];
-                }
+                existingSlots.Add(img);
             }
         }
+
+        // Destroy excess slots beyond targetCount
+        for (int i = existingSlots.Count - 1; i >= targetCount; i--)
+        {
+            GameObject toRemove = existingSlots[i].gameObject;
+            existingSlots.RemoveAt(i);
+            if (Application.isPlaying)
+            {
+                Destroy(toRemove);
+            }
+            else
+            {
+                DestroyImmediate(toRemove);
+            }
+        }
+
+        // Create missing slots up to targetCount
+        while (existingSlots.Count < targetCount)
+        {
+            GameObject slotObj = new GameObject(
+                $"PenSlot_{existingSlots.Count + 1}",
+                typeof(RectTransform),
+                typeof(CanvasRenderer),
+                typeof(Image),
+                typeof(LayoutElement));
+            slotObj.layer = penContainer.gameObject.layer;
+            slotObj.transform.SetParent(penContainer, false);
+            existingSlots.Add(slotObj.GetComponent<Image>());
+        }
+
+        bool applyManualPositions = useCustomPenPositions &&
+            (targetCount == 1 || (targetCount == 2 && twoPenPositions != null && twoPenPositions.Length >= 2));
+
+        // Disable HorizontalLayoutGroup when using exact custom positions; otherwise keep fixed child sizes
+        HorizontalLayoutGroup hlg = penContainer.GetComponent<HorizontalLayoutGroup>();
+        if (hlg != null)
+        {
+            hlg.childControlWidth = false;
+            hlg.childControlHeight = false;
+            hlg.childForceExpandWidth = false;
+            hlg.childForceExpandHeight = false;
+            hlg.enabled = !applyManualPositions;
+        }
+
+        // Configure visual state, fixed size, and optional exact anchoredPosition for every active slot
+        for (int i = 0; i < existingSlots.Count; i++)
+        {
+            Image img = existingSlots[i];
+            img.gameObject.name = $"PenSlot_{i + 1}";
+            img.gameObject.SetActive(true);
+            img.sprite = unusedPenSprite;
+            img.color = Color.white;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+
+            RectTransform rt = img.rectTransform;
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.localScale = Vector3.one;
+            rt.sizeDelta = penIconSize;
+
+            if (applyManualPositions)
+            {
+                rt.anchoredPosition = (targetCount == 1) ? onePenPosition : twoPenPositions[i];
+            }
+
+            spawnedPenIcons.Add(img);
+        }
+
+        if (!applyManualPositions)
+        {
+            RectTransform containerRt = penContainer as RectTransform;
+            if (containerRt != null)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(containerRt);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Captures the current anchoredPositions of PenSlot children in the scene into onePenPosition or twoPenPositions.
+    /// </summary>
+    public bool CaptureCurrentPenPositionsFromScene()
+    {
+        if (penContainer == null) return false;
+
+        List<RectTransform> slots = new List<RectTransform>();
+        for (int i = 0; i < penContainer.childCount; i++)
+        {
+            Transform child = penContainer.GetChild(i);
+            if (child != null && child.gameObject.activeSelf && child.GetComponent<Image>() != null)
+            {
+                RectTransform rt = child as RectTransform;
+                if (rt != null) slots.Add(rt);
+            }
+        }
+
+        if (slots.Count == 1)
+        {
+            useCustomPenPositions = true;
+            onePenPosition = slots[0].anchoredPosition;
+            return true;
+        }
+
+        if (slots.Count == 2)
+        {
+            useCustomPenPositions = true;
+            if (twoPenPositions == null || twoPenPositions.Length < 2)
+            {
+                twoPenPositions = new Vector2[2];
+            }
+            twoPenPositions[0] = slots[0].anchoredPosition;
+            twoPenPositions[1] = slots[1].anchoredPosition;
+            return true;
+        }
+
+        return false;
     }
 
     void Update()
@@ -167,15 +295,14 @@ public class DrawManager : MonoBehaviour
         // Mouse button pressed: start drawing a new line only inside the framed play area
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
-
-            // protection: when clicking buttons
+            // Prevent drawing when clicking UI buttons or outside the play area
             if (isPointerOverUI || !isInsidePlayArea) return;
             Collider2D[] hits = Physics2D.OverlapPointAll(mouseWorldPos);
             foreach (var hit in hits)
             {
                 if (hit.GetComponentInParent<SliderCarriage>() != null)
                 {
-                    return; 
+                    return;
                 }
             }
 
@@ -197,10 +324,10 @@ public class DrawManager : MonoBehaviour
         {
             hasStartedDrawingThisStroke = false;
 
-            int penIndex = activePenCapacity - pensLeft;
-            if (penImages != null && penIndex >= 0 && penIndex < penImages.Length && penImages[penIndex] != null)
+            int penIndex = MaxPens - pensLeft;
+            if (penIndex >= 0 && penIndex < spawnedPenIcons.Count && spawnedPenIcons[penIndex] != null && usedPenSprite != null)
             {
-                penImages[penIndex].sprite = usedPenSprite;
+                spawnedPenIcons[penIndex].sprite = usedPenSprite;
             }
 
             pensLeft--;

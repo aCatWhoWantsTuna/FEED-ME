@@ -43,9 +43,16 @@ public class LevelSelectUI : MonoBehaviour
     public Image levelThumbnailImage;
     public Image totalCandyIcon;
     public TextMeshProUGUI totalCandyText;
-    public Image earnedCandyIcon;
-    public TextMeshProUGUI earnedCandyText;
     public Button confirmPlayButton;
+
+    [Header("-- Cleared Checkmark Overlay (Over TOTAL x N) --")]
+    [Tooltip("Optional Image displayed over TotalCandyRow when the selected level is cleared. If left empty, a 'ClearedCheckmark' overlay child is auto-created on TotalCandyRow at runtime.")]
+    public Image clearedCheckmarkImage;
+    [Tooltip("Optional custom green checkmark sprite. If left empty, a procedural green checkmark sprite is generated automatically.")]
+    public Sprite clearedCheckmarkSprite;
+    public Vector2 clearedCheckmarkOffset = Vector2.zero;
+    public Vector2 clearedCheckmarkSize = new Vector2(120f, 120f);
+    public Color clearedCheckmarkColor = Color.white;
 
     [Header("-- Slot & Card Visual Settings --")]
     public Color selectedSlotColor = new Color(1f, 0.92f, 0.72f, 1f);
@@ -57,7 +64,8 @@ public class LevelSelectUI : MonoBehaviour
     [Tooltip("If true, clicking a defined locked level updates the right card with its locked info (Start remains disabled).")]
     public bool allowSelectingLockedLevels = true;
     public string totalCandyFormat = "x {0}";
-    public string earnedCandyFormat = "x {0}";
+
+    private static Sprite cachedDefaultCheckmarkSprite;
 
     private int currentPage = 0;
     private int selectedLevelIndex = 0;
@@ -420,10 +428,8 @@ public class LevelSelectUI : MonoBehaviour
 
         Sprite candyIcon = ActiveCandyIcon;
         ApplyIconSprite(totalCandyIcon, candyIcon);
-        ApplyIconSprite(earnedCandyIcon, candyIcon);
 
         int totalCandy = exists ? PlayerProgressManager.GetAvailableReward(selectedData) : 0;
-        int earnedCandy = exists ? PlayerProgressManager.GetEarnedReward(selectedData) : 0;
 
         if (totalCandyText != null)
         {
@@ -431,11 +437,8 @@ public class LevelSelectUI : MonoBehaviour
             totalCandyText.text = exists ? string.Format(fmt, totalCandy) : "x -";
         }
 
-        if (earnedCandyText != null)
-        {
-            string fmt = string.IsNullOrEmpty(earnedCandyFormat) ? "x {0}" : earnedCandyFormat;
-            earnedCandyText.text = exists ? string.Format(fmt, earnedCandy) : "x -";
-        }
+        bool isCleared = exists && PlayerProgressManager.IsLevelCleared(selectedData);
+        RefreshClearedCheckmarkUI(isCleared);
 
         if (confirmPlayButton != null)
         {
@@ -449,6 +452,136 @@ public class LevelSelectUI : MonoBehaviour
                 }
             }
         }
+    }
+
+    private void RefreshClearedCheckmarkUI(bool isCleared)
+    {
+        EnsureClearedCheckmarkImage();
+        if (clearedCheckmarkImage == null) return;
+
+        if (isCleared)
+        {
+            Sprite checkSprite = clearedCheckmarkSprite != null
+                ? clearedCheckmarkSprite
+                : GetOrCreateDefaultCheckmarkSprite();
+            clearedCheckmarkImage.sprite = checkSprite;
+            clearedCheckmarkImage.preserveAspect = true;
+            clearedCheckmarkImage.color = clearedCheckmarkColor;
+            clearedCheckmarkImage.raycastTarget = false;
+            clearedCheckmarkImage.transform.SetAsLastSibling();
+        }
+
+        clearedCheckmarkImage.gameObject.SetActive(isCleared);
+    }
+
+    private void EnsureClearedCheckmarkImage()
+    {
+        if (clearedCheckmarkImage != null) return;
+
+        Transform rowParent = totalCandyText != null
+            ? totalCandyText.transform.parent
+            : (totalCandyIcon != null ? totalCandyIcon.transform.parent : null);
+
+        if (rowParent == null) return;
+
+        Transform existing = rowParent.Find("ClearedCheckmark");
+        if (existing != null)
+        {
+            clearedCheckmarkImage = existing.GetComponent<Image>();
+            if (clearedCheckmarkImage != null) return;
+        }
+
+        if (!Application.isPlaying) return;
+
+        GameObject checkObj = new GameObject("ClearedCheckmark", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        checkObj.layer = rowParent.gameObject.layer;
+        checkObj.transform.SetParent(rowParent, false);
+        checkObj.transform.SetAsLastSibling();
+
+        RectTransform rt = checkObj.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 0.5f);
+        rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = clearedCheckmarkOffset;
+        rt.sizeDelta = clearedCheckmarkSize;
+
+        clearedCheckmarkImage = checkObj.GetComponent<Image>();
+        clearedCheckmarkImage.raycastTarget = false;
+        clearedCheckmarkImage.preserveAspect = true;
+    }
+
+    /// <summary>
+    /// Procedurally generates a crisp anti-aliased green checkmark sprite with subtle dark-green outline
+    /// so the cleared stamp works out of the box even before assigning a custom Sprite.
+    /// </summary>
+    private static Sprite GetOrCreateDefaultCheckmarkSprite()
+    {
+        if (cachedDefaultCheckmarkSprite != null) return cachedDefaultCheckmarkSprite;
+
+        const int size = 128;
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        tex.name = "ProceduralClearedCheckmark";
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+
+        Vector2 p0 = new Vector2(0.18f, 0.50f);
+        Vector2 p1 = new Vector2(0.42f, 0.22f);
+        Vector2 p2 = new Vector2(0.84f, 0.78f);
+
+        const float innerRadius = 0.072f;
+        const float outerRadius = 0.092f;
+        const float aaWidth = 1.5f / size;
+
+        Color fillColor = new Color(0.20f, 0.76f, 0.34f, 0.94f);
+        Color outlineColor = new Color(0.08f, 0.36f, 0.16f, 0.94f);
+
+        Color[] pixels = new Color[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            float ny = (y + 0.5f) / size;
+            for (int x = 0; x < size; x++)
+            {
+                float nx = (x + 0.5f) / size;
+                Vector2 pt = new Vector2(nx, ny);
+
+                float d1 = DistanceToSegment(pt, p0, p1);
+                float d2 = DistanceToSegment(pt, p1, p2);
+                float d = Mathf.Min(d1, d2);
+
+                if (d >= outerRadius + aaWidth)
+                {
+                    pixels[y * size + x] = Color.clear;
+                }
+                else
+                {
+                    float outerAlpha = 1f - Mathf.SmoothStep(outerRadius - aaWidth, outerRadius + aaWidth, d);
+                    float fillBlend = 1f - Mathf.SmoothStep(innerRadius - aaWidth, innerRadius + aaWidth, d);
+                    Color c = Color.Lerp(outlineColor, fillColor, fillBlend);
+                    c.a *= outerAlpha;
+                    pixels[y * size + x] = c;
+                }
+            }
+        }
+
+        tex.SetPixels(pixels);
+        tex.Apply();
+
+        cachedDefaultCheckmarkSprite = Sprite.Create(
+            tex,
+            new Rect(0f, 0f, size, size),
+            new Vector2(0.5f, 0.5f),
+            100f);
+        cachedDefaultCheckmarkSprite.name = "ProceduralClearedCheckmarkSprite";
+        return cachedDefaultCheckmarkSprite;
+    }
+
+    private static float DistanceToSegment(Vector2 p, Vector2 a, Vector2 b)
+    {
+        Vector2 ab = b - a;
+        float lenSq = ab.sqrMagnitude;
+        if (lenSq <= 0.000001f) return Vector2.Distance(p, a);
+        float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / lenSq);
+        return Vector2.Distance(p, a + ab * t);
     }
 
     private static void ApplyIconSprite(Image targetImage, Sprite sprite)

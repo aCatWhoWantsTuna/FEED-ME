@@ -16,6 +16,8 @@ public static class InGameUILayoutSetup
     private const string EscWindowSpritePath = "Assets/Image/inGame/esc_window.png";
     private const string EscDenySpritePath = "Assets/Image/inGame/esc_deny.png";
     private const string EscConfirmSpritePath = "Assets/Image/inGame/esc_confirm.png";
+    private const string UnusedPenSpritePath = "Assets/Image/pic_pencel_k.png";
+    private const string UsedPenSpritePath = "Assets/Image/pic_pencel_nothing.png";
 
     // Frame interior normalized bounds measured from Assets/Image/inGame/frame.png (2560x1440):
     // Left border: 378/2560 = 0.1477, Right border: 2491/2560 = 0.9730
@@ -23,195 +25,77 @@ public static class InGameUILayoutSetup
     public const float TargetCameraOrthoSize = 5.2f;
     public const float TargetCameraOffsetX = -1.12f;
 
-    [MenuItem("Tools/Level Editor/Step 1 - Apply New In-Game UI Layout")]
-    public static void ApplyStep1LayoutInActiveScene()
+    [MenuItem("Tools/Level Editor/Migrate Pen UI to Dynamic PenContainer")]
+    public static void MigratePenUIToDynamicContainerMenu()
     {
         Canvas canvas = Object.FindAnyObjectByType<Canvas>();
-        if (canvas == null)
+        DrawManager drawManager = Object.FindAnyObjectByType<DrawManager>();
+        if (canvas == null || drawManager == null)
         {
-            Debug.LogError("[InGameUILayoutSetup] No Canvas found in the active scene!");
+            Debug.LogError("[InGameUILayoutSetup] Active scene must contain both a Canvas and a DrawManager.");
             return;
         }
 
-        Undo.SetCurrentGroupName("Step 1 - Apply New In-Game UI Layout");
+        Undo.SetCurrentGroupName("Migrate Pen UI to Dynamic PenContainer");
         int undoGroup = Undo.GetCurrentGroup();
 
-        // 1. Add / update FrameOverlay as the bottom-most child of Canvas
-        Sprite frameSprite = LoadFirstSpriteAtPath(FrameSpritePath);
-        GameObject frameObj = FindOrCreateUIObject(canvas.transform, "FrameOverlay");
-        RectTransform frameRt = frameObj.GetComponent<RectTransform>();
-        Undo.RecordObject(frameRt, "Configure FrameOverlay");
-        frameRt.anchorMin = Vector2.zero;
-        frameRt.anchorMax = Vector2.one;
-        frameRt.offsetMin = Vector2.zero;
-        frameRt.offsetMax = Vector2.zero;
-        frameRt.localScale = Vector3.one;
-        frameObj.transform.SetSiblingIndex(0);
-
-        Image frameImg = GetOrAddComponent<Image>(frameObj);
-        Undo.RecordObject(frameImg, "Configure FrameOverlay Image");
-        if (frameSprite != null)
-        {
-            frameImg.sprite = frameSprite;
-        }
-        else
-        {
-            Debug.LogWarning($"[InGameUILayoutSetup] Could not load Sprite at {FrameSpritePath}");
-        }
-        frameImg.color = Color.white;
-        frameImg.preserveAspect = false;
-        frameImg.raycastTarget = false;
-
-        // 2. Reposition Pen1 & Pen2 into the top of the left sidebar (0..284px on 1920x1080 Canvas)
-        RepositionCenteredUI(canvas.transform.Find("Pen1"), new Vector2(-875f, 430f), new Vector3(0.5f, 0.5f, 0.5f));
-        RepositionCenteredUI(canvas.transform.Find("Pen2"), new Vector2(-770f, 430f), new Vector3(0.5f, 0.5f, 0.5f));
-
-        // 3. Create CandyQueueTitle on Canvas (replacing legacy world-space "Square")
-        Sprite candyQueueSprite = LoadFirstSpriteAtPath(CandyQueueSpritePath);
-        GameObject queueTitleObj = FindOrCreateUIObject(canvas.transform, "CandyQueueTitle");
-        RectTransform queueTitleRt = queueTitleObj.GetComponent<RectTransform>();
-        Undo.RecordObject(queueTitleRt, "Configure CandyQueueTitle");
-        queueTitleRt.anchorMin = new Vector2(0f, 1f);
-        queueTitleRt.anchorMax = new Vector2(0f, 1f);
-        queueTitleRt.pivot = new Vector2(0.5f, 0.5f);
-        queueTitleRt.anchoredPosition = new Vector2(142f, -255f);
-        queueTitleRt.sizeDelta = new Vector2(270f, 270f);
-        queueTitleRt.localScale = Vector3.one;
-
-        Image queueTitleImg = GetOrAddComponent<Image>(queueTitleObj);
-        Undo.RecordObject(queueTitleImg, "Configure CandyQueueTitle Image");
-        if (candyQueueSprite != null)
-        {
-            queueTitleImg.sprite = candyQueueSprite;
-        }
-        queueTitleImg.color = Color.white;
-        queueTitleImg.preserveAspect = true;
-        queueTitleImg.raycastTarget = false;
-
-        // Disable legacy world-space Candy Queue sprite ("Square") so it doesn't sit behind the frame
-        GameObject legacySquare = GameObject.Find("Square");
-        if (legacySquare != null && legacySquare.activeSelf)
-        {
-            Undo.RecordObject(legacySquare, "Disable Legacy World-Space Square");
-            legacySquare.SetActive(false);
-        }
-
-        // 4. Reposition PreviewPanel right below CandyQueueTitle inside the left sidebar
-        Transform previewTf = canvas.transform.Find("PreviewPanel");
-        if (previewTf != null)
-        {
-            RectTransform previewRt = previewTf.GetComponent<RectTransform>();
-            if (previewRt != null)
-            {
-                Undo.RecordObject(previewRt, "Reposition PreviewPanel");
-                previewRt.anchorMin = new Vector2(0f, 1f);
-                previewRt.anchorMax = new Vector2(0f, 1f);
-                previewRt.pivot = new Vector2(0f, 1f);
-                previewRt.anchoredPosition = new Vector2(38f, -300f);
-                previewRt.localScale = new Vector3(0.88f, 0.88f, 1f);
-            }
-        }
-
-        // 5. Create bottom-left MenuButton (wired to PauseMenuManager in Step 4, ready in hierarchy now)
-        Sprite menuBtnSprite = LoadFirstSpriteAtPath(MenuButtonSpritePath);
-        GameObject menuBtnObj = FindOrCreateUIObject(canvas.transform, "MenuButton");
-        RectTransform menuBtnRt = menuBtnObj.GetComponent<RectTransform>();
-        Undo.RecordObject(menuBtnRt, "Configure MenuButton");
-        menuBtnRt.anchorMin = new Vector2(0f, 0f);
-        menuBtnRt.anchorMax = new Vector2(0f, 0f);
-        menuBtnRt.pivot = new Vector2(0.5f, 0.5f);
-        menuBtnRt.anchoredPosition = new Vector2(142f, 82f);
-        menuBtnRt.sizeDelta = new Vector2(340f, 340f);
-        menuBtnRt.localScale = Vector3.one;
-
-        Image menuBtnImg = GetOrAddComponent<Image>(menuBtnObj);
-        Undo.RecordObject(menuBtnImg, "Configure MenuButton Image");
-        if (menuBtnSprite != null)
-        {
-            menuBtnImg.sprite = menuBtnSprite;
-        }
-        menuBtnImg.color = Color.white;
-        menuBtnImg.preserveAspect = true;
-        menuBtnImg.raycastTarget = true;
-
-        Button menuBtn = GetOrAddComponent<Button>(menuBtnObj);
-        Navigation nav = menuBtn.navigation;
-        nav.mode = Navigation.Mode.None;
-        menuBtn.navigation = nav;
-        GetOrAddComponent<UIButtonSound>(menuBtnObj);
-
-        // 6. Create LevelTitleText inside top-left of the right game frame
-        GameObject levelTitleObj = FindOrCreateUIObject(canvas.transform, "LevelTitleText");
-        RectTransform levelTitleRt = levelTitleObj.GetComponent<RectTransform>();
-        Undo.RecordObject(levelTitleRt, "Configure LevelTitleText");
-        levelTitleRt.anchorMin = new Vector2(0f, 1f);
-        levelTitleRt.anchorMax = new Vector2(0f, 1f);
-        levelTitleRt.pivot = new Vector2(0f, 1f);
-        levelTitleRt.anchoredPosition = new Vector2(335f, -55f);
-        levelTitleRt.sizeDelta = new Vector2(340f, 80f);
-        levelTitleRt.localScale = Vector3.one;
-
-        TextMeshProUGUI levelTitleTmp = GetOrAddComponent<TextMeshProUGUI>(levelTitleObj);
-        Undo.RecordObject(levelTitleTmp, "Configure LevelTitleText TMP");
-        levelTitleTmp.text = "LEVEL 1";
-        levelTitleTmp.fontSize = 46f;
-        levelTitleTmp.fontStyle = FontStyles.Bold;
-        levelTitleTmp.color = new Color(0.14f, 0.13f, 0.12f, 1f);
-        levelTitleTmp.alignment = TextAlignmentOptions.MidlineLeft;
-        levelTitleTmp.raycastTarget = false;
-
-        // 7. Adjust Play_Pause & Reset buttons to sit cleanly inside the top-right corner of the frame
-        RepositionCenteredUI(canvas.transform.Find("Play_Pause"), new Vector2(675f, 415f), null);
-        RepositionCenteredUI(canvas.transform.Find("Reset"), new Vector2(815f, 415f), null);
-
-        // Keep VictoryPanel and PauseMenuPanel on top of all HUD elements
-        Transform victoryTf = canvas.transform.Find("VictoryPanel");
-        if (victoryTf != null) victoryTf.SetAsLastSibling();
-        Transform pauseTf = canvas.transform.Find("PauseMenuPanel");
-        if (pauseTf != null) pauseTf.SetAsLastSibling();
-
-        // Wire GameFlowManager.levelTitleText
-        GameFlowManager flow = Object.FindAnyObjectByType<GameFlowManager>();
-        if (flow != null)
-        {
-            Undo.RecordObject(flow, "Assign LevelTitleText to GameFlowManager");
-            flow.levelTitleText = levelTitleTmp;
-            EditorUtility.SetDirty(flow);
-        }
-
-        // 8. Shift & slightly zoom out Main Camera so world x=0 centers inside the right frame
-        Camera mainCam = Camera.main;
-        if (mainCam == null) mainCam = Object.FindAnyObjectByType<Camera>();
-        if (mainCam != null)
-        {
-            Undo.RecordObject(mainCam.transform, "Shift Main Camera for Framed Play Area");
-            Undo.RecordObject(mainCam, "Adjust Main Camera Orthographic Size");
-            Vector3 camPos = mainCam.transform.position;
-            mainCam.transform.position = new Vector3(TargetCameraOffsetX, 0f, camPos.z);
-            mainCam.orthographicSize = TargetCameraOrthoSize;
-        }
-
-        // 9. Pull DeadZone_Left & DeadZone_Right inward to match the new framed world bounds (~[-7.63, +7.63])
-        GameObject dzLeft = GameObject.Find("DeadZone_Left");
-        if (dzLeft != null)
-        {
-            Undo.RecordObject(dzLeft.transform, "Update DeadZone_Left Position");
-            Vector3 wp = dzLeft.transform.position;
-            dzLeft.transform.position = new Vector3(-8.2f, wp.y, wp.z);
-        }
-
-        GameObject dzRight = GameObject.Find("DeadZone_Right");
-        if (dzRight != null)
-        {
-            Undo.RecordObject(dzRight.transform, "Update DeadZone_Right Position");
-            Vector3 wp = dzRight.transform.position;
-            dzRight.transform.position = new Vector3(8.2f, wp.y, wp.z);
-        }
+        SetupDynamicPenContainer(canvas, drawManager);
 
         Undo.CollapseUndoOperations(undoGroup);
         EditorSceneManager.MarkSceneDirty(canvas.gameObject.scene);
+        Selection.activeGameObject = drawManager.penContainer != null ? drawManager.penContainer.gameObject : drawManager.gameObject;
+        Debug.Log("[InGameUILayoutSetup] Migrated legacy Pen1/Pen2 to dynamic PenContainer on DrawManager.");
+    }
 
-        Debug.Log("[InGameUILayoutSetup] Step 1 layout applied! Please check Game View (16:9) and Save Scene (Ctrl+S).");
+    public static void SetupDynamicPenContainer(Canvas canvas, DrawManager drawManager)
+    {
+        if (canvas == null) return;
+
+        GameObject containerObj = FindOrCreateUIObject(canvas.transform, "PenContainer");
+        RectTransform rt = containerObj.GetComponent<RectTransform>();
+        Undo.RecordObject(rt, "Configure PenContainer");
+        rt.anchorMin = new Vector2(0.5f, 0.5f);
+        rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = new Vector2(-808f, 430f);
+        rt.sizeDelta = new Vector2(260f, 250f);
+        rt.localScale = Vector3.one;
+
+        HorizontalLayoutGroup hlg = GetOrAddComponent<HorizontalLayoutGroup>(containerObj);
+        Undo.RecordObject(hlg, "Configure PenContainer Layout");
+        hlg.spacing = -16f;
+        hlg.childAlignment = TextAnchor.MiddleCenter;
+        hlg.childControlWidth = false;
+        hlg.childControlHeight = false;
+        hlg.childForceExpandWidth = false;
+        hlg.childForceExpandHeight = false;
+
+        // Remove legacy static Pen1 and Pen2 GameObjects
+        string[] legacyPenNames = { "Pen1", "Pen2" };
+        foreach (string legacyName in legacyPenNames)
+        {
+            Transform legacyTf = canvas.transform.Find(legacyName);
+            if (legacyTf != null)
+            {
+                Undo.DestroyObjectImmediate(legacyTf.gameObject);
+            }
+        }
+
+        if (drawManager != null)
+        {
+            Undo.RecordObject(drawManager, "Bind Dynamic PenContainer");
+            drawManager.penContainer = containerObj.transform;
+            if (drawManager.unusedPenSprite == null)
+            {
+                drawManager.unusedPenSprite = LoadFirstSpriteAtPath(UnusedPenSpritePath);
+            }
+            if (drawManager.usedPenSprite == null)
+            {
+                drawManager.usedPenSprite = LoadFirstSpriteAtPath(UsedPenSpritePath);
+            }
+            drawManager.RebuildPenUI();
+            EditorUtility.SetDirty(drawManager);
+        }
     }
 
     private static Sprite LoadFirstSpriteAtPath(string assetPath)

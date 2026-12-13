@@ -6,7 +6,152 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Custom Inspector for CoverUIManager providing one-click UI hierarchy generation and panel preview buttons.
+/// Custom Inspector for DrawManager providing live dynamic pen UI preview and one-click PenContainer migration.
+/// </summary>
+[CustomEditor(typeof(DrawManager))]
+public class DrawManagerInspector : Editor
+{
+    public override void OnInspectorGUI()
+    {
+        DrawManager drawManager = (DrawManager)target;
+        if (drawManager == null)
+        {
+            DrawDefaultInspector();
+            return;
+        }
+
+        EditorGUI.BeginChangeCheck();
+        DrawDefaultInspector();
+        bool changed = EditorGUI.EndChangeCheck();
+
+        if (changed && drawManager.penContainer != null)
+        {
+            drawManager.RebuildPenUI();
+            if (!Application.isPlaying)
+            {
+                EditorSceneManager.MarkSceneDirty(drawManager.gameObject.scene);
+            }
+        }
+
+        EditorGUILayout.Space(8);
+        if (drawManager.penContainer == null)
+        {
+            EditorGUILayout.HelpBox(
+                "PenContainer is not assigned yet. Click below to create a dynamic PenContainer in Canvas and remove legacy Pen1/Pen2 objects.",
+                MessageType.Warning);
+
+            GUI.backgroundColor = new Color(0.6f, 0.95f, 0.6f);
+            if (GUILayout.Button("Migrate Pen UI to Dynamic PenContainer", GUILayout.Height(28)))
+            {
+                InGameUILayoutSetup.MigratePenUIToDynamicContainerMenu();
+            }
+            GUI.backgroundColor = Color.white;
+        }
+        else
+        {
+            EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button("Refresh Pen UI Preview", GUILayout.Height(24)))
+            {
+                drawManager.RebuildPenUI();
+                if (!Application.isPlaying)
+                {
+                    EditorSceneManager.MarkSceneDirty(drawManager.gameObject.scene);
+                }
+            }
+
+            GUI.backgroundColor = new Color(0.75f, 0.92f, 1f);
+            if (GUILayout.Button("Capture Positions from Scene", GUILayout.Height(24)))
+            {
+                Undo.RecordObject(drawManager, "Capture Custom Pen Positions");
+                if (drawManager.CaptureCurrentPenPositionsFromScene())
+                {
+                    EditorUtility.SetDirty(drawManager);
+                    if (!Application.isPlaying)
+                    {
+                        EditorSceneManager.MarkSceneDirty(drawManager.gameObject.scene);
+                    }
+                    Debug.Log($"[DrawManager] Captured custom pen position(s) for {drawManager.MaxPens}-pen layout.");
+                }
+                else
+                {
+                    Debug.LogWarning("[DrawManager] Capture only applies when 1 or 2 active pen slots are present in PenContainer.");
+                }
+            }
+            GUI.backgroundColor = Color.white;
+            EditorGUILayout.EndHorizontal();
+        }
+    }
+}
+
+/// <summary>
+/// Custom Inspector for LevelDatabase allowing one-click switching between level pack folders
+/// under Assets/Resources/Levels/ with automatic "Lv%d" numeric sorting and prerequisite chaining.
+/// </summary>
+[CustomEditor(typeof(LevelDatabase))]
+public class LevelDatabaseInspector : Editor
+{
+    public override void OnInspectorGUI()
+    {
+        LevelDatabase db = (LevelDatabase)target;
+        if (db == null)
+        {
+            DrawDefaultInspector();
+            return;
+        }
+
+        EditorGUILayout.LabelField("Quick Level Pack Switcher (Assets/Resources/Levels)", EditorStyles.boldLabel);
+
+        List<string> availableFolders = LevelDatabase.GetAvailableLevelFolders();
+        string[] displayNames = new string[availableFolders.Count];
+        int currentIndex = -1;
+        string normalizedActive = string.IsNullOrWhiteSpace(db.activeLevelFolder)
+            ? string.Empty
+            : db.activeLevelFolder.Trim().Replace('\\', '/').Trim('/');
+
+        for (int i = 0; i < availableFolders.Count; i++)
+        {
+            displayNames[i] = string.IsNullOrEmpty(availableFolders[i])
+                ? "(Root: Assets/Resources/Levels)"
+                : availableFolders[i];
+
+            if (string.Equals(availableFolders[i], normalizedActive, System.StringComparison.OrdinalIgnoreCase))
+            {
+                currentIndex = i;
+            }
+        }
+
+        EditorGUI.BeginChangeCheck();
+        int nextIndex = EditorGUILayout.Popup("Select Level Folder", currentIndex, displayNames);
+        if (EditorGUI.EndChangeCheck() && nextIndex >= 0 && nextIndex < availableFolders.Count)
+        {
+            Undo.RecordObject(db, "Switch LevelDatabase Active Folder");
+            db.activeLevelFolder = availableFolders[nextIndex];
+            db.SyncLevelsFromActiveFolder(saveAssets: true);
+        }
+
+        GUI.backgroundColor = new Color(0.6f, 0.95f, 0.6f);
+        if (GUILayout.Button("Sync 'Lv%d' Levels & Prerequisites from Active Folder", GUILayout.Height(30)))
+        {
+            db.SyncLevelsFromActiveFolder(saveAssets: true);
+        }
+        GUI.backgroundColor = Color.white;
+
+        int count = db.levels != null ? db.levels.Count : 0;
+        string activePath = db.GetActiveLevelFolderPath();
+        string prereqMode = db.autoAssignPrerequisites ? "Auto-chained (previous level)" : "Manual";
+        EditorGUILayout.HelpBox(
+            $"Active Folder: {activePath}\n" +
+            $"Filter: Strict 'Lv<number>' only (sorted numerically) | Bound: {count} level(s)\n" +
+            $"Prerequisites: {prereqMode}",
+            MessageType.Info);
+
+        EditorGUILayout.Space(8);
+        DrawDefaultInspector();
+    }
+}
+
+/// <summary>
+/// Custom Inspector for CoverUIManager providing panel preview buttons and progress reset.
 /// </summary>
 [CustomEditor(typeof(CoverUIManager))]
 public class CoverUIManagerInspector : Editor
@@ -18,16 +163,7 @@ public class CoverUIManagerInspector : Editor
         CoverUIManager manager = (CoverUIManager)target;
 
         EditorGUILayout.Space(10);
-        EditorGUILayout.LabelField("Main Menu UI Builder & Preview", EditorStyles.boldLabel);
-
-        GUI.backgroundColor = new Color(0.6f, 0.95f, 0.6f);
-        if (GUILayout.Button("Build / Rebuild Main Menu UI in Scene", GUILayout.Height(32)))
-        {
-            LevelEditorMenuTools.BuildMainMenuUIOnManager(manager);
-        }
-
-        GUI.backgroundColor = Color.white;
-        EditorGUILayout.Space(4);
+        EditorGUILayout.LabelField("Main Menu Panel Preview", EditorStyles.boldLabel);
         EditorGUILayout.LabelField("Switch Active Panel in Scene View:", EditorStyles.miniBoldLabel);
 
         EditorGUILayout.BeginHorizontal();
@@ -208,15 +344,6 @@ public class LevelEditorManagerInspector : Editor
         }
         GUI.backgroundColor = Color.white;
         EditorGUILayout.EndHorizontal();
-
-        EditorGUILayout.Space(8);
-        EditorGUILayout.LabelField("In-Game UI Migration", EditorStyles.boldLabel);
-        GUI.backgroundColor = new Color(1f, 0.92f, 0.65f);
-        if (GUILayout.Button("Step 1: Apply New In-Game Frame & HUD Layout", GUILayout.Height(28)))
-        {
-            InGameUILayoutSetup.ApplyStep1LayoutInActiveScene();
-        }
-        GUI.backgroundColor = Color.white;
     }
 }
 
@@ -518,71 +645,10 @@ public class LevelObstacleInspector : Editor
 }
 
 /// <summary>
-/// Editor menu utilities for setting up the Main Menu in Level_0 and batch-exporting existing scenes.
+/// Editor menu utilities for opening the LevelEditor scene and batch-exporting existing scenes.
 /// </summary>
 public static class LevelEditorMenuTools
 {
-    [MenuItem("Tools/Level Editor/Setup Level_0 as Main Menu (Build UI)")]
-    public static void SetupMainMenu()
-    {
-        string scenePath = "Assets/Scenes/Level_0.unity";
-        if (SceneManager.GetActiveScene().path != scenePath)
-        {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-            {
-                return;
-            }
-            EditorSceneManager.OpenScene(scenePath);
-        }
-
-        CoverUIManager manager = Object.FindAnyObjectByType<CoverUIManager>();
-        if (manager == null)
-        {
-            Debug.LogError("[LevelEditorMenuTools] CoverUIManager not found in Level_0!");
-            return;
-        }
-
-        BuildMainMenuUIOnManager(manager);
-    }
-
-    public static void BuildMainMenuUIOnManager(CoverUIManager manager)
-    {
-        if (manager == null) return;
-
-        Undo.RecordObject(manager, "Build Main Menu UI");
-
-        Sprite frameSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Image/pic_preview_frame.png");
-        Sprite boardSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Image/pic_board_d.png");
-        Sprite startBtnSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Image/Cover/pic_cover_start.png");
-        Sprite monsterCoverSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Image/Cover/pic_cover_monster.png");
-        Sprite arrowSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Image/pic_arrow.png");
-        Sprite resetSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Image/pic_reset.png");
-        Sprite rewardIconSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Image/pic_candy_pink.png");
-
-        if (manager.coverUIRoot != null)
-        {
-            manager.coverUIRoot.SetActive(true);
-        }
-
-        manager.DisableGameplayObjectsInMainMenuScene();
-        manager.BuildOrBindMainMenuUI(
-            frameSprite,
-            boardSprite,
-            startBtnSprite,
-            monsterCoverSprite,
-            arrowSprite,
-            resetSprite,
-            rewardIconSprite);
-
-        EditorUtility.SetDirty(manager);
-        if (manager.coverUIRoot != null)
-        {
-            EditorUtility.SetDirty(manager.coverUIRoot);
-        }
-        EditorSceneManager.MarkSceneDirty(manager.gameObject.scene);
-        Debug.Log("[LevelEditorMenuTools] Main Menu UI (MainMenuPanel, LevelSelectPanel, DressUpPanel) built in Level_0!");
-    }
-
     [MenuItem("Tools/Level Editor/Open LevelEditor Scene")]
     public static void OpenLevelEditorScene()
     {
@@ -598,6 +664,21 @@ public static class LevelEditorMenuTools
         {
             Debug.LogWarning($"Scene not found at {scenePath}");
         }
+    }
+
+    [MenuItem("Tools/Level Editor/Sync LevelDatabase from Active Folder")]
+    public static void SyncLevelDatabaseFromActiveFolderMenu()
+    {
+        LevelDatabase db = LevelDatabase.Instance;
+        if (db == null)
+        {
+            Debug.LogError("[LevelEditorMenuTools] LevelDatabase not found at Assets/Resources/LevelDatabase.asset.");
+            return;
+        }
+
+        db.SyncLevelsFromActiveFolder(saveAssets: true);
+        Selection.activeObject = db;
+        EditorGUIUtility.PingObject(db);
     }
 
     [MenuItem("Tools/Level Editor/Batch Export Existing Scenes (Level_1 ~ Level_3)")]

@@ -167,4 +167,4 @@ MonoBehaviour:
       eat1Sprite: {fileID: 21300000, guid: e5dc954f916152e429be767718cb5c28, type: 3}
       eat2Sprite: {fileID: 21300000, guid: bed25547c84e579418673a289461696d, type: 3}
       restSprite: {fileID: 21300000, guid: a10c466e2ecdc1e40b8b46cfa015362d, type: 3}
-  candyCurrencyIcon: {fileID: 0}
+  candyCurrencyIcon: {fileID: 21300000, guid: f084296f0439ccb4eba894e4262d7ca3, type: 3}

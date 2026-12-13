@@ -98,7 +98,7 @@ public class LevelEditorManager : MonoBehaviour
         // 1. Export DrawManager pen count
         if (drawManager != null)
         {
-            data.maxPens = drawManager.GetActivePenCapacity();
+            data.maxPens = drawManager.MaxPens;
         }
 
         // 2. Export GameFlowManager pipe, spawn point, and candy waves
