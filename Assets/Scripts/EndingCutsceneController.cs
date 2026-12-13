@@ -168,8 +168,16 @@ public class EndingCutsceneController : MonoBehaviour
 
         BindBackToMenuButton();
         HideBackToMenuButtonImmediate();
-        if (leftMonsterImage != null) leftMonsterImage.gameObject.SetActive(false);
-        if (rightMonsterImage != null) rightMonsterImage.gameObject.SetActive(false);
+        if (leftMonsterImage != null)
+        {
+            leftMonsterImage.raycastTarget = false;
+            leftMonsterImage.gameObject.SetActive(false);
+        }
+        if (rightMonsterImage != null)
+        {
+            rightMonsterImage.raycastTarget = false;
+            rightMonsterImage.gameObject.SetActive(false);
+        }
 
         StartEndingAudioTransition();
 
@@ -444,7 +452,6 @@ public class EndingCutsceneController : MonoBehaviour
 
         GameObject btnObj = backToMenuButton.gameObject;
         btnObj.SetActive(true);
-        btnObj.transform.SetAsLastSibling();
 
         CanvasGroup cg = EnsureCanvasGroup(btnObj);
         cg.alpha = 0f;
@@ -525,8 +532,16 @@ public class EndingCutsceneController : MonoBehaviour
             StopCoroutine(rightMonsterCoroutine);
             rightMonsterCoroutine = null;
         }
-        if (leftMonsterImage != null) leftMonsterImage.gameObject.SetActive(false);
-        if (rightMonsterImage != null) rightMonsterImage.gameObject.SetActive(false);
+        if (leftMonsterImage != null)
+        {
+            leftMonsterImage.raycastTarget = false;
+            leftMonsterImage.gameObject.SetActive(false);
+        }
+        if (rightMonsterImage != null)
+        {
+            rightMonsterImage.raycastTarget = false;
+            rightMonsterImage.gameObject.SetActive(false);
+        }
     }
 
     private IEnumerator MonsterTossLoopRoutine(Image monsterImg, Sprite[] frames, Vector2 xRange)
