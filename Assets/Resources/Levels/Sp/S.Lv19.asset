@@ -45,8 +45,8 @@ MonoBehaviour:
   - monsterType: 1
     targetColorTag: BlueCandy
     targetAmount: 2
-    groupPosition: {x: -1.52, y: -2.33, z: 0}
-    monsterWorldPosition: {x: -1.52, y: -2.33, z: 0}
+    groupPosition: {x: -1.52, y: -2.9, z: 0}
+    monsterWorldPosition: {x: -1.52, y: -2.9, z: 0}
     speechBubbleDirection: 0
     speechBubbleVerticalOffset: 0
   - monsterType: 1
