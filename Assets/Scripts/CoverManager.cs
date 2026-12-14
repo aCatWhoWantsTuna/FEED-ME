@@ -47,7 +47,6 @@ public class CoverUIManager : MonoBehaviour
     public Image availRewardIcon;
     public TextMeshProUGUI availRewardText;
     public Button confirmPlayButton;
-    public Button nextPageButton;
 
     [Header("-- Level Slot Colors --")]
     public Color selectedSlotColor = new Color(0.82f, 0.96f, 0.60f, 1f);

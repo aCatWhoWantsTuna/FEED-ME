@@ -1,18 +1,28 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+#if UNITY_EDITOR
+using UnityEditor;
+using UnityEditor.SceneManagement;
+#endif
 
 /// <summary>
-/// Manages the redesigned Level Select UI in the Menu scene:
+/// Manages the Level Select UI in the Menu scene:
 /// - Top-right currency counter (matching DressUpPanel)
-/// - Paginated 3x3 grid of level slots (9 slots per page: 1~9, 10~18, ...)
+/// - Left vertical ScrollView displaying all levels in LevelDatabase in a continuous 3-column grid
 ///   using LvSlot.png + level number for unlocked levels and LvSlot_locked.png for locked levels
-/// - Left / right page navigation arrows (auto-hidden when no previous / next page exists)
-/// - Right-side Level Info Card showing level thumbnail, total & earned candy counts, and Start button
+/// - Right-side Level Info Card showing level thumbnail, total candy count, cleared green checkmark overlay, and Start button
 /// </summary>
 public class LevelSelectUI : MonoBehaviour
 {
-    public const int SlotsPerPage = 9;
+    private struct LevelSlotEntry
+    {
+        public GameObject root;
+        public Button button;
+        public Image background;
+        public TextMeshProUGUI label;
+    }
 
     [Header("-- Data & Sprites --")]
     [Tooltip("Optional explicit LevelDatabase reference. Falls back to LevelDatabase.Instance (Resources/LevelDatabase).")]
@@ -28,15 +38,26 @@ public class LevelSelectUI : MonoBehaviour
     public Image currencyIconImage;
     public TextMeshProUGUI currencyAmountText;
 
-    [Header("-- 3x3 Level Grid (9 Slots Per Page) --")]
-    public Button[] levelSlotButtons = new Button[SlotsPerPage];
-    public Image[] levelSlotBackgrounds = new Image[SlotsPerPage];
-    public TextMeshProUGUI[] levelSlotLabels = new TextMeshProUGUI[SlotsPerPage];
+    [Header("-- Scrollable Level Grid --")]
+    [Tooltip("Optional ScrollRect wrapping the level grid. Auto-created around LevelGridContainer if left unassigned.")]
+    public ScrollRect levelScrollRect;
+    [Tooltip("GridLayoutGroup container holding the level slots (LevelGridContainer).")]
+    public Transform levelGridContent;
+    [Tooltip("Optional slot prefab/template to clone for additional levels. Falls back to the first slot in LevelGridContainer.")]
+    public GameObject slotTemplate;
+    [Tooltip("Viewport center position inside LevelSelectPanel (1920x1080) when auto-creating the ScrollView.")]
+    public Vector2 scrollViewportPosition = new Vector2(-367f, -30f);
+    [Tooltip("Viewport size fitting inside the left white frame (1920x1080) when auto-creating the ScrollView.")]
+    public Vector2 scrollViewportSize = new Vector2(804f, 948f);
+    public int gridTopPadding = 90;
+    public int gridBottomPadding = 70;
+    public float scrollSensitivity = 45f;
+    public bool showVerticalScrollbar = true;
 
-    [Header("-- Pagination Controls --")]
-    public Button prevPageButton;
-    public Button nextPageButton;
-    public TextMeshProUGUI pageIndicatorText;
+    [Header("-- Legacy Scene Slot References (Auto-Adopted Into ScrollView) --")]
+    public Button[] levelSlotButtons = new Button[0];
+    public Image[] levelSlotBackgrounds = new Image[0];
+    public TextMeshProUGUI[] levelSlotLabels = new TextMeshProUGUI[0];
 
     [Header("-- Right Info Card --")]
     public TextMeshProUGUI selectedLevelTitleText;
@@ -67,12 +88,11 @@ public class LevelSelectUI : MonoBehaviour
 
     private static Sprite cachedDefaultCheckmarkSprite;
 
-    private int currentPage = 0;
+    private readonly List<LevelSlotEntry> slotEntries = new List<LevelSlotEntry>();
     private int selectedLevelIndex = 0;
-    private bool listenersBound = false;
+    private bool confirmListenerBound = false;
     private bool hasSyncedInitialSelection = false;
 
-    public int CurrentPage => currentPage;
     public int SelectedLevelIndex => selectedLevelIndex;
 
     private LevelDatabase ActiveDatabase
@@ -96,8 +116,6 @@ public class LevelSelectUI : MonoBehaviour
         }
     }
 
-    public int TotalPages => Mathf.Max(1, Mathf.CeilToInt(TotalLevels / (float)SlotsPerPage));
-
     private Sprite ActiveCandyIcon
     {
         get
@@ -114,148 +132,64 @@ public class LevelSelectUI : MonoBehaviour
 
     private void Awake()
     {
+        EnsureScrollViewSetup(allowCreateInScene: Application.isPlaying);
         BindListeners();
     }
 
     private void OnEnable()
     {
+        EnsureScrollViewSetup(allowCreateInScene: Application.isPlaying);
         BindListeners();
         SyncInitialSelectionFromController();
         RefreshUI();
+        ScrollToSelectedSlot();
     }
 
     public void BindListeners()
     {
-        if (listenersBound) return;
-        listenersBound = true;
-
-        if (levelSlotButtons != null)
+        if (!confirmListenerBound && confirmPlayButton != null)
         {
-            for (int i = 0; i < levelSlotButtons.Length; i++)
-            {
-                if (levelSlotButtons[i] == null) continue;
-                int capturedSlot = i;
-                levelSlotButtons[i].onClick.RemoveAllListeners();
-                levelSlotButtons[i].onClick.AddListener(() => OnSlotClicked(capturedSlot));
-            }
-        }
-
-        if (prevPageButton != null)
-        {
-            prevPageButton.onClick.RemoveAllListeners();
-            prevPageButton.onClick.AddListener(GoToPreviousPage);
-        }
-
-        if (nextPageButton != null)
-        {
-            nextPageButton.onClick.RemoveAllListeners();
-            nextPageButton.onClick.AddListener(GoToNextPage);
-        }
-
-        if (confirmPlayButton != null)
-        {
+            confirmListenerBound = true;
             confirmPlayButton.onClick.RemoveAllListeners();
             confirmPlayButton.onClick.AddListener(OnConfirmPlayClicked);
         }
+
+        BindSlotListeners();
     }
 
     /// <summary>
-    /// Refreshes currency, pagination arrows, 3x3 level slots, and the right-side info card.
+    /// Refreshes currency, all scrollable level slots, and the right-side info card.
     /// </summary>
     public void RefreshUI()
     {
         int totalLevels = TotalLevels;
-        int totalPages = TotalPages;
-
-        if (totalLevels > 0)
-        {
-            selectedLevelIndex = Mathf.Clamp(selectedLevelIndex, 0, totalLevels - 1);
-            currentPage = Mathf.Clamp(currentPage, 0, totalPages - 1);
-        }
-        else
-        {
-            selectedLevelIndex = 0;
-            currentPage = 0;
-        }
+        selectedLevelIndex = totalLevels > 0
+            ? Mathf.Clamp(selectedLevelIndex, 0, totalLevels - 1)
+            : 0;
 
         RefreshCurrencyUI();
-        RefreshPaginationUI(totalPages);
         RefreshSlotsUI();
         RefreshInfoCardUI();
     }
 
     /// <summary>
-    /// Selects a level by its global 0-based index in LevelDatabase and flips to its page.
+    /// Selects a level by its global 0-based index in LevelDatabase and scrolls it into view.
     /// </summary>
     public void SelectLevelByIndex(int levelIndex)
     {
         int totalLevels = TotalLevels;
-        if (totalLevels <= 0)
-        {
-            selectedLevelIndex = 0;
-            currentPage = 0;
-            RefreshUI();
-            return;
-        }
-
-        selectedLevelIndex = Mathf.Clamp(levelIndex, 0, totalLevels - 1);
-        currentPage = Mathf.Clamp(selectedLevelIndex / SlotsPerPage, 0, TotalPages - 1);
-        RefreshUI();
-    }
-
-    /// <summary>
-    /// Switches to the previous page of 9 level slots (e.g. 10~18 -> 1~9).
-    /// </summary>
-    public void GoToPreviousPage()
-    {
-        if (currentPage <= 0) return;
-        SetPage(currentPage - 1);
-    }
-
-    /// <summary>
-    /// Switches to the next page of 9 level slots (e.g. 1~9 -> 10~18).
-    /// </summary>
-    public void GoToNextPage()
-    {
-        if (currentPage >= TotalPages - 1) return;
-        SetPage(currentPage + 1);
-    }
-
-    public void SetPage(int pageIndex)
-    {
-        int clampedPage = Mathf.Clamp(pageIndex, 0, TotalPages - 1);
-        currentPage = clampedPage;
-
-        // Auto-select the first unlocked level on the new page (fallback to first slot on the page)
-        int startIndex = currentPage * SlotsPerPage;
-        int endExclusive = Mathf.Min(startIndex + SlotsPerPage, TotalLevels);
-        int preferredSelection = startIndex;
-
-        LevelDatabase db = ActiveDatabase;
-        for (int idx = startIndex; idx < endExclusive; idx++)
-        {
-            LevelData data = db != null ? db.GetLevelByIndex(idx) : null;
-            if (data != null && PlayerProgressManager.IsLevelUnlocked(data))
-            {
-                preferredSelection = idx;
-                break;
-            }
-        }
-
-        if (TotalLevels > 0)
-        {
-            selectedLevelIndex = Mathf.Clamp(preferredSelection, 0, TotalLevels - 1);
-        }
+        selectedLevelIndex = totalLevels > 0
+            ? Mathf.Clamp(levelIndex, 0, totalLevels - 1)
+            : 0;
 
         RefreshUI();
+        ScrollToSelectedSlot();
     }
 
-    public void OnSlotClicked(int localSlotIndex)
+    public void OnSlotClicked(int levelIndex)
     {
-        int levelIndex = currentPage * SlotsPerPage + localSlotIndex;
         LevelDatabase db = ActiveDatabase;
         LevelData clickedData = db != null ? db.GetLevelByIndex(levelIndex) : null;
-
         if (clickedData == null) return;
 
         bool isUnlocked = PlayerProgressManager.IsLevelUnlocked(clickedData);
@@ -275,6 +209,408 @@ public class LevelSelectUI : MonoBehaviour
             LevelController.LoadLevelByIndex(selectedLevelIndex);
         }
     }
+
+    /// <summary>
+    /// Scrolls the vertical ScrollView so the currently selected level slot is comfortably visible.
+    /// </summary>
+    public void ScrollToSelectedSlot()
+    {
+        if (levelScrollRect == null || levelScrollRect.content == null || levelScrollRect.viewport == null)
+        {
+            return;
+        }
+
+        Canvas.ForceUpdateCanvases();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(levelScrollRect.content);
+
+        float contentHeight = levelScrollRect.content.rect.height;
+        float viewportHeight = levelScrollRect.viewport.rect.height;
+        float scrollableHeight = contentHeight - viewportHeight;
+
+        if (scrollableHeight <= 1f || selectedLevelIndex < 0 || selectedLevelIndex >= slotEntries.Count)
+        {
+            levelScrollRect.verticalNormalizedPosition = 1f;
+            return;
+        }
+
+        GameObject slotObj = slotEntries[selectedLevelIndex].root;
+        if (slotObj == null)
+        {
+            levelScrollRect.verticalNormalizedPosition = 1f;
+            return;
+        }
+
+        RectTransform slotRt = slotObj.GetComponent<RectTransform>();
+        if (slotRt == null) return;
+
+        float slotCenterFromTop = -slotRt.anchoredPosition.y;
+        float targetScrollFromTop = slotCenterFromTop - viewportHeight * 0.5f;
+        float normalized = 1f - Mathf.Clamp01(targetScrollFromTop / scrollableHeight);
+        levelScrollRect.verticalNormalizedPosition = normalized;
+    }
+
+    // =====================================================================
+    // ScrollView Setup (Auto-Run at Runtime & Optional ContextMenu in Editor)
+    // =====================================================================
+
+#if UNITY_EDITOR
+    [ContextMenu("Setup ScrollView Hierarchy in Scene")]
+    private void SetupScrollViewInEditor()
+    {
+        Undo.SetCurrentGroupName("Setup LevelSelect ScrollView");
+        int undoGroup = Undo.GetCurrentGroup();
+
+        EnsureScrollViewSetup(allowCreateInScene: true, recordUndo: true);
+        RefreshUI();
+
+        EditorUtility.SetDirty(this);
+        if (gameObject.scene.IsValid())
+        {
+            EditorSceneManager.MarkSceneDirty(gameObject.scene);
+        }
+
+        Undo.CollapseUndoOperations(undoGroup);
+        Debug.Log("[LevelSelectUI] Converted LevelGridContainer into LevelScrollView in the scene. Save Scene (Ctrl+S) to keep this hierarchy.");
+    }
+#endif
+
+    private void ResolveGridContent()
+    {
+        if (levelGridContent != null) return;
+
+        if (levelScrollRect != null && levelScrollRect.content != null)
+        {
+            levelGridContent = levelScrollRect.content;
+            return;
+        }
+
+        Transform found = transform.Find("LevelScrollView/Viewport/LevelGridContainer")
+            ?? transform.Find("LevelScrollView/Viewport/Content")
+            ?? transform.Find("LevelGridContainer");
+
+        if (found != null)
+        {
+            levelGridContent = found;
+            return;
+        }
+
+        if (levelSlotButtons != null)
+        {
+            for (int i = 0; i < levelSlotButtons.Length; i++)
+            {
+                if (levelSlotButtons[i] != null && levelSlotButtons[i].transform.parent != null)
+                {
+                    levelGridContent = levelSlotButtons[i].transform.parent;
+                    return;
+                }
+            }
+        }
+    }
+
+    private void EnsureScrollViewSetup(bool allowCreateInScene, bool recordUndo = false)
+    {
+        ResolveGridContent();
+        if (levelGridContent == null) return;
+
+        if (levelScrollRect == null)
+        {
+            levelScrollRect = levelGridContent.GetComponentInParent<ScrollRect>();
+        }
+
+        if (levelScrollRect != null)
+        {
+            ConfigureContentLayout(levelGridContent as RectTransform, recordUndo, applyDefaultPadding: false);
+            levelScrollRect.horizontal = false;
+            levelScrollRect.vertical = true;
+            levelScrollRect.scrollSensitivity = scrollSensitivity;
+            return;
+        }
+
+        if (!allowCreateInScene) return;
+
+        Transform originalParent = levelGridContent.parent != null ? levelGridContent.parent : transform;
+        int originalSiblingIndex = levelGridContent.GetSiblingIndex();
+
+        // 1. Create LevelScrollView root at the exact sibling index (stays behind BackButton)
+        GameObject scrollObj = new GameObject("LevelScrollView", typeof(RectTransform), typeof(CanvasRenderer), typeof(ScrollRect));
+        scrollObj.layer = gameObject.layer;
+        scrollObj.transform.SetParent(originalParent, false);
+        scrollObj.transform.SetSiblingIndex(originalSiblingIndex);
+#if UNITY_EDITOR
+        if (recordUndo) Undo.RegisterCreatedObjectUndo(scrollObj, "Create LevelScrollView");
+#endif
+
+        RectTransform svRt = scrollObj.GetComponent<RectTransform>();
+        svRt.anchorMin = new Vector2(0.5f, 0.5f);
+        svRt.anchorMax = new Vector2(0.5f, 0.5f);
+        svRt.pivot = new Vector2(0.5f, 0.5f);
+        svRt.anchoredPosition = scrollViewportPosition;
+        svRt.sizeDelta = scrollViewportSize;
+
+        ScrollRect sr = scrollObj.GetComponent<ScrollRect>();
+        sr.horizontal = false;
+        sr.vertical = true;
+        sr.movementType = ScrollRect.MovementType.Elastic;
+        sr.elasticity = 0.1f;
+        sr.inertia = true;
+        sr.decelerationRate = 0.135f;
+        sr.scrollSensitivity = scrollSensitivity;
+
+        // 2. Create Viewport with RectMask2D + transparent raycast catcher for smooth wheel/drag scrolling
+        GameObject viewportObj = new GameObject("Viewport", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(RectMask2D));
+        viewportObj.layer = gameObject.layer;
+        viewportObj.transform.SetParent(scrollObj.transform, false);
+
+        RectTransform vpRt = viewportObj.GetComponent<RectTransform>();
+        vpRt.anchorMin = Vector2.zero;
+        vpRt.anchorMax = Vector2.one;
+        vpRt.offsetMin = Vector2.zero;
+        vpRt.offsetMax = Vector2.zero;
+        vpRt.localScale = Vector3.one;
+
+        Image vpImg = viewportObj.GetComponent<Image>();
+        vpImg.color = new Color(1f, 1f, 1f, 0f);
+        vpImg.raycastTarget = true;
+
+        // 3. Re-parent LevelGridContainer inside Viewport as the scrollable Content
+#if UNITY_EDITOR
+        if (recordUndo) Undo.SetTransformParent(levelGridContent, viewportObj.transform, "Move LevelGridContainer into ScrollView");
+        else levelGridContent.SetParent(viewportObj.transform, false);
+#else
+        levelGridContent.SetParent(viewportObj.transform, false);
+#endif
+
+        RectTransform contentRt = levelGridContent as RectTransform;
+        ConfigureContentLayout(contentRt, recordUndo, applyDefaultPadding: true);
+
+        sr.viewport = vpRt;
+        sr.content = contentRt;
+
+        // 4. Optional subtle vertical scrollbar along the inner right edge of the white frame
+        if (showVerticalScrollbar)
+        {
+            Scrollbar scrollbar = CreateVerticalScrollbar(scrollObj.transform);
+            sr.verticalScrollbar = scrollbar;
+            sr.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+        }
+
+#if UNITY_EDITOR
+        if (recordUndo) Undo.RecordObject(this, "Assign LevelScrollRect");
+#endif
+        levelScrollRect = sr;
+    }
+
+    private void ConfigureContentLayout(RectTransform contentRt, bool recordUndo, bool applyDefaultPadding)
+    {
+        if (contentRt == null) return;
+
+#if UNITY_EDITOR
+        if (recordUndo) Undo.RecordObject(contentRt, "Configure Scroll Content RectTransform");
+#endif
+        contentRt.anchorMin = new Vector2(0f, 1f);
+        contentRt.anchorMax = new Vector2(1f, 1f);
+        contentRt.pivot = new Vector2(0.5f, 1f);
+        contentRt.anchoredPosition = Vector2.zero;
+        contentRt.sizeDelta = new Vector2(0f, contentRt.sizeDelta.y);
+        contentRt.localScale = Vector3.one;
+
+        GridLayoutGroup grid = contentRt.GetComponent<GridLayoutGroup>();
+        if (grid != null)
+        {
+#if UNITY_EDITOR
+            if (recordUndo) Undo.RecordObject(grid, "Configure Scroll GridLayoutGroup");
+#endif
+            grid.childAlignment = TextAnchor.UpperCenter;
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 3;
+            if (applyDefaultPadding)
+            {
+                grid.padding = new RectOffset(
+                    grid.padding.left,
+                    grid.padding.right,
+                    gridTopPadding,
+                    gridBottomPadding);
+            }
+        }
+
+        ContentSizeFitter fitter = contentRt.GetComponent<ContentSizeFitter>();
+        if (fitter == null)
+        {
+#if UNITY_EDITOR
+            fitter = recordUndo
+                ? Undo.AddComponent<ContentSizeFitter>(contentRt.gameObject)
+                : contentRt.gameObject.AddComponent<ContentSizeFitter>();
+#else
+            fitter = contentRt.gameObject.AddComponent<ContentSizeFitter>();
+#endif
+        }
+        else
+        {
+#if UNITY_EDITOR
+            if (recordUndo) Undo.RecordObject(fitter, "Configure Scroll ContentSizeFitter");
+#endif
+        }
+
+        fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+    }
+
+    private Scrollbar CreateVerticalScrollbar(Transform parent)
+    {
+        GameObject sbObj = new GameObject("LevelScrollbar", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Scrollbar));
+        sbObj.layer = gameObject.layer;
+        sbObj.transform.SetParent(parent, false);
+
+        RectTransform sbRt = sbObj.GetComponent<RectTransform>();
+        sbRt.anchorMin = new Vector2(1f, 0f);
+        sbRt.anchorMax = new Vector2(1f, 1f);
+        sbRt.pivot = new Vector2(1f, 0.5f);
+        sbRt.anchoredPosition = new Vector2(-6f, 0f);
+        sbRt.sizeDelta = new Vector2(14f, -36f);
+
+        Image trackImg = sbObj.GetComponent<Image>();
+        trackImg.color = new Color(0.85f, 0.80f, 0.74f, 0.25f);
+
+        GameObject slideArea = new GameObject("Sliding Area", typeof(RectTransform));
+        slideArea.layer = gameObject.layer;
+        slideArea.transform.SetParent(sbObj.transform, false);
+        RectTransform saRt = slideArea.GetComponent<RectTransform>();
+        saRt.anchorMin = Vector2.zero;
+        saRt.anchorMax = Vector2.one;
+        saRt.offsetMin = new Vector2(1f, 4f);
+        saRt.offsetMax = new Vector2(-1f, -4f);
+
+        GameObject handleObj = new GameObject("Handle", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        handleObj.layer = gameObject.layer;
+        handleObj.transform.SetParent(slideArea.transform, false);
+        RectTransform handleRt = handleObj.GetComponent<RectTransform>();
+        handleRt.anchorMin = Vector2.zero;
+        handleRt.anchorMax = Vector2.one;
+        handleRt.offsetMin = Vector2.zero;
+        handleRt.offsetMax = Vector2.zero;
+
+        Image handleImg = handleObj.GetComponent<Image>();
+        handleImg.color = new Color(0.76f, 0.67f, 0.56f, 0.85f);
+
+        Scrollbar sb = sbObj.GetComponent<Scrollbar>();
+        sb.handleRect = handleRt;
+        sb.targetGraphic = handleImg;
+        sb.direction = Scrollbar.Direction.BottomToTop;
+        sb.size = 0.4f;
+        sb.value = 1f;
+        return sb;
+    }
+
+    // =====================================================================
+    // Dynamic Slot Pool Management
+    // =====================================================================
+
+    private void SyncSlotPool(int requiredCount)
+    {
+        ResolveGridContent();
+        if (levelGridContent == null) return;
+
+        // Clean up any destroyed references
+        for (int i = slotEntries.Count - 1; i >= 0; i--)
+        {
+            if (slotEntries[i].root == null)
+            {
+                slotEntries.RemoveAt(i);
+            }
+        }
+
+        // Adopt existing slot children already under LevelGridContainer
+        for (int i = 0; i < levelGridContent.childCount; i++)
+        {
+            Transform child = levelGridContent.GetChild(i);
+            if (child == null) continue;
+            if (slotTemplate != null && child.gameObject == slotTemplate && !slotTemplate.activeSelf) continue;
+
+            Button btn = child.GetComponent<Button>();
+            if (btn == null) continue;
+
+            if (!ContainsSlotRoot(child.gameObject))
+            {
+                slotEntries.Add(BuildSlotEntry(child.gameObject));
+            }
+        }
+
+        // Resolve template source (preserving the user's styled LevelSlot_1 font & visuals)
+        GameObject cloneSource = slotTemplate != null
+            ? slotTemplate
+            : (slotEntries.Count > 0 ? slotEntries[0].root : null);
+
+        // Only spawn extra slots at runtime so Edit Mode hierarchy stays clean
+        if (Application.isPlaying && cloneSource != null)
+        {
+            while (slotEntries.Count < requiredCount)
+            {
+                GameObject instance = Instantiate(cloneSource, levelGridContent);
+                instance.SetActive(true);
+                instance.transform.localScale = Vector3.one;
+                instance.name = $"LevelSlot_{slotEntries.Count + 1}";
+                slotEntries.Add(BuildSlotEntry(instance));
+            }
+        }
+
+        BindSlotListeners();
+    }
+
+    private bool ContainsSlotRoot(GameObject obj)
+    {
+        for (int i = 0; i < slotEntries.Count; i++)
+        {
+            if (slotEntries[i].root == obj) return true;
+        }
+        return false;
+    }
+
+    private static LevelSlotEntry BuildSlotEntry(GameObject slotObj)
+    {
+        Button btn = slotObj.GetComponent<Button>();
+
+        Image bg = null;
+        Transform visualTf = slotObj.transform.Find("SlotVisual");
+        if (visualTf != null)
+        {
+            bg = visualTf.GetComponent<Image>();
+        }
+        if (bg == null && btn != null)
+        {
+            bg = btn.targetGraphic as Image;
+        }
+        if (bg == null)
+        {
+            bg = slotObj.GetComponent<Image>();
+        }
+
+        TextMeshProUGUI label = slotObj.GetComponentInChildren<TextMeshProUGUI>(true);
+
+        return new LevelSlotEntry
+        {
+            root = slotObj,
+            button = btn,
+            background = bg,
+            label = label
+        };
+    }
+
+    private void BindSlotListeners()
+    {
+        for (int i = 0; i < slotEntries.Count; i++)
+        {
+            Button btn = slotEntries[i].button;
+            if (btn == null) continue;
+
+            int capturedIndex = i;
+            btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(() => OnSlotClicked(capturedIndex));
+        }
+    }
+
+    // =====================================================================
+    // UI Refresh Methods
+    // =====================================================================
 
     private void SyncInitialSelectionFromController()
     {
@@ -297,8 +633,6 @@ public class LevelSelectUI : MonoBehaviour
         {
             selectedLevelIndex = Mathf.Clamp(selectedLevelIndex, 0, totalLevels - 1);
         }
-
-        currentPage = Mathf.Clamp(selectedLevelIndex / SlotsPerPage, 0, TotalPages - 1);
     }
 
     private void RefreshCurrencyUI()
@@ -311,81 +645,68 @@ public class LevelSelectUI : MonoBehaviour
         ApplyIconSprite(currencyIconImage, ActiveCandyIcon);
     }
 
-    private void RefreshPaginationUI(int totalPages)
-    {
-        bool hasPrev = currentPage > 0;
-        bool hasNext = currentPage < totalPages - 1;
-
-        if (prevPageButton != null)
-        {
-            prevPageButton.gameObject.SetActive(hasPrev);
-        }
-
-        if (nextPageButton != null)
-        {
-            nextPageButton.gameObject.SetActive(hasNext);
-        }
-
-        if (pageIndicatorText != null)
-        {
-            pageIndicatorText.gameObject.SetActive(totalPages > 1);
-            pageIndicatorText.text = $"{currentPage + 1} / {totalPages}";
-        }
-    }
-
     private void RefreshSlotsUI()
     {
-        if (levelSlotButtons == null) return;
-
         LevelDatabase db = ActiveDatabase;
-        int startIndex = currentPage * SlotsPerPage;
+        int totalLevels = TotalLevels;
 
-        for (int i = 0; i < levelSlotButtons.Length; i++)
+        SyncSlotPool(totalLevels);
+
+        for (int i = 0; i < slotEntries.Count; i++)
         {
-            int levelIndex = startIndex + i;
-            LevelData slotData = db != null ? db.GetLevelByIndex(levelIndex) : null;
+            LevelSlotEntry entry = slotEntries[i];
+            if (entry.root == null) continue;
+
+            if (i >= totalLevels)
+            {
+                entry.root.SetActive(false);
+                continue;
+            }
+
+            entry.root.SetActive(true);
+            entry.root.name = $"LevelSlot_{i + 1}";
+
+            LevelData slotData = db != null ? db.GetLevelByIndex(i) : null;
             bool exists = slotData != null;
             bool isUnlocked = exists && PlayerProgressManager.IsLevelUnlocked(slotData);
-            bool isSelected = exists && levelIndex == selectedLevelIndex;
+            bool isSelected = exists && i == selectedLevelIndex;
 
-            if (levelSlotButtons[i] != null)
+            if (entry.button != null)
             {
-                levelSlotButtons[i].interactable = exists && (isUnlocked || allowSelectingLockedLevels);
-                levelSlotButtons[i].transform.localScale = isSelected
+                entry.button.interactable = exists && (isUnlocked || allowSelectingLockedLevels);
+                entry.button.transform.localScale = isSelected
                     ? Vector3.one * selectedSlotScale
                     : Vector3.one;
             }
 
-            if (levelSlotBackgrounds != null && i < levelSlotBackgrounds.Length && levelSlotBackgrounds[i] != null)
+            if (entry.background != null)
             {
-                Image bg = levelSlotBackgrounds[i];
                 Sprite targetSprite = isUnlocked ? unlockedSlotSprite : lockedSlotSprite;
                 if (targetSprite != null)
                 {
-                    bg.sprite = targetSprite;
+                    entry.background.sprite = targetSprite;
                 }
 
                 if (isSelected)
                 {
-                    bg.color = selectedSlotColor;
+                    entry.background.color = selectedSlotColor;
                 }
                 else if (isUnlocked)
                 {
-                    bg.color = unlockedSlotColor;
+                    entry.background.color = unlockedSlotColor;
                 }
                 else
                 {
-                    bg.color = exists ? lockedSlotColor : undefinedSlotColor;
+                    entry.background.color = exists ? lockedSlotColor : undefinedSlotColor;
                 }
             }
 
-            if (levelSlotLabels != null && i < levelSlotLabels.Length && levelSlotLabels[i] != null)
+            if (entry.label != null)
             {
-                TextMeshProUGUI label = levelSlotLabels[i];
-                label.gameObject.SetActive(isUnlocked);
+                entry.label.gameObject.SetActive(isUnlocked);
                 if (isUnlocked)
                 {
-                    label.text = (levelIndex + 1).ToString();
+                    entry.label.text = (i + 1).ToString();
                 }
             }
         }
