@@ -393,6 +393,7 @@ GameObject:
   - component: {fileID: 415729981}
   - component: {fileID: 415729983}
   - component: {fileID: 415729982}
+  - component: {fileID: 415729984}
   m_Layer: 5
   m_Name: Window
   m_TagString: Untagged
@@ -459,6 +460,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 415729980}
   m_CullTransparentMesh: 1
+--- !u!114 &415729984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 415729980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 006166d0ee3e24941a1cb20db907d9f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopInEffect
+  startDelay: 0
+  growDuration: 0.22
+  settleDuration: 0.12
+  overshootMultiplier: 1.15
 --- !u!1 &425455391
 GameObject:
   m_ObjectHideFlags: 0
@@ -510,7 +527,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.08}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.19607843}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1528,7 +1545,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.08}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.19607843}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1697,6 +1714,7 @@ GameObject:
   - component: {fileID: 951194647}
   - component: {fileID: 951194649}
   - component: {fileID: 951194648}
+  - component: {fileID: 951194650}
   m_Layer: 5
   m_Name: Window
   m_TagString: Untagged
@@ -1763,6 +1781,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 951194646}
   m_CullTransparentMesh: 1
+--- !u!114 &951194650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 951194646}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 006166d0ee3e24941a1cb20db907d9f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopInEffect
+  startDelay: 0
+  growDuration: 0.22
+  settleDuration: 0.12
+  overshootMultiplier: 1.15
 --- !u!1 &962206162
 GameObject:
   m_ObjectHideFlags: 0
@@ -2990,7 +3024,6 @@ MonoBehaviour:
   gameOverPanel: {fileID: 868708154}
   gameOverRetryButton: {fileID: 1176641261}
   gameOverMenuButton: {fileID: 818574780}
-  gameOverDelay: 0.35
   stuckRetryHint: {fileID: 585810887}
   stuckHintDelay: 10
 --- !u!114 &1366740823

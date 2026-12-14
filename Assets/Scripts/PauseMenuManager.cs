@@ -81,6 +81,7 @@ public class PauseMenuManager : MonoBehaviour
 
         if (pauseMenuPanel != null)
         {
+            EnsurePauseMenuPopIn();
             pauseMenuPanel.SetActive(false);
         }
 
@@ -319,6 +320,7 @@ public class PauseMenuManager : MonoBehaviour
     {
         if (pauseMenuPanel == null) return;
 
+        EnsurePauseMenuPopIn();
         isPaused = true;
         pauseMenuPanel.transform.SetAsLastSibling();
         pauseMenuPanel.SetActive(true);
@@ -334,6 +336,21 @@ public class PauseMenuManager : MonoBehaviour
         }
 
         Cursor.visible = true;
+    }
+
+    private void EnsurePauseMenuPopIn()
+    {
+        if (pauseMenuPanel == null) return;
+
+        Transform windowTf = pauseMenuPanel.transform.Find("Window");
+        GameObject popTarget = windowTf != null ? windowTf.gameObject : pauseMenuPanel;
+
+        PopInEffect pop = popTarget.GetComponent<PopInEffect>();
+        if (pop == null)
+        {
+            pop = popTarget.AddComponent<PopInEffect>();
+        }
+        pop.startDelay = 0f;
     }
 
     /// <summary>

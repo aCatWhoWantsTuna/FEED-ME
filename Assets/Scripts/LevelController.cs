@@ -151,16 +151,15 @@ public class LevelController : MonoBehaviour
     }
 
     /// <summary>
-    /// Loads the Ending cutscene scene.
+    /// Loads the Ending cutscene scene with the expanding black circle transition.
     /// </summary>
     public static void LoadEndingScene()
     {
-        Time.timeScale = 1f;
         Cursor.visible = true;
 
         if (Application.CanStreamedLevelBeLoaded(EndingSceneName))
         {
-            SceneManager.LoadScene(EndingSceneName);
+            CircleTransitionManager.TransitionToEnding(EndingSceneName);
         }
         else
         {

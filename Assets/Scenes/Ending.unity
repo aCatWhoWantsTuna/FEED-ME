@@ -889,7 +889,7 @@ MonoBehaviour:
     targetObject: {fileID: 737541962}
     startDelay: 0.6
     fadeInDuration: 0.8
-    holdDuration: 3
+    holdDuration: 4.5
     fadeOutDuration: 0.6
     slideFromOffset: {x: 0, y: -50}
     popScale: 1
@@ -944,6 +944,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: cff618d76b5309247bb38020142f0c63, type: 3}
   - {fileID: 21300000, guid: 06e0ef570bc8e9044970392893de88cb, type: 3}
   tossStartSlideIndex: 0
+  monsterTossStartDelay: 0.5
   tossIntervalRange: {x: 0.8, y: 1.8}
   spawnBottomY: -800
   leftXRange: {x: -720, y: -450}

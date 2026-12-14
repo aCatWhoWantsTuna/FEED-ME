@@ -57,12 +57,17 @@ public class EndingStoryboardStep
 
 /// <summary>
 /// Controls the Ending cutscene whiteboard scene:
-/// 1. Smoothly fades out the previous game BGM and fades in the Ending music.
+/// 1. Smoothly fades out the previous game BGM and fades in the Ending music (unless pre-started by CircleTransitionManager).
 /// 2. Plays either SimpleCanvasSlides (zero Animator setup needed) or a Unity Animator clip on AnimationStage.
 /// 3. Reveals the Back to Menu button once the cutscene finishes, and restores game BGM on return.
 /// </summary>
 public class EndingCutsceneController : MonoBehaviour
 {
+    /// <summary>
+    /// Set to true by CircleTransitionManager when Ending BGM was already started before the scene switch.
+    /// </summary>
+    public static bool SkipNextBgmTransition = false;
+
     [Header("-- Audio Transition (Game BGM Fade Out -> Ending BGM Fade In) --")]
     [Tooltip("Optional Ending music clip override. Falls back to AudioDatabase.endingBgmClip if left empty.")]
     public AudioClip endingBgmClip;
@@ -114,6 +119,10 @@ public class EndingCutsceneController : MonoBehaviour
     [Tooltip("Slide index at which monsters begin tossing and continue until leaving the scene.")]
     [Min(0)]
     public int tossStartSlideIndex = 0;
+
+    [Tooltip("Initial delay (seconds) after entering Ending before monsters begin jumping.")]
+    [Min(0f)]
+    public float monsterTossStartDelay = 0.5f;
 
     [Tooltip("Random wait interval range (seconds) between each toss.")]
     public Vector2 tossIntervalRange = new Vector2(0.8f, 1.8f);
@@ -179,7 +188,14 @@ public class EndingCutsceneController : MonoBehaviour
             rightMonsterImage.gameObject.SetActive(false);
         }
 
-        StartEndingAudioTransition();
+        if (SkipNextBgmTransition)
+        {
+            SkipNextBgmTransition = false;
+        }
+        else
+        {
+            StartEndingAudioTransition();
+        }
 
         sequenceCoroutine = StartCoroutine(PlayEndingSequence());
     }
@@ -510,11 +526,11 @@ public class EndingCutsceneController : MonoBehaviour
 
         if (leftMonsterImage != null && leftMonsterCoroutine == null)
         {
-            leftMonsterCoroutine = StartCoroutine(MonsterTossLoopRoutine(leftMonsterImage, leftMonsterFrames, leftXRange));
+            leftMonsterCoroutine = StartCoroutine(MonsterTossLoopRoutine(leftMonsterImage, leftMonsterFrames, leftXRange, monsterTossStartDelay));
         }
         if (rightMonsterImage != null && rightMonsterCoroutine == null)
         {
-            rightMonsterCoroutine = StartCoroutine(MonsterTossLoopRoutine(rightMonsterImage, rightMonsterFrames, rightXRange));
+            rightMonsterCoroutine = StartCoroutine(MonsterTossLoopRoutine(rightMonsterImage, rightMonsterFrames, rightXRange, monsterTossStartDelay));
         }
     }
 
@@ -544,9 +560,19 @@ public class EndingCutsceneController : MonoBehaviour
         }
     }
 
-    private IEnumerator MonsterTossLoopRoutine(Image monsterImg, Sprite[] frames, Vector2 xRange)
+    private IEnumerator MonsterTossLoopRoutine(Image monsterImg, Sprite[] frames, Vector2 xRange, float initialDelay)
     {
         RectTransform rt = monsterImg.GetComponent<RectTransform>();
+
+        if (initialDelay > 0f)
+        {
+            float delayWaited = 0f;
+            while (delayWaited < initialDelay && allowMonsterToss)
+            {
+                delayWaited += Time.unscaledDeltaTime;
+                yield return null;
+            }
+        }
 
         while (allowMonsterToss)
         {
@@ -615,7 +641,6 @@ public class EndingCutsceneController : MonoBehaviour
 #if UNITY_EDITOR
     private void OnValidate()
     {
-        // Never call AssetDatabase APIs during Play Mode or synchronously inside scene deserialization
         if (Application.isPlaying) return;
 
         bool hasLeft = leftMonsterFrames != null && leftMonsterFrames.Length > 0 && leftMonsterFrames[0] != null;

@@ -56,7 +56,7 @@ public class GameFlowManager : MonoBehaviour
     [Tooltip("Menu / Level Select button inside GameOverPanel (returns to Level Select).")]
     public Button gameOverMenuButton;
     [Tooltip("Delay (seconds) after the last candy disappears before showing GameOverPanel.")]
-    public float gameOverDelay = 0.35f;
+    private float gameOverDelay = 1f;
 
     [Tooltip("Hint object in the scene shown near the Reset button when candies remain stuck.")]
     public GameObject stuckRetryHint;

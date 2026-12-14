@@ -4,18 +4,15 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Persistent cross-scene audio controller for BGM and SFX playback.
-/// Reads clips from the shared Resources/AudioDatabase asset and auto-bootstraps
-/// even when Play Mode starts directly in LevelEditor (without passing through Menu).
+/// Applies a global MasterVolume multiplier (0~1, saved via PlayerPrefs) on top of AudioDatabase volumes.
 /// </summary>
 public class AudioManager : MonoBehaviour
 {
+    private const string MasterVolumePrefKey = "FeedMe_MasterVolume";
+
     private static AudioManager _instance;
     private static bool isQuitting = false;
 
-    /// <summary>
-    /// Global singleton accessor. Automatically creates an AudioManager backed by AudioDatabase
-    /// if none exists yet during Play Mode.
-    /// </summary>
     public static AudioManager instance
     {
         get
@@ -33,7 +30,6 @@ public class AudioManager : MonoBehaviour
     public AudioDatabase audioDatabase;
 
     [Header("-- Legacy Scene Sound Library (Fallback) --")]
-    [Tooltip("Optional scene-local fallback sounds. Prefer editing Assets/Resources/AudioDatabase.asset so all scenes share the same library.")]
     public Sound[] sounds;
 
     [Header("-- Audio Sources --")]
@@ -42,7 +38,21 @@ public class AudioManager : MonoBehaviour
 
     private Coroutine fadeCoroutine;
     private AudioClip pendingFadeTargetClip;
+
     private float defaultBgmVolume = 0.432f;
+    private float currentBaseBgmVolume = 0.432f;
+    private float baseSfxVolume = 1f;
+    private float masterVolume = 1f;
+
+    /// <summary>
+    /// Global volume multiplier in [0, 1] controlled by the Menu volume slider.
+    /// </summary>
+    public float MasterVolume => masterVolume;
+
+    /// <summary>
+    /// Global volume in integer percent [0, 100].
+    /// </summary>
+    public int MasterVolumePercent => Mathf.RoundToInt(masterVolume * 100f);
 
     public AudioDatabase ActiveDatabase
     {
@@ -72,9 +82,6 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Ensures a single persistent AudioManager instance exists in the active game session.
-    /// </summary>
     public static AudioManager EnsureInstanceExists()
     {
         if (_instance != null)
@@ -136,7 +143,6 @@ public class AudioManager : MonoBehaviour
 
         if (_instance != null && _instance != this)
         {
-            // Keep the already-running persistent instance; destroy duplicate scene object
             Destroy(gameObject);
             return;
         }
@@ -145,6 +151,7 @@ public class AudioManager : MonoBehaviour
         transform.SetParent(null);
         DontDestroyOnLoad(gameObject);
 
+        masterVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MasterVolumePrefKey, 1f));
         EnsureAudioSources();
         ApplyDatabaseDefaults();
     }
@@ -177,6 +184,8 @@ public class AudioManager : MonoBehaviour
         if (db != null)
         {
             defaultBgmVolume = db.defaultBgmVolume;
+            currentBaseBgmVolume = defaultBgmVolume;
+            baseSfxVolume = db.defaultSfxVolume;
 
             if (bgmSource != null)
             {
@@ -184,7 +193,7 @@ public class AudioManager : MonoBehaviour
                 if (bgmSource.clip == null && db.defaultBgmClip != null)
                 {
                     bgmSource.clip = db.defaultBgmClip;
-                    bgmSource.volume = db.defaultBgmVolume;
+                    bgmSource.volume = currentBaseBgmVolume * masterVolume;
                     bgmSource.playOnAwake = db.playBgmOnStart;
                     if (db.playBgmOnStart && !bgmSource.isPlaying)
                     {
@@ -194,6 +203,8 @@ public class AudioManager : MonoBehaviour
                 else if (bgmSource.clip != null)
                 {
                     defaultBgmVolume = bgmSource.volume;
+                    currentBaseBgmVolume = defaultBgmVolume;
+                    bgmSource.volume = currentBaseBgmVolume * masterVolume;
                 }
             }
 
@@ -201,18 +212,58 @@ public class AudioManager : MonoBehaviour
             {
                 sfxSource.playOnAwake = false;
                 sfxSource.loop = false;
-                sfxSource.volume = db.defaultSfxVolume;
+                sfxSource.volume = baseSfxVolume * masterVolume;
             }
         }
-        else if (bgmSource != null)
+        else
         {
-            defaultBgmVolume = bgmSource.volume;
+            if (bgmSource != null)
+            {
+                defaultBgmVolume = bgmSource.volume;
+                currentBaseBgmVolume = defaultBgmVolume;
+                bgmSource.volume = currentBaseBgmVolume * masterVolume;
+            }
+            if (sfxSource != null)
+            {
+                baseSfxVolume = sfxSource.volume;
+                sfxSource.volume = baseSfxVolume * masterVolume;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sets the global master volume using a 0~100 slider value and persists it.
+    /// </summary>
+    public void SetMasterVolumeFromPercent(float percent0To100)
+    {
+        SetMasterVolume(Mathf.Clamp01(percent0To100 / 100f));
+    }
+
+    /// <summary>
+    /// Sets the global master volume multiplier [0, 1], updates active AudioSources immediately, and saves it.
+    /// </summary>
+    public void SetMasterVolume(float normalized0To1)
+    {
+        masterVolume = Mathf.Clamp01(normalized0To1);
+        PlayerPrefs.SetFloat(MasterVolumePrefKey, masterVolume);
+        PlayerPrefs.Save();
+
+        EnsureAudioSources();
+
+        // Update BGM immediately if not currently mid-fade (fade routine reads masterVolume dynamically)
+        if (bgmSource != null && fadeCoroutine == null)
+        {
+            bgmSource.volume = currentBaseBgmVolume * masterVolume;
+        }
+
+        if (sfxSource != null)
+        {
+            sfxSource.volume = baseSfxVolume * masterVolume;
         }
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        // When returning to Main Menu, restore the default game BGM if it was stopped or replaced by ending music
         if (scene.name == LevelController.MainMenuSceneName && bgmSource != null)
         {
             AudioDatabase db = ActiveDatabase;
@@ -239,7 +290,8 @@ public class AudioManager : MonoBehaviour
             fadeCoroutine = null;
         }
 
-        bgmSource.volume = defaultBgmVolume;
+        currentBaseBgmVolume = defaultBgmVolume;
+        bgmSource.volume = currentBaseBgmVolume * masterVolume;
         if (bgmSource.clip != bgmClip || !bgmSource.isPlaying)
         {
             bgmSource.clip = bgmClip;
@@ -247,9 +299,6 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Smoothly fades out the currently playing BGM, then fades in a new BGM clip (e.g., Ending cutscene music).
-    /// </summary>
     public void FadeOutThenFadeInBGM(
         AudioClip newClip,
         float fadeOutDuration,
@@ -266,20 +315,18 @@ public class AudioManager : MonoBehaviour
             StopCoroutine(fadeCoroutine);
         }
 
-        float resolvedTargetVol = targetVolume >= 0f ? Mathf.Clamp01(targetVolume) : defaultBgmVolume;
+        float resolvedBaseTargetVol = targetVolume >= 0f ? Mathf.Clamp01(targetVolume) : defaultBgmVolume;
+        currentBaseBgmVolume = resolvedBaseTargetVol;
         pendingFadeTargetClip = newClip;
         fadeCoroutine = StartCoroutine(FadeOutThenFadeInRoutine(
             newClip,
             fadeOutDuration,
             fadeInDuration,
-            resolvedTargetVol,
+            resolvedBaseTargetVol,
             loop,
             silenceGap));
     }
 
-    /// <summary>
-    /// Smoothly fades out whatever BGM is currently playing and fades the default game BGM back in.
-    /// </summary>
     public void FadeInDefaultBGM(float fadeOutCurrentDuration = 0.6f, float fadeInDuration = 1.0f)
     {
         AudioDatabase db = ActiveDatabase;
@@ -298,11 +345,10 @@ public class AudioManager : MonoBehaviour
         AudioClip newClip,
         float fadeOutDuration,
         float fadeInDuration,
-        float targetVolume,
+        float baseTargetVolume,
         bool loop,
         float silenceGap)
     {
-        // Step 1: Fade out existing BGM if playing
         if (bgmSource.isPlaying && bgmSource.volume > 0.001f)
         {
             float startVol = bgmSource.volume;
@@ -324,7 +370,6 @@ public class AudioManager : MonoBehaviour
             yield return new WaitForSecondsRealtime(silenceGap);
         }
 
-        // Step 2: Fade in the new clip if assigned
         if (newClip != null)
         {
             bgmSource.clip = newClip;
@@ -337,38 +382,33 @@ public class AudioManager : MonoBehaviour
             while (t < safeIn)
             {
                 t += Time.unscaledDeltaTime;
-                bgmSource.volume = Mathf.Lerp(0f, targetVolume, t / safeIn);
+                bgmSource.volume = Mathf.Lerp(0f, baseTargetVolume * masterVolume, t / safeIn);
                 yield return null;
             }
 
-            bgmSource.volume = targetVolume;
+            bgmSource.volume = baseTargetVolume * masterVolume;
         }
         else
         {
-            bgmSource.volume = defaultBgmVolume;
+            currentBaseBgmVolume = defaultBgmVolume;
+            bgmSource.volume = currentBaseBgmVolume * masterVolume;
         }
 
         pendingFadeTargetClip = null;
         fadeCoroutine = null;
     }
 
-    /// <summary>
-    /// Plays a named sound effect from AudioDatabase (with fallback to scene-local sounds array).
-    /// Kept as a single-parameter overload so UnityEvent bindings in Inspectors remain compatible.
-    /// </summary>
     public void PlaySFX(string sound_name)
     {
         PlaySFX(sound_name, 1f);
     }
 
-    /// <summary>
-    /// Plays a named sound effect with an explicit volume multiplier.
-    /// </summary>
     public void PlaySFX(string sound_name, float volumeScale)
     {
         if (string.IsNullOrEmpty(sound_name)) return;
         EnsureAudioSources();
 
+        sfxSource.volume = baseSfxVolume * masterVolume;
         AudioClip clip = ResolveClip(sound_name);
         if (clip != null)
         {
@@ -379,19 +419,16 @@ public class AudioManager : MonoBehaviour
         Debug.LogWarning($"[AudioManager] Sound '{sound_name}' was not found in AudioDatabase or local sound library.");
     }
 
-    /// <summary>
-    /// Plays an AudioClip directly through the SFX AudioSource.
-    /// </summary>
     public void PlaySFX(AudioClip clip, float volumeScale = 1f)
     {
         if (clip == null) return;
         EnsureAudioSources();
+        sfxSource.volume = baseSfxVolume * masterVolume;
         sfxSource.PlayOneShot(clip, Mathf.Clamp01(volumeScale));
     }
 
     private AudioClip ResolveClip(string soundName)
     {
-        // 1. Primary lookup: shared Resources/AudioDatabase
         AudioDatabase db = ActiveDatabase;
         if (db != null)
         {
@@ -402,7 +439,6 @@ public class AudioManager : MonoBehaviour
             }
         }
 
-        // 2. Fallback lookup: legacy scene-local sounds array
         if (sounds != null)
         {
             for (int i = 0; i < sounds.Length; i++)
@@ -436,7 +472,7 @@ public class AudioManager : MonoBehaviour
         if (bgmSource != null)
         {
             bgmSource.Stop();
-            bgmSource.volume = defaultBgmVolume;
+            bgmSource.volume = currentBaseBgmVolume * masterVolume;
         }
     }
 
@@ -465,7 +501,7 @@ public class AudioManager : MonoBehaviour
         }
 
         bgmSource.Stop();
-        bgmSource.volume = defaultBgmVolume;
+        bgmSource.volume = currentBaseBgmVolume * masterVolume;
         pendingFadeTargetClip = null;
         fadeCoroutine = null;
     }
