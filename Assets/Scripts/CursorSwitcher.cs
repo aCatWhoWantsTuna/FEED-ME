@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -11,6 +12,10 @@ public class CursorSwitcher : MonoBehaviour
     private Camera mainCam;
     private Sprite savedPenSprite;
     private bool isShowingSlide = false;
+    private bool manualSlideOverride = false;
+    private readonly HashSet<SliderCarriage> activeCarriages = new HashSet<SliderCarriage>();
+
+    public bool IsShowingSlide => isShowingSlide;
 
     void Awake()
     {
@@ -20,24 +25,46 @@ public class CursorSwitcher : MonoBehaviour
         savedPenSprite = sr.sprite;
     }
 
+    public void SetSlideCursor(SliderCarriage carriage, bool showSlide)
+    {
+        if (carriage != null)
+        {
+            if (showSlide) activeCarriages.Add(carriage);
+            else activeCarriages.Remove(carriage);
+        }
+        RefreshSlideState();
+    }
+
     public void SetSlideCursor(bool showSlide)
+    {
+        manualSlideOverride = showSlide;
+        if (!showSlide) activeCarriages.Clear();
+        RefreshSlideState();
+    }
+
+    private void RefreshSlideState()
     {
         if (sr == null || slideMouseSprite == null) return;
 
-        if (showSlide && !isShowingSlide)
+        bool shouldShow = manualSlideOverride || activeCarriages.Count > 0;
+        if (shouldShow && !isShowingSlide)
         {
-            savedPenSprite = sr.sprite;
+            if (sr.sprite != null && sr.sprite != slideMouseSprite)
+            {
+                savedPenSprite = sr.sprite;
+            }
             sr.sprite = slideMouseSprite;
             isShowingSlide = true;
+            gameObject.SetActive(true);
+            Cursor.visible = false;
         }
-        else if (!showSlide && isShowingSlide)
+        else if (!shouldShow && isShowingSlide)
         {
             sr.sprite = savedPenSprite;
             isShowingSlide = false;
         }
     }
 
-    // no shift between cursor & mouse
     void LateUpdate()
     {
         if (!isShowingSlide || Mouse.current == null) return;

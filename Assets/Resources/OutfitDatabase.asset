@@ -29,7 +29,7 @@ MonoBehaviour:
       restSprite: {fileID: 21300000, guid: 4caa3b81f1e96e84680c1743da98a8ca, type: 3}
   - id: glasses
     displayName: Glasses
-    price: 10
+    price: 5
     isDefault: 0
     pinkSprites:
       normalSprite: {fileID: 21300000, guid: 823eb99e15bc08942aab3854ae2645ff, type: 3}
@@ -43,7 +43,7 @@ MonoBehaviour:
       restSprite: {fileID: 21300000, guid: 343f0783522496b4eb5a0d5cb79a4c0a, type: 3}
   - id: old
     displayName: Old
-    price: 10
+    price: 5
     isDefault: 0
     pinkSprites:
       normalSprite: {fileID: 21300000, guid: fd986a22faa1c514d9bb1b897f58be9b, type: 3}
@@ -57,7 +57,7 @@ MonoBehaviour:
       restSprite: {fileID: 21300000, guid: c6b3f943cd520fd4194274e61105dcc2, type: 3}
   - id: cat
     displayName: Cat
-    price: 15
+    price: 5
     isDefault: 0
     pinkSprites:
       normalSprite: {fileID: 21300000, guid: 082f4de5430e121418db497eb36bb0bb, type: 3}
@@ -71,7 +71,7 @@ MonoBehaviour:
       restSprite: {fileID: 21300000, guid: d1c1911457ffab549a28271379fa451a, type: 3}
   - id: grass_skirt
     displayName: Grass Skirt
-    price: 15
+    price: 10
     isDefault: 0
     pinkSprites:
       normalSprite: {fileID: 21300000, guid: b0cf7f356fe4e6c42aa996181e0d0daf, type: 3}
@@ -83,9 +83,23 @@ MonoBehaviour:
       eat1Sprite: {fileID: 21300000, guid: 58001d3d2f56a004985af0be527e3f9e, type: 3}
       eat2Sprite: {fileID: 21300000, guid: c4ee02c97d3f4ac49b0da025efbf1c38, type: 3}
       restSprite: {fileID: 21300000, guid: 28e80e67fc2d82e4ca767b88b1b4cda8, type: 3}
+  - id: rock
+    displayName: Rock
+    price: 15
+    isDefault: 0
+    pinkSprites:
+      normalSprite: {fileID: 21300000, guid: 8f673356efcc0ba4ab502b373f133f72, type: 3}
+      eat1Sprite: {fileID: 21300000, guid: d06dd785358d8dc43a350412142d78ee, type: 3}
+      eat2Sprite: {fileID: 21300000, guid: a6ff4856a80138444b21e699d247e8d1, type: 3}
+      restSprite: {fileID: 21300000, guid: 6e3bbb5a29e231441970298df472ed57, type: 3}
+    blueSprites:
+      normalSprite: {fileID: 21300000, guid: 0af3ea0362fecf841b9439adc2d2ff33, type: 3}
+      eat1Sprite: {fileID: 21300000, guid: f53559d682829ea45aba7add82e62b25, type: 3}
+      eat2Sprite: {fileID: 21300000, guid: fdeff02ffe989804da1102cf66d9d5c5, type: 3}
+      restSprite: {fileID: 21300000, guid: 857578bc1f2e6644f8477761a8e9d07f, type: 3}
   - id: pirate
     displayName: Pirate
-    price: 25
+    price: 20
     isDefault: 0
     pinkSprites:
       normalSprite: {fileID: 21300000, guid: 920b1ee17fbd130438d29d1f3e26a739, type: 3}
@@ -97,6 +111,20 @@ MonoBehaviour:
       eat1Sprite: {fileID: 21300000, guid: 3c57d9e2bc488bc47ad3a666c1c59cf5, type: 3}
       eat2Sprite: {fileID: 21300000, guid: 9569be5c4490a8948a237329f55064f2, type: 3}
       restSprite: {fileID: 21300000, guid: 2d0658c8b205d7544bc50d630c6393eb, type: 3}
+  - id: bishoujo
+    displayName: Bishoujo
+    price: 20
+    isDefault: 0
+    pinkSprites:
+      normalSprite: {fileID: 21300000, guid: 2929c46f67c38f04f84c6b135ddbe814, type: 3}
+      eat1Sprite: {fileID: 21300000, guid: 73b6fdd390f55c745bf9e0c3895f892d, type: 3}
+      eat2Sprite: {fileID: 21300000, guid: d5d562b60c34e9f4c84918f88776a9d5, type: 3}
+      restSprite: {fileID: 21300000, guid: 065a09ad85c27d042ba26862c6014668, type: 3}
+    blueSprites:
+      normalSprite: {fileID: 21300000, guid: aeed135dd0222d84084a16ac0321c2cd, type: 3}
+      eat1Sprite: {fileID: 21300000, guid: ee17790ca35c42c4aa89ef1c39f8c130, type: 3}
+      eat2Sprite: {fileID: 21300000, guid: 255bd4704a319f94481b7fee43f13850, type: 3}
+      restSprite: {fileID: 21300000, guid: ecf1ed6eac847d149940ad868fd77941, type: 3}
   - id: dino
     displayName: Dino
     price: 25
@@ -111,37 +139,9 @@ MonoBehaviour:
       eat1Sprite: {fileID: 21300000, guid: 5284a09129c36c8469febdffaec5bc8a, type: 3}
       eat2Sprite: {fileID: 21300000, guid: 8848aed253750b845b3e83f0d618e35f, type: 3}
       restSprite: {fileID: 21300000, guid: f54f57d1b0cb8ab4a85788170eeb21b8, type: 3}
-  - id: rock
-    displayName: Rock
-    price: 30
-    isDefault: 0
-    pinkSprites:
-      normalSprite: {fileID: 21300000, guid: 8f673356efcc0ba4ab502b373f133f72, type: 3}
-      eat1Sprite: {fileID: 21300000, guid: d06dd785358d8dc43a350412142d78ee, type: 3}
-      eat2Sprite: {fileID: 21300000, guid: a6ff4856a80138444b21e699d247e8d1, type: 3}
-      restSprite: {fileID: 21300000, guid: 6e3bbb5a29e231441970298df472ed57, type: 3}
-    blueSprites:
-      normalSprite: {fileID: 21300000, guid: 0af3ea0362fecf841b9439adc2d2ff33, type: 3}
-      eat1Sprite: {fileID: 21300000, guid: f53559d682829ea45aba7add82e62b25, type: 3}
-      eat2Sprite: {fileID: 21300000, guid: fdeff02ffe989804da1102cf66d9d5c5, type: 3}
-      restSprite: {fileID: 21300000, guid: 857578bc1f2e6644f8477761a8e9d07f, type: 3}
-  - id: bishoujo
-    displayName: Bishoujo
-    price: 35
-    isDefault: 0
-    pinkSprites:
-      normalSprite: {fileID: 21300000, guid: 2929c46f67c38f04f84c6b135ddbe814, type: 3}
-      eat1Sprite: {fileID: 21300000, guid: 73b6fdd390f55c745bf9e0c3895f892d, type: 3}
-      eat2Sprite: {fileID: 21300000, guid: d5d562b60c34e9f4c84918f88776a9d5, type: 3}
-      restSprite: {fileID: 21300000, guid: 065a09ad85c27d042ba26862c6014668, type: 3}
-    blueSprites:
-      normalSprite: {fileID: 21300000, guid: aeed135dd0222d84084a16ac0321c2cd, type: 3}
-      eat1Sprite: {fileID: 21300000, guid: ee17790ca35c42c4aa89ef1c39f8c130, type: 3}
-      eat2Sprite: {fileID: 21300000, guid: 255bd4704a319f94481b7fee43f13850, type: 3}
-      restSprite: {fileID: 21300000, guid: ecf1ed6eac847d149940ad868fd77941, type: 3}
   - id: halloween
     displayName: Halloween
-    price: 40
+    price: 30
     isDefault: 0
     pinkSprites:
       normalSprite: {fileID: 21300000, guid: eb11c9f483eddc441ad9d9e29564150a, type: 3}
@@ -155,7 +155,7 @@ MonoBehaviour:
       restSprite: {fileID: 21300000, guid: c72c1048c279df8449f0ff1904aa5b89, type: 3}
   - id: angel
     displayName: Angel
-    price: 40
+    price: 30
     isDefault: 0
     pinkSprites:
       normalSprite: {fileID: 21300000, guid: c0e04cd9a38ef3641bff9bb3f0aaaa54, type: 3}

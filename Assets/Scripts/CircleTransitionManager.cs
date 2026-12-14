@@ -55,7 +55,7 @@ public class CircleTransitionManager : MonoBehaviour
     /// </summary>
     public static void TransitionToEnding(
         string endingSceneName = "Ending",
-        float preDelay = 0.5f,
+        float preDelay = 0.0f,
         float expandDuration = 0.55f,
         float postHoldDelay = 0.5f,
         float disappearDuration = 0.3f,

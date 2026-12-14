@@ -257,6 +257,18 @@ public class VictoryUIAnimator : MonoBehaviour
 
     public IEnumerator PlayExitSequence(System.Action onFinished)
     {
+        // On the final level, keep the Victory cover and monsters as-is without flying upward
+        if (LevelController.IsFinalLevel())
+        {
+            if (theEndButton != null && theEndButton.TryGetComponent(out Button endBtn))
+            {
+                endBtn.interactable = false;
+            }
+
+            onFinished?.Invoke();
+            yield break;
+        }
+
         float time = 0f;
         float duration = 0.9f;
 

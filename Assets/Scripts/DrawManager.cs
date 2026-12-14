@@ -257,6 +257,7 @@ public class DrawManager : MonoBehaviour
         // If game is frozen (e.g., VictoryPanel or PauseMenu), restore system cursor and skip drawing
         if (Time.timeScale <= 0f)
         {
+            if (CursorSwitcher.instance != null) CursorSwitcher.instance.SetSlideCursor(false);
             if (customPenCursor != null) customPenCursor.SetActive(false);
             Cursor.visible = true;
             return;
@@ -271,11 +272,18 @@ public class DrawManager : MonoBehaviour
         bool isPointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
         Vector2 clampedWorldPos = restrictToPlayArea ? ClampWorldPointToPlayArea(mouseWorldPos, cam) : mouseWorldPos;
 
-        // Update custom pen cursor position and visibility
+        // Update custom pen / slide cursor position and visibility
         if (customPenCursor != null)
         {
+            bool isSlideCursorActive = CursorSwitcher.instance != null && CursorSwitcher.instance.IsShowingSlide;
             bool canShowPenCursor = hasStartedDrawingThisStroke || (pensLeft > 0 && isInsidePlayArea && !isPointerOverUI);
-            if (canShowPenCursor)
+
+            if (isSlideCursorActive)
+            {
+                customPenCursor.SetActive(true);
+                Cursor.visible = false;
+            }
+            else if (canShowPenCursor)
             {
                 Vector2 cursorWorldPos = hasStartedDrawingThisStroke ? clampedWorldPos : mouseWorldPos;
                 customPenCursor.transform.position = cursorWorldPos + cursorOffset;
@@ -285,7 +293,7 @@ public class DrawManager : MonoBehaviour
             else
             {
                 customPenCursor.SetActive(false);
-                Cursor.visible = true; // Restore default system cursor outside play area or over UI buttons
+                Cursor.visible = true; // Restore default system cursor when out of pens, outside play area, or over UI
             }
         }
 

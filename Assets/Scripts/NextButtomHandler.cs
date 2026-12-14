@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
@@ -23,9 +24,18 @@ public class NextButtonHandler : MonoBehaviour
         // Advance using LevelController if levels are registered in LevelDatabase; play Ending scene after final level
         if (LevelController.IsFinalLevel())
         {
+            if (uiCanvas != null)
+            {
+                // Render below CircleTransitionManager so the expanding black circle covers the Victory UI
+                uiCanvas.sortingOrder = 500;
+            }
+
             LevelController.LoadEndingScene();
+            StartCoroutine(DestroyCanvasAfterEndingTransition(uiCanvas));
+            return;
         }
-        else if (LevelDatabase.Instance != null && LevelDatabase.Instance.levels.Count > 0)
+
+        if (LevelDatabase.Instance != null && LevelDatabase.Instance.levels.Count > 0)
         {
             if (LevelController.HasActiveLevelRequest)
             {
@@ -103,6 +113,17 @@ public class NextButtonHandler : MonoBehaviour
             uiCanvas.sortingOrder = 999; // Render on top layer
         }
         return uiCanvas;
+    }
+
+    private IEnumerator DestroyCanvasAfterEndingTransition(Canvas uiCanvas)
+    {
+        // Wait for CircleTransitionManager's 0.5s pause + 0.5s circle expansion so the screen is fully black before removing the Victory panel
+        yield return new WaitForSecondsRealtime(1.05f);
+
+        if (uiCanvas != null)
+        {
+            Destroy(uiCanvas.gameObject);
+        }
     }
 
     private void PlayExitAndCleanup(Canvas uiCanvas)

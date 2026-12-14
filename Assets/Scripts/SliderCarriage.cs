@@ -1,5 +1,5 @@
 using UnityEngine;
-using UnityEngine.InputSystem; 
+using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class SliderCarriage : MonoBehaviour
@@ -9,7 +9,7 @@ public class SliderCarriage : MonoBehaviour
     private Camera mainCam;
 
     private bool isDragging = false;
-    private bool isHovering = false;    
+    private bool isHovering = false;
     private float dragOffsetDist = 0f;
     private Vector3 targetWorldPos;
 
@@ -22,17 +22,27 @@ public class SliderCarriage : MonoBehaviour
         targetWorldPos = transform.position;
     }
 
-    // ==========
-    void OnMouseEnter()
+    void Update()
     {
-        isHovering = true;
-        UpdateCursor();
-    }
+        if (Time.timeScale <= 0f || Mouse.current == null)
+        {
+            if (isHovering)
+            {
+                isHovering = false;
+                UpdateCursor();
+            }
+            return;
+        }
 
-    void OnMouseExit()
-    {
-        isHovering = false;
-        UpdateCursor();
+        if (mainCam == null) mainCam = Camera.main;
+        if (mainCam == null) return;
+
+        bool hoverNow = IsPointerOverCarriage();
+        if (hoverNow != isHovering)
+        {
+            isHovering = hoverNow;
+            UpdateCursor();
+        }
     }
 
     void OnDisable()
@@ -42,14 +52,27 @@ public class SliderCarriage : MonoBehaviour
         UpdateCursor();
     }
 
+    private bool IsPointerOverCarriage()
+    {
+        Vector2 mouseWorldPos = GetMouseWorldPosition();
+        Collider2D[] hits = Physics2D.OverlapPointAll(mouseWorldPos);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            if (hits[i] != null && hits[i].GetComponentInParent<SliderCarriage>() == this)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void UpdateCursor()
     {
         if (CursorSwitcher.instance != null)
         {
-            CursorSwitcher.instance.SetSlideCursor(isHovering || isDragging);
+            CursorSwitcher.instance.SetSlideCursor(this, isHovering || isDragging);
         }
     }
-    // ==========
 
     void OnMouseDown()
     {
@@ -61,11 +84,10 @@ public class SliderCarriage : MonoBehaviour
         {
             rb.position = transform.position;
         }
-        
+
         isDragging = true;
         UpdateCursor();
 
-        // calc the dist between mouse&carriage(so that it won't sudd shift)
         float mouseProj = GetProjectedDistance(GetMouseWorldPosition());
         float currentProj = GetProjectedDistance(transform.position);
         dragOffsetDist = currentProj - mouseProj;
@@ -111,7 +133,7 @@ public class SliderCarriage : MonoBehaviour
 
     private Vector3 GetMouseWorldPosition()
     {
-        Vector2 screenPos = Mouse.current.position.ReadValue(); 
+        Vector2 screenPos = Mouse.current.position.ReadValue();
         Vector3 mouseScreen = new Vector3(screenPos.x, screenPos.y, Mathf.Abs(mainCam.transform.position.z - transform.position.z));
         Vector3 worldPos = mainCam.ScreenToWorldPoint(mouseScreen);
         worldPos.z = transform.position.z;
