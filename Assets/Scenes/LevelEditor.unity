@@ -1071,6 +1071,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6490167331480859611, guid: fc135f8d5cec2ee4982716a60db1590a, type: 3}
+      propertyPath: m_text
+      value: Click Me
+      objectReference: {fileID: 0}
     - target: {fileID: 8344353102400577379, guid: fc135f8d5cec2ee4982716a60db1590a, type: 3}
       propertyPath: m_Name
       value: VictoryPanel
