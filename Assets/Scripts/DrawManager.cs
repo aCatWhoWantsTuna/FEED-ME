@@ -249,7 +249,8 @@ public class DrawManager : MonoBehaviour
 
     void Update()
     {
-        if (Mouse.current == null) return;
+        Pointer pointer = Pointer.current;
+        if (pointer == null) return;
 
         Camera cam = Camera.main;
         if (cam == null) return;
@@ -263,20 +264,22 @@ public class DrawManager : MonoBehaviour
             return;
         }
 
-        Vector2 mouseScreenPos2D = Mouse.current.position.value;
-        Vector3 mouseScreenPos = new Vector3(mouseScreenPos2D.x, mouseScreenPos2D.y, Mathf.Abs(cam.transform.position.z));
-        Vector2 mouseWorldPos = cam.ScreenToWorldPoint(mouseScreenPos);
-        Vector2 viewportPos = cam.ScreenToViewportPoint(mouseScreenPos);
+        Vector2 pointerScreenPos2D = pointer.position.ReadValue();
+        Vector3 pointerScreenPos = new Vector3(pointerScreenPos2D.x, pointerScreenPos2D.y, Mathf.Abs(cam.transform.position.z));
+        Vector2 pointerWorldPos = cam.ScreenToWorldPoint(pointerScreenPos);
+        Vector2 viewportPos = cam.ScreenToViewportPoint(pointerScreenPos);
 
         bool isInsidePlayArea = !restrictToPlayArea || playAreaViewportRect.Contains(viewportPos);
-        bool isPointerOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
-        Vector2 clampedWorldPos = restrictToPlayArea ? ClampWorldPointToPlayArea(mouseWorldPos, cam) : mouseWorldPos;
+        bool isPointerOverUI = IsPointerOverUI(pointer);
+        Vector2 clampedWorldPos = restrictToPlayArea ? ClampWorldPointToPlayArea(pointerWorldPos, cam) : pointerWorldPos;
 
-        // Update custom pen / slide cursor position and visibility
+        // Update custom pen / slide cursor position and visibility (hide floating pen sprite on touch input)
         if (customPenCursor != null)
         {
-            bool isSlideCursorActive = CursorSwitcher.instance != null && CursorSwitcher.instance.IsShowingSlide;
-            bool canShowPenCursor = hasStartedDrawingThisStroke || (pensLeft > 0 && isInsidePlayArea && !isPointerOverUI);
+            bool isTouchInput = pointer is Touchscreen;
+            bool isSlideCursorActive = !isTouchInput && CursorSwitcher.instance != null && CursorSwitcher.instance.IsShowingSlide;
+            bool canShowPenCursor = !isTouchInput &&
+                (hasStartedDrawingThisStroke || (pensLeft > 0 && isInsidePlayArea && !isPointerOverUI));
 
             if (isSlideCursorActive)
             {
@@ -285,7 +288,7 @@ public class DrawManager : MonoBehaviour
             }
             else if (canShowPenCursor)
             {
-                Vector2 cursorWorldPos = hasStartedDrawingThisStroke ? clampedWorldPos : mouseWorldPos;
+                Vector2 cursorWorldPos = hasStartedDrawingThisStroke ? clampedWorldPos : pointerWorldPos;
                 customPenCursor.transform.position = cursorWorldPos + cursorOffset;
                 customPenCursor.SetActive(true);
                 Cursor.visible = false;
@@ -293,19 +296,19 @@ public class DrawManager : MonoBehaviour
             else
             {
                 customPenCursor.SetActive(false);
-                Cursor.visible = true; // Restore default system cursor when out of pens, outside play area, or over UI
+                Cursor.visible = true;
             }
         }
 
         // Stop if no pens are left and not currently finishing a stroke
         if (pensLeft <= 0 && !hasStartedDrawingThisStroke) return;
 
-        // Mouse button pressed: start drawing a new line only inside the framed play area
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        // Pointer pressed (mouse down or finger touch down): start drawing a new line inside the framed play area
+        if (pointer.press.wasPressedThisFrame)
         {
-            // Prevent drawing when clicking UI buttons or outside the play area
             if (isPointerOverUI || !isInsidePlayArea) return;
-            Collider2D[] hits = Physics2D.OverlapPointAll(mouseWorldPos);
+
+            Collider2D[] hits = Physics2D.OverlapPointAll(pointerWorldPos);
             foreach (var hit in hits)
             {
                 if (hit.GetComponentInParent<SliderCarriage>() != null)
@@ -318,8 +321,8 @@ public class DrawManager : MonoBehaviour
             CreateLine(clampedWorldPos);
         }
 
-        // Mouse button held and moving: append clamped points to the active line
-        if (Mouse.current.leftButton.isPressed && hasStartedDrawingThisStroke)
+        // Pointer held and moving: append clamped points to the active line
+        if (pointer.press.isPressed && hasStartedDrawingThisStroke)
         {
             if (mousePositions != null && Vector2.Distance(clampedWorldPos, mousePositions[mousePositions.Count - 1]) > 0.01f)
             {
@@ -327,8 +330,8 @@ public class DrawManager : MonoBehaviour
             }
         }
 
-        // Mouse button released: finish stroke and consume one pen
-        if (Mouse.current.leftButton.wasReleasedThisFrame && hasStartedDrawingThisStroke)
+        // Pointer released (mouse up or finger lifted): finish stroke and consume one pen
+        if (pointer.press.wasReleasedThisFrame && hasStartedDrawingThisStroke)
         {
             hasStartedDrawingThisStroke = false;
 
@@ -341,6 +344,20 @@ public class DrawManager : MonoBehaviour
             pensLeft--;
             Debug.Log("Pen stroke completed! Pens remaining: " + pensLeft);
         }
+    }
+
+    private bool IsPointerOverUI(Pointer pointer)
+    {
+        if (EventSystem.current == null) return false;
+        if (EventSystem.current.IsPointerOverGameObject()) return true;
+
+        if (pointer is Touchscreen touchscreen)
+        {
+            int touchId = touchscreen.primaryTouch.touchId.ReadValue();
+            if (EventSystem.current.IsPointerOverGameObject(touchId)) return true;
+        }
+
+        return false;
     }
 
     /// <summary>

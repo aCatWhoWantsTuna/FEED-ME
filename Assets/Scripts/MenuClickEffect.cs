@@ -14,13 +14,15 @@ public class MenuClickEffect : MonoBehaviour
 
     void Update()
     {
-        if (Mouse.current == null || crushPrefab == null) return;
+        Pointer pointer = Pointer.current;
+        if (pointer == null || crushPrefab == null) return;
 
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        if (pointer.press.wasPressedThisFrame)
         {
             if (mainCam == null) mainCam = Camera.main;
+            if (mainCam == null) return;
 
-            Vector2 screenPos = Mouse.current.position.ReadValue();
+            Vector2 screenPos = pointer.position.ReadValue();
             float zDist = Mathf.Abs(mainCam.transform.position.z);
             Vector3 worldPos = mainCam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, zDist));
             worldPos.z = 0f;

@@ -67,10 +67,11 @@ public class CursorSwitcher : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!isShowingSlide || Mouse.current == null) return;
+        Pointer pointer = Pointer.current;
+        if (!isShowingSlide || pointer == null) return;
         if (mainCam == null) mainCam = Camera.main;
 
-        Vector2 screenPos = Mouse.current.position.ReadValue();
+        Vector2 screenPos = pointer.position.ReadValue();
         float zDist = Mathf.Abs(mainCam.transform.position.z - transform.position.z);
         Vector3 worldPos = mainCam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, zDist));
         worldPos.z = transform.position.z;

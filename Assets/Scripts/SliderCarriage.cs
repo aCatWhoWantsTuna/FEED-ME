@@ -133,7 +133,10 @@ public class SliderCarriage : MonoBehaviour
 
     private Vector3 GetMouseWorldPosition()
     {
-        Vector2 screenPos = Mouse.current.position.ReadValue();
+        Pointer pointer = Pointer.current;
+        if (pointer == null) return transform.position;
+
+        Vector2 screenPos = pointer.position.ReadValue();
         Vector3 mouseScreen = new Vector3(screenPos.x, screenPos.y, Mathf.Abs(mainCam.transform.position.z - transform.position.z));
         Vector3 worldPos = mainCam.ScreenToWorldPoint(mouseScreen);
         worldPos.z = transform.position.z;
